@@ -33,7 +33,8 @@ html = html.replace(scriptRe, (all, rel) => {
   return '<script>\n/* ' + rel + ' */\n' + code + '\n</script>';
 });
 if (count === 0) throw new Error('未内联任何脚本');
-if (/<link\b[^>]*href=|<script\b[^>]*\bsrc=/i.test(html)) throw new Error('仍有外部资源引用未内联');
+// 允许内联 data: 图标；除此之外不应再有外部样式表或脚本引用。
+if (/<link\b[^>]*href=["'](?!#|data:)|<script\b[^>]*\bsrc=/i.test(html)) throw new Error('仍有外部资源引用未内联');
 
 const banner = '<!-- 苔光花屋 · 手机版（单文件离线版）\n     这个文件已经把 CSS / JavaScript / Three.js 全部内联，可直接转发到手机用系统浏览器打开，无需联网、无需文件夹。\n     生成脚本：tests/build-mobile-single.cjs -->\n';
 html = html.replace('<!DOCTYPE html>', '<!DOCTYPE html>\n' + banner);
