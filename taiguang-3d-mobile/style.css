@@ -702,7 +702,7 @@ kbd {
   display: none; position: fixed; inset: 0; z-index: 9999;
   flex-direction: column; align-items: center; justify-content: center; text-align: center;
   padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
-  color: #5e4639; pointer-events: auto; touch-action: none; overflow: hidden;
+  color: #5e4639; pointer-events: auto; touch-action: manipulation; overflow: hidden;
   background:
     radial-gradient(340px 280px at 18% 12%, rgba(255, 203, 218, .8), transparent 66%),
     radial-gradient(360px 300px at 88% 84%, rgba(183, 234, 219, .82), transparent 68%),
@@ -726,9 +726,19 @@ kbd {
 .mobile-build .rotate-gate p { margin: 0; color: #806554; font-size: 14px; line-height: 1.9; font-weight: 600; }
 .mobile-build .rotate-gate p b { color: #d95682; }
 .mobile-build .rotate-gate .rotate-gate-tip { margin-top: 17px; padding: 7px 15px; border: 1px solid #fff; border-radius: 999px; background: rgba(255, 255, 255, .72); color: #7e6655; font-size: 11px; font-weight: 700; line-height: 1.7; box-shadow: 0 5px 16px rgba(93, 64, 46, .08); }
-@media (orientation: portrait) {
-  .mobile-build .rotate-gate { display: flex; }
+.mobile-build .rotate-gate-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; margin-top: 18px; padding: 10px 24px;
+  border: 2px solid rgba(255, 255, 255, .9); border-radius: 999px; background: linear-gradient(180deg, #ff9ab8, #e9628a); color: #fff;
+  font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: .04em; cursor: pointer; pointer-events: auto; touch-action: manipulation;
+  box-shadow: 0 5px 0 #c34b70, 0 12px 22px rgba(176, 76, 104, .25), inset 0 2px 0 rgba(255, 255, 255, .35);
+  -webkit-tap-highlight-color: transparent;
 }
+.mobile-build .rotate-gate-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c34b70, 0 6px 12px rgba(176, 76, 104, .22); }
+.mobile-build .rotate-gate-btn:disabled { opacity: .72; cursor: wait; }
+.mobile-build .rotate-gate .rotate-gate-status { min-height: 1.6em; margin-top: 11px; color: #8b6a59; font-size: 11.5px; line-height: 1.65; font-weight: 600; text-wrap: balance; }
+.mobile-build .rotate-gate .rotate-gate-status:empty { display: none; }
+/* JS 会根据实际视口宽高切换 awaiting-landscape；显示条件与暂停/输入门控使用同一状态，避免个别手机浏览器方向媒体查询滞后。 */
+.mobile-build.awaiting-landscape .rotate-gate { display: flex; }
 
 @media (orientation: landscape) and (max-height: 430px) {
   .mobile-build .start-card { padding-top: 14px; padding-bottom: 13px; }

@@ -825,8 +825,47 @@
       ui.dragging = false;
       setMobileOrdersOpen(false);
       world.setFocus(null);
+    } else {
+      const button = $('#rotateGateBtn');
+      if (button) { button.disabled = false; button.textContent = '↻ 一键切换横屏'; }
+      const status = $('#rotateGateStatus');
+      if (status) status.textContent = '';
     }
     return blocked;
+  }
+
+  async function requestLandscapeMode() {
+    if (!IS_MOBILE) return;
+    const status = $('#rotateGateStatus');
+    const button = $('#rotateGateBtn');
+    if (status) status.textContent = '';
+    if (button) { button.disabled = true; button.textContent = '正在切换横屏…'; }
+    try {
+      const root = document.documentElement;
+      // 手机开启系统方向锁定时，仅物理转动不会改变网页方向：在用户点按的手势里
+      // 请求全屏并锁定横屏（Android Chrome / Edge 支持；其他浏览器会优雅降级）。
+      if (!document.fullscreenElement && typeof root.requestFullscreen === 'function') {
+        try { await root.requestFullscreen({ navigationUI: 'hide' }); }
+        catch (err) { try { await root.requestFullscreen(); } catch (err2) {} }
+      }
+      if (screen.orientation && typeof screen.orientation.lock === 'function') {
+        try { await screen.orientation.lock('landscape'); } catch (err) {}
+      }
+    } catch (err) {}
+    // 等待浏览器应用方向变化 / 全屏尺寸。
+    const started = performance.now();
+    while (performance.now() - started < 1100 && isPortraitViewport()) {
+      await new Promise(resolve => setTimeout(resolve, 90));
+      world.resize();
+      syncOrientationGate();
+    }
+    world.resize();
+    syncOrientationGate();
+    const stillPortrait = isPortraitViewport();
+    if (button) { button.disabled = false; button.textContent = stillPortrait ? '↻ 重试一键横屏' : '↻ 一键切换横屏'; }
+    if (stillPortrait && status) {
+      status.textContent = '未能自动旋转：请关闭「方向锁定」后再横握手机。';
+    }
   }
 
   function clearTouchState() {
@@ -1236,11 +1275,23 @@
   /* ============================== 启动事件绑定 ============================== */
   $('#startBtn').addEventListener('click', startPlaying);
   $('#resumeBtn').addEventListener('click', resumeGame);
+  const rotateGateBtn = $('#rotateGateBtn');
+  if (rotateGateBtn) rotateGateBtn.addEventListener('click', requestLandscapeMode);
   $('#closeShopBtn').addEventListener('click', () => closeDecorShop(true));
   $('#decorBtn').addEventListener('click', () => {
     if (state.phase === 'playing' && !ui.shopOpen) openDecorShop();
   });
   window.addEventListener('resize', () => { world.resize(); if (IS_MOBILE) syncOrientationGate(); });
+  const handleViewportRotation = () => {
+    setTimeout(() => {
+      world.resize();
+      if (IS_MOBILE) syncOrientationGate();
+    }, 160);
+  };
+  window.addEventListener('orientationchange', handleViewportRotation);
+  if (screen.orientation && typeof screen.orientation.addEventListener === 'function') {
+    screen.orientation.addEventListener('change', handleViewportRotation);
+  }
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { clearKeys(); clearTouchState(); }

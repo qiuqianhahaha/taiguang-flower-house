@@ -364,6 +364,8 @@ step('仅横屏游玩：390×844 竖屏显示旋转提示并自动暂停，触�
     return { w:innerWidth, h:innerHeight, overflowX:document.documentElement.scrollWidth-innerWidth, overflowY:document.documentElement.scrollHeight-innerHeight,
       gateDisplay:cs('#rotateGate').display, gateAria:g.getAttribute('aria-hidden'), gateTitle:document.querySelector('#rotateTitle').textContent,
       gateText:g.innerText, gateRect:rect('#rotateGate'), awaiting:document.documentElement.classList.contains('awaiting-landscape'),
+      rotateBtnText:document.querySelector('#rotateGateBtn').innerText, rotateBtnDisabled:document.querySelector('#rotateGateBtn').disabled,
+      rotateBtnDisplay:cs('#rotateGateBtn').display, rotateStatus:document.querySelector('#rotateGateStatus').innerText,
       phase:window.__flowerHouse.state.phase, time:window.__flowerHouse.state.time, z:window.__flowerHouse.player.z,
       ordersOpen:window.__flowerHouse.ui.mobileOrdersOpen };
   })()`);
@@ -373,6 +375,8 @@ step('仅横屏游玩：390×844 竖屏显示旋转提示并自动暂停，触�
   assert.equal(info.gateAria, 'false', '旋转提示应对辅助技术可见');
   assert.equal(info.gateTitle, '请把手机横过来');
   assert.match(info.gateText, /仅横屏游玩/); assert.match(info.gateText, /自动暂停/);
+  assert.match(info.rotateBtnText, /一键切换横屏/); assert.equal(info.rotateBtnDisabled, false); assert.notEqual(info.rotateBtnDisplay, 'none');
+  assert.equal(info.rotateStatus, '', '刚显示旋转提示时不应有失败文案');
   assert.equal(info.awaiting, true);
   assert.ok(info.gateRect.x <= 0 && info.gateRect.y <= 0 && info.gateRect.right >= 390 && info.gateRect.bottom >= 844, '旋转提示应铺满竖屏视口');
   assert.equal(info.phase, 'playing', '竖屏提示不是手动暂停，不应出现暂停界面');
@@ -390,14 +394,27 @@ step('仅横屏游玩：390×844 竖屏显示旋转提示并自动暂停，触�
   assert.equal(blocked.time, info.time, '竖屏时触屏输入不应推进游戏时间');
   await sleep(180);
   await shot('11-portrait-rotate-prompt');
+  // 一键横屏按钮：模拟环境不会真的篡改外屏方向，此时应显示温和的降级指引而不是无反应。
+  await tap('#rotateGateBtn');
+  await sleep(1350);
+  const tried = await evaluate(`(() => ({ w:innerWidth, h:innerHeight, gate:getComputedStyle(document.querySelector('#rotateGate')).display, status:document.querySelector('#rotateGateStatus').innerText, button:document.querySelector('#rotateGateBtn').innerText, disabled:document.querySelector('#rotateGateBtn').disabled, time:window.__flowerHouse.state.time }))()`);
+  if (tried.w === 390 && tried.h === 844) {
+    assert.match(tried.status, /未能自动旋转/, '模拟环境无法改变显示器方向时，按钮应给出明确提示');
+    assert.match(tried.button, /重试一键横屏/); assert.equal(tried.disabled, false);
+    assert.equal(tried.time, info.time, '尝试切横屏期间竖屏仍应保持暂停');
+  } else {
+    assert.ok(tried.w > tried.h, '若浏览器接受方向锁定，应变为横屏');
+    assert.equal(tried.gate, 'none'); assert.equal(tried.button, '↻ 一键切换横屏');
+  }
   // 转回 844×390 横屏：提示消失，自动继续计时，触屏恢复
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true });
   await sleep(400);
-  const back = await evaluate(`(() => ({ w:innerWidth, h:innerHeight, gate:getComputedStyle(document.querySelector('#rotateGate')).display, aria:document.querySelector('#rotateGate').getAttribute('aria-hidden'), awaiting:document.documentElement.classList.contains('awaiting-landscape'), phase:window.__flowerHouse.state.phase }))()`);
+  const back = await evaluate(`(() => ({ w:innerWidth, h:innerHeight, gate:getComputedStyle(document.querySelector('#rotateGate')).display, aria:document.querySelector('#rotateGate').getAttribute('aria-hidden'), awaiting:document.documentElement.classList.contains('awaiting-landscape'), phase:window.__flowerHouse.state.phase, button:document.querySelector('#rotateGateBtn').innerText, status:document.querySelector('#rotateGateStatus').innerText }))()`);
   assert.equal(back.w, 844); assert.equal(back.h, 390);
   assert.equal(back.gate, 'none', '转回横屏后旋转提示应隐藏');
   assert.equal(back.aria, 'true'); assert.equal(back.awaiting, false);
   assert.equal(back.phase, 'playing');
+  assert.equal(back.button, '↻ 一键切换横屏', '转回横屏后方向按钮应复位'); assert.equal(back.status, '', '转回横屏后降级提示应清除');
   const resumedAt = await evaluate('window.__flowerHouse.state.time');
   await sleep(350);
   const resumedTime = await evaluate('window.__flowerHouse.state.time');
