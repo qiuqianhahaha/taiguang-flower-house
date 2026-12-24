@@ -694,6 +694,9 @@ kbd {
 .mobile-build .shop-foot { margin-top: 7px; padding-top: 6px; font-size: 9px; gap: 4px 10px; }
 .mobile-build .shop-foot-keys { display: none; }
 
+/* 旋转提示只属于手机版；电脑版页面即使带有同一段备用 DOM 也永远隐藏。 */
+.rotate-gate { display: none; }
+
 /* 手机版仅横屏游玩：竖屏时显示旋转提示遮罩（main.js 同时冻结游戏时间和全部输入）。 */
 .mobile-build .rotate-gate {
   display: none; position: fixed; inset: 0; z-index: 9999;
