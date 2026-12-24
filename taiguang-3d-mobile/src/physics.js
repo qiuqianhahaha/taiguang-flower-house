@@ -77,12 +77,12 @@
     return false;
   }
 
-  function bakeryGroundAllowed(state, nx, nz) {
-    // 全新面包房：独立布局，入口走廊净空；机器/柜台/客人只按烘焙店自己的碰撞表判断。
-    const cfg = Data.SHOPS.bakery;
-    const bakeryDoor = { xMin: 3.45, xMax: 5.15, zMin: -5.62, zMax: -4.56 };
-    const bakeryRoom = { xMin: 4.62, xMax: 11.25, zMin: -9.82, zMax: -4.02 };
-    if (!(isStreet(nx, nz) || inRect(bakeryDoor, nx, nz) || inRect(bakeryRoom, nx, nz))) return false;
+  function configuredGroundAllowed(shopId, nx, nz, expanded) {
+    // 烘焙店与四家新店都使用各自配置的房间/门洞/工位/柜台/客人站位碰撞。
+    const cfg = Data.SHOPS[shopId];
+    if (!cfg) return false;
+    const inRoom = inRect(cfg.room, nx, nz) || (!!expanded && !!cfg.expansionRoom && inRect(cfg.expansionRoom, nx, nz));
+    if (!(isStreet(nx, nz) || inRect(cfg.doorRect, nx, nz) || inRoom)) return false;
     for (const spot of cfg.plotSpots) {
       if (circleIntersectsRect(nx, nz, R, { xMin: spot.x - 0.36, xMax: spot.x + 0.36, zMin: spot.z - 0.33, zMax: spot.z + 0.33 })) return false;
     }
@@ -103,13 +103,25 @@
 
   /** 从当前位置移动到 (nx,nz) 是否允许（按当前脚底高度判断所在层）。 */
   function canMove(state, p, nx, nz) {
-    if (state && state.currentShopId === 'bakery' && !(state.openedShops && state.openedShops.includes('flower'))) {
-      return (p.y || 0) < 0.45 && bakeryGroundAllowed(state, nx, nz);
+    const opened = state && state.openedShops ? state.openedShops : [];
+    if ((p.y || 0) < 0.45 && opened.length > 1 && state.currentShopId !== 'flower') {
+      for (const shopId of opened) {
+        const sd = shopId === state.currentShopId ? state : (state.shops && state.shops[shopId]);
+        if (shopId === 'flower' ? flowerGroundAllowed(state, nx, nz) : configuredGroundAllowed(shopId, nx, nz, !!(sd && sd.expanded))) return true;
+      }
+      return false;
     }
-    if (state && state.openedShops && state.openedShops.includes('flower') && state.openedShops.includes('bakery')) {
-      if ((p.y || 0) < 0.45) return bakeryGroundAllowed(state, nx, nz) || flowerGroundAllowed(state, nx, nz);
-      // 面包店没有二层；只有花店可走楼梯上阳光花房，继续使用原花店楼梯/二层规则。
-      if (state.currentShopId !== 'flower') return false;
+    if ((p.y || 0) < 0.45 && opened.length > 1 && state.currentShopId === 'flower') {
+      // 花店内仍走下方原楼梯/花圃规则；街上可走进任何已开业的新店/面包店。
+      for (const shopId of opened) {
+        if (shopId === 'flower') continue;
+        const sd = shopId === state.currentShopId ? state : (state.shops && state.shops[shopId]);
+        if (configuredGroundAllowed(shopId, nx, nz, !!(sd && sd.expanded))) return true;
+      }
+    }
+    if ((p.y || 0) >= 0.45 && state.currentShopId !== 'flower') return false;
+    if (state && state.currentShopId && state.currentShopId !== 'flower' && state.currentShopId !== 'bakery' && opened.length <= 1) {
+      return configuredGroundAllowed(state.currentShopId, nx, nz, !!state.expanded);
     }
     const curY = p.y || 0;
     const curStair = isStairWalk(state, p.x, p.z);
@@ -136,7 +148,7 @@
   }
 
   function targetHeight(state, x, z, curY) {
-    if (state && state.currentShopId === 'bakery') return 0;
+    if (state && state.currentShopId && state.currentShopId !== 'flower') return 0;
     if (isStairWalk(state, x, z)) return stairHeight(state, z);
     if ((curY || 0) >= 0.45) return H;
     return 0;

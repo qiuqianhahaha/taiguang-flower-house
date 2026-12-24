@@ -38,7 +38,7 @@ step('触屏店铺管理：玩家升到 Lv.2 后打开管理面板，布局完�
   await ev(`window.__flowerHouse.logic.grantPlayerExperience(window.__flowerHouse.state,4)`);
   await tap('#shopManagerBtn'); await sleep(250);
   const info = await ev(`(() => { const c=document.querySelector('.shop-manager-card').getBoundingClientRect(); const b=document.querySelector('[data-open-shop="bakery"]').getBoundingClientRect(); return {hidden:document.querySelector('#shopManager').classList.contains('hidden'), text:document.querySelector('#shopManagerSummary').innerText, items:document.querySelectorAll('.shop-manager-item').length, btn:document.querySelector('[data-open-shop="bakery"]').innerText, inside:c.left>=0&&c.top>=0&&c.right<=innerWidth&&c.bottom<=innerHeight, btnInside:b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight}; })()`);
-  assert.equal(info.hidden, false); assert.match(info.text, /玩家等级 Lv\.2/); assert.match(info.text, /可经营名额 2/); assert.equal(info.items, 2); assert.match(info.btn, /开业并进入/); assert.match(info.btn, /10 金/);
+  assert.equal(info.hidden, false); assert.match(info.text, /玩家等级 Lv\.2/); assert.match(info.text, /可经营名额 2/); assert.equal(info.items, 6); assert.match(info.btn, /开业并进入/); assert.match(info.btn, /10 金/);
   assert.equal(info.inside, true, '手机管理卡片应在横屏内'); assert.equal(info.btnInside, true, '开业按钮应可直接触摸');
   await shot('03-landscape-shop-manager.png');
   await tap('[data-open-shop="bakery"]'); await sleep(500);

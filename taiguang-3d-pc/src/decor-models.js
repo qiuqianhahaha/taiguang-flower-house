@@ -370,8 +370,13 @@
     dessertStand: 'birdBath', goldenWhisk: 'windChime'
   };
   function createDecor(id) {
-    const builder = BUILDERS[id] || BUILDERS[MODEL_ALIASES[id]];
-    if (!builder) return group('decor-unknown');
+    let builder = BUILDERS[id] || BUILDERS[MODEL_ALIASES[id]];
+    // 四家新店的 40 件主题陈设复用现有手工轮廓：未单独建模时按 id 稳定选择一个相近小物，保证摆放可见。
+    if (!builder) {
+      const fallbackIds = ['daisyPot', 'steppingStone', 'canShelf', 'windChime', 'fireflyLamp', 'beePatch', 'birdBath', 'stool'];
+      let hash = 0; for (const ch of String(id)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+      builder = BUILDERS[fallbackIds[hash % fallbackIds.length]];
+    }
     const g = builder();
     g.userData.decorType = id;
     return g;

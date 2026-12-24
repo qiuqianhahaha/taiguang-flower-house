@@ -16,7 +16,7 @@
   const STATUSES = ['coming', 'active', 'happy', 'leaving', 'away'];
   const OUTCOMES = [null, 'completed', 'expired'];
   const STAT_KEYS = ['completed','expired','planted','harvested','earned','decorBought','emergencyGrants','expEarned','levelUps'];
-  const SHOP_FIELDS = ['level','exp','totalExp','unlocked','inventory','plots','orders','placedDecor','uid','expanded','selectedSeed','stats','customerIdentities','player'];
+  const SHOP_FIELDS = ['level','exp','totalExp','unlocked','inventory','plots','orders','placedDecor','uid','expanded','selectedSeed','stats','customerIdentities','player','assistantHired'];
   const MESSAGES = {
     missing: '还没有存档',
     invalid: '存档已损坏，无法读取。已为你准备好新游戏。',
@@ -90,6 +90,7 @@
     failIf(!cfg.products[snap.selectedSeed], shopId + ' selectedSeed');
     failIf(!isObject(snap.stats), shopId + ' stats');
     for (const k of STAT_KEYS) failIf(!isNonNegInt(snap.stats[k]), shopId + ' stats ' + k);
+    failIf(snap.assistantHired != null && typeof snap.assistantHired !== 'boolean', shopId + ' assistantHired');
     failIf(!isObject(snap.orders), shopId + ' orders');
     for (const slotId of CUSTOMER_SLOT_IDS) {
       const o = snap.orders[slotId];
@@ -152,7 +153,9 @@
     restored.playerLevel = snap.playerLevel; restored.playerExp = snap.playerExp; restored.playerTotalExp = snap.playerTotalExp;
     restored.currentShopId = snap.currentShopId; restored.openedShops = snap.openedShops.slice();
     restored.shops = clone(snap.shops || {}); restored.rngState = snap.rngState; restored.events = [];
-    restored.streetArrivalIn = Number.isFinite(snap.streetArrivalIn) ? snap.streetArrivalIn : 5;
+    restored.assistantHired = !!snap.assistantHired;
+    for (const id of Object.keys(restored.shops)) restored.shops[id].assistantHired = !!restored.shops[id].assistantHired;
+    restored.streetArrivalIn = Number.isFinite(snap.streetArrivalIn) ? snap.streetArrivalIn : GAME.streetArrivalMin;
     restored.streetArrivalPaused = !!snap.streetArrivalPaused;
     Logic.syncUnlocks(restored, false);
     if (!Logic.isProductUnlocked(restored, restored.selectedSeed)) {

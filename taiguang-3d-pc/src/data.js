@@ -28,8 +28,10 @@
     orderAwayTime: 4.5,
     orderHappyTime: 1.9,
     orderAfterHappyAway: 1.3,
-    streetArrivalMin: 5,
-    streetArrivalMax: 20,
+    streetArrivalMin: 2,
+    streetArrivalMax: 16,
+    expandedShopArrivalBoost: 1.2,
+    assistantCost: 100,
     emergencyCoins: 5,
     refundRate: 0.5,
     playerOrderExp: 2,
@@ -353,6 +355,56 @@
   for (const def of BAKERY_ORDER_SOURCE) BAKERY_ORDER_TEMPLATES[def.id] = makeOrderTemplate(def, BAKERY_PRODUCTS, 'bakery');
   const BAKERY_ORDER_POOL = Object.values(BAKERY_ORDER_TEMPLATES);
 
+  /* ---------------- 四家新店：拍板通过的平衡表 v1（设计稿 E:\game\design\four-shops-balance-v1.md） ---------------- */
+  const NEW_SHOP_ORDER_LEVELS = [1,1,1,1,2,2,2,3,3,4,4,5,6,7,9,10];
+  const NEW_SHOP_ORDER_WEIGHTS = [50,42,34,28,36,30,28,30,24,24,24,22,22,18,14,12];
+  const NEW_SHOP_NEED_PATTERNS = [{0:2},{1:2},{2:1,0:1},{2:1,1:1},{3:2},{3:1,1:1},{3:1,2:1},{4:1,2:1},{4:1,1:2},{4:1,3:1},{3:1,2:1,1:1},{4:1,2:1,0:1},{2:2,3:1},{4:1,3:1,1:1},{4:2,1:1},{4:1,3:2,2:1}];
+  const NEW_SHOP_DECOR_LEVELS = [1,1,2,3,4,5,6,7,8,10];
+  const NEW_SHOP_DECOR_RARITIES = ['common','common','common','rare','rare','rare','epic','epic','epic','treasure'];
+  const FOUR_NEW_SHOP_DEFS = [
+    { id:'grocery', name:'星语杂货铺', shortName:'杂货铺', emoji:'🌟', signColor:'#f3bd68', palette:['#f6bf63','#d28f6a','#a98cd7','#ffe08a','#9db9e8'],
+      profile:'暖黄色星星杂货铺，手作香囊、许愿瓶和串灯，把小心愿装进口袋。', productLabel:'手作', stationLabel:'手作台', stockLabel:'成品架', actionLabel:'开手作', collectLabel:'取货', recipeLabel:'手作单', verb:'手作',
+      products:[['starSachet','星愿香囊','common',3,8,1,'🧧'],['wishBottle','星砂许愿瓶','common',4,11,1,'🫙'],['moonCandle','月亮香薰蜡烛','rare',5,14,2,'🕯️'],['starString','星星串灯','epic',8,19,3,'✨'],['cloudCharm','云朵挂件','treasure',11,28,5,'🧸']],
+      orderTitles:['星愿香囊组','星砂好运瓶','星愿烛光','月光香囊篮','双星串灯','星灯香囊','月光星灯','云朵香薰夜','云朵与双星砂','星河晚安礼','星月许愿组合','云端烛光礼','双子月光','云朵串灯礼篮','云朵香囊大礼','星语满堂礼'],
+      decor:[['starChime','星星风铃',18,null,'纯装饰 · 风一吹叮铃响','🎐'],['lavenderBag','薰衣草香包',12,null,'纯装饰 · 一屋子香香的','💜'],['wovenMat','星星编织垫',16,null,'纯装饰 · 软软踩上去','🟪'],['luckyBell','好运铃铛',26,['patience',.20],'客人耐心 +20%','🔔'],['coinJar','零钱罐',32,['harvest',1],'每次取货额外 +1 金','🪙'],['displayShelf','杂货陈列架',40,['growth',.10],'手作速度 +10%','🗄️'],['aromaLamp','香薰暖灯',44,['reward',.10],'订单奖励 +10%','🪔'],['moonMirror','月亮小镜',48,['growth',.15],'手作速度 +15%','🪞'],['giftTable','礼物包装台',56,['patience',.25],'客人耐心 +25%','🎁'],['starGlobe','星语水晶球',60,['reward',.15],'订单奖励 +15%','🔮']] },
+    { id:'bookstore', name:'小熊书屋', shortName:'书屋', emoji:'📚', signColor:'#8fb6dd', palette:['#80b4db','#6b9fc8','#a9c4e8','#e2c08b','#c68fa7'],
+      profile:'暖蓝木色的小熊书屋：出版社送货到店，自动分类上架，留给街坊一页好故事。', productLabel:'书目', stationLabel:'到货格', stockLabel:'书柜', actionLabel:'下单进货', collectLabel:'自动到货上架', recipeLabel:'进货单', verb:'到货',
+      products:[['notebook','手账本','common',2,6,1,'📒'],['storyBooklet','童话小册子','common',3,9,1,'📕'],['plantGuide','植物图鉴','rare',4,12,2,'📗'],['starAtlas','星图绘卷','epic',6,16,3,'📘'],['classicCollection','精装故事集','treasure',9,22,5,'📚']],
+      orderTitles:['随身手账本','童话晚安册','图鉴与手账','绘本小书包','双卷星图','星图与童话','星图植物记','精装自然课','精装童话礼','星图典藏集','星图图鉴手账','精装自然手账','双子图鉴星图','小熊典藏礼','双册故事集','书屋镇店典藏'],
+      decor:[['bearBookend','小熊书挡',18,null,'纯装饰 · 小熊帮你扶书','🧸'],['bookmarkJar','书签小罐',12,null,'纯装饰 · 装着漂亮书签','🏷️'],['windowPlant','窗边小绿植',16,null,'纯装饰 · 给书页添新绿','🪴'],['readingLamp','暖光阅读灯',26,['patience',.20],'客人耐心 +20%','💡'],['catBed','猫咪书窝',32,['harvest',1],'每次到货额外 +1 金','🐈'],['categoryShelf','分类书架',40,['growth',.10],'到货上架速度 +10%','📚'],['readingSofa','懒人沙发',44,['reward',.10],'订单奖励 +10%','🛋️'],['deskLamp','书桌台灯',48,['growth',.15],'到货上架速度 +15%','🕯️'],['storyRug','故事地毯',56,['patience',.25],'客人耐心 +25%','🧶'],['starQuill','星辉羽毛笔',60,['reward',.15],'订单奖励 +15%','🪶']] },
+    { id:'dessert', name:'云朵甜品屋', shortName:'甜品屋', emoji:'🧁', signColor:'#f1adc7', palette:['#f3aac6','#f7c8a8','#b8d8ea','#b7d3a4','#d98aaa'],
+      profile:'云朵白和奶油粉的小甜品屋，制作台到冷藏定型，每一口都软绵绵。', productLabel:'甜品', stationLabel:'甜品台', stockLabel:'冷藏柜', actionLabel:'入模制作', collectLabel:'甜品取货', recipeLabel:'甜品配方', verb:'冷藏定型',
+      products:[['cloudPudding','云朵布丁','common',4,8,1,'🍮'],['fruitDaifuku','水果大福','common',5,11,1,'🍡'],['caramelCustard','焦糖炖奶','rare',6,14,2,'🍯'],['matchaMille','抹茶千层','epic',9,18,3,'🍰'],['berrySnowCake','雪顶莓果蛋糕','treasure',12,26,5,'🎂']],
+      orderTitles:['双朵云布丁','大福小礼','焦糖云布丁','炖奶水果大福','双层抹茶千层','抹茶大福盒','抹茶焦糖千层','雪顶焦糖盏','雪顶水果大福','莓果抹茶千层','雪顶千层炖奶','莓果焦糖云朵杯','双份焦糖千层','雪顶抹茶大福礼','双雪顶大福礼','云朵甜品宴'],
+      decor:[['cloudMug','云朵杯',18,null,'纯装饰 · 一只软乎乎的杯子','☁️'],['cakeCard','甜品小立牌',12,null,'纯装饰 · 今日甜品推荐','🏷️'],['fruitDish','水果小碟',16,null,'纯装饰 · 装一颗小青梅','🍒'],['creamWhisk','奶油打蛋器',26,['patience',.20],'客人耐心 +20%','🥄'],['sugarJar','糖霜罐',32,['harvest',1],'每次取甜品额外 +1 金','🍬'],['fridgeLight','冷藏柜暖灯',40,['growth',.10],'定型速度 +10%','❄️'],['pipingSet','裱花嘴套装',44,['reward',.10],'订单奖励 +10%','🧁'],['cakeTurntable','旋转蛋糕台',48,['growth',.15],'定型速度 +15%','🍥'],['dessertCart','甜品小推车',56,['patience',.25],'客人耐心 +25%','🛒'],['goldenSpoon','金色甜品勺',60,['reward',.15],'订单奖励 +15%','🥇']] },
+    { id:'teahouse', name:'蜜桃茶屋', shortName:'茶屋', emoji:'🍑', signColor:'#ffb4a0', palette:['#f7a88e','#8fcda8','#f5c679','#b9d6b2','#de9c82'],
+      profile:'粉桃与竹绿的温柔茶屋：选茶、投茶、注水、闷泡，出汤时满屋飘香。', productLabel:'茶品', stationLabel:'泡茶台', stockLabel:'出汤架', actionLabel:'投茶注水', collectLabel:'出汤装杯', recipeLabel:'茶方', verb:'闷泡',
+      products:[['peachOolong','蜜桃乌龙','common',3,5,1,'🍑'],['jasmineGreen','茉莉绿茶','common',4,8,1,'🍵'],['osmanthusOolong','桂花乌龙','rare',5,11,2,'🌼'],['chenpiPuer','陈皮普洱','epic',8,15,3,'🫖'],['pearWhite','雪梨白茶','treasure',11,22,5,'🍐']],
+      orderTitles:['两杯蜜桃乌龙','茉莉绿茶双杯','桂花蜜桃乌龙','茉莉桂花绿茶','双壶陈皮普洱','陈皮茉莉茶','陈皮桂花乌龙','雪梨桂花暖茶','雪梨茉莉双杯','雪梨陈皮茶','陈皮桂花茉莉','雪梨桂花蜜桃','双壶桂花普洱','雪梨陈皮茉莉茶','双壶雪梨白茶','蜜桃茶屋镇店茶席'],
+      decor:[['teaCloth','茶席小布',18,null,'纯装饰 · 一块软棉茶席','🧶'],['teaCan','小茶罐',12,null,'纯装饰 · 贴着茶名小签','🫙'],['peachBranch','桃枝花瓶',16,null,'纯装饰 · 春日桃枝','🌸'],['copperKettle','小铜壶',26,['patience',.20],'客人耐心 +20%','🫖'],['honeyPot','蜂蜜小罐',32,['harvest',1],'每次出汤额外 +1 金','🍯'],['bambooRack','竹茶架',40,['growth',.10],'泡茶速度 +10%','🎋'],['celadonSet','青瓷茶具',44,['reward',.10],'订单奖励 +10%','🍵'],['paperLantern','暖纸灯',48,['growth',.15],'泡茶速度 +15%','🏮'],['teaScreen','茶屋小屏风',56,['patience',.25],'客人耐心 +25%','🪟'],['oldTeapot','名匠老茶壶',60,['reward',.15],'订单奖励 +15%','🏺']] }
+  ];
+  const NEW_SHOP_CONTENT = {};
+  for (const b of FOUR_NEW_SHOP_DEFS) {
+    const products = {}, productOrder = [], decor = {}, decorOrder = [], orders = {}, pool = [];
+    b.products.forEach((p, i) => {
+      const [id, name, rarity, cost, growTime, level, emoji] = p;
+      products[id] = { id, name, emoji, cost, growTime, color:b.palette[i], accent:'#fff0c4', stem:'#9a755c', rarity, unlock:unlockAt(level), desc:`${b.name}的${b.productLabel}：${name}（店 Lv.${level} 解锁）` };
+      productOrder.push(id);
+    });
+    b.decor.forEach((d, i) => {
+      const [id, name, price, effect, text, emoji] = d;
+      decor[id] = { id, name, price, radius:i === 0 || i === 8 ? 0.27 : 0.23, emoji, effect: effect ? {type:effect[0],value:effect[1]} : null, effectText:text, desc:text, rarity:NEW_SHOP_DECOR_RARITIES[i], unlock:unlockAt(NEW_SHOP_DECOR_LEVELS[i]) };
+      decorOrder.push(id);
+    });
+    NEW_SHOP_NEED_PATTERNS.forEach((pat, i) => {
+      const need = {}; let maxLevel = NEW_SHOP_ORDER_LEVELS[i];
+      for (const [idx, qty] of Object.entries(pat)) { const raw = b.products[+idx]; need[raw[0]] = qty; maxLevel = Math.max(maxLevel, raw[5]); }
+      const def = { id:`${b.id}_order_${String(i+1).padStart(2,'0')}`, title:b.orderTitles[i], need, unlockLevel:maxLevel, weight:NEW_SHOP_ORDER_WEIGHTS[i], fallback:i<2 };
+      const t = makeOrderTemplate(def, products, b.id); orders[t.id] = t; pool.push(t);
+    });
+    NEW_SHOP_CONTENT[b.id] = { products, productOrder, decor, decorOrder, orders, pool };
+  }
+
   /* ------------------------ 3D 世界与花店布局 ------------------------ */
   const WORLD = {
     eyeHeight: 1.62,
@@ -498,7 +550,8 @@
   const BAKERY_PLOT_SPOTS = [];
   for (let i = 0; i < 9; i++) {
     const row = Math.floor(i / 3), col = i % 3;
-    BAKERY_PLOT_SPOTS.push({ index: i, floor: 0, x: BAKERY_STATION_X[col], z: BAKERY_STATION_Z[row] });
+    if (i < 6) BAKERY_PLOT_SPOTS.push({ index: i, floor: 0, x: BAKERY_STATION_X[col], z: BAKERY_STATION_Z[row] });
+    else BAKERY_PLOT_SPOTS.push({ index: i, floor: 0, x: 12.45, z: BAKERY_WORLD_Z + [-1.75, 0, 1.75][i - 6] });
   }
   const BAKERY_CUSTOMER_SPOTS = {
     slot0: { x: 6.12, z: -5.94 },
@@ -527,6 +580,46 @@
     }
     return journey;
   })();
+  // 四家新店沿用与面包房同级的店内动线模板，但分别放到各自街边门面：西侧店镜像 x，沿街按各自中心平移 z。
+  const NEW_SHOP_PLACEMENTS = [
+    { id:'bookstore', side:-1, centerZ:0, doorZ:0 + 1.829 },
+    { id:'grocery', side:-1, centerZ:-6.8, doorZ:-6.8 + 1.829 },
+    { id:'dessert', side:-1, centerZ:6.8, doorZ:6.8 + 1.829 },
+    { id:'teahouse', side:1, centerZ:6.92, doorZ:6.92 + 1.829 }
+  ];
+  const NEW_SHOP_LAYOUTS = {};
+  for (const p of NEW_SHOP_PLACEMENTS) {
+    const sgn = p.side, shiftZ = p.centerZ - BAKERY_WORLD_Z;
+    const mx = x => sgn * x;
+    const plotSpots = BAKERY_PLOT_SPOTS.map(s => ({ index:s.index, floor:0, x:mx(s.x), z:s.z + shiftZ }));
+    const customerSpots = Object.fromEntries(Object.entries(BAKERY_CUSTOMER_SPOTS).map(([id, s]) => [id, { x:mx(s.x), z:s.z + shiftZ }]));
+    const c = BAKERY_COUNTER_RECT;
+    const counterRect = { xMin:sgn === 1 ? c.xMin : -c.xMax, xMax:sgn === 1 ? c.xMax : -c.xMin, zMin:c.zMin + shiftZ, zMax:c.zMax + shiftZ };
+    const door = p.doorZ;
+    const journey = { speed:CUSTOMER_JOURNEY.speed, stepCycle:CUSTOMER_JOURNEY.stepCycle, startDelays:CUSTOMER_JOURNEY.startDelays, entranceZ:CUSTOMER_JOURNEY.entranceZ, exitZ:CUSTOMER_JOURNEY.exitZ, enter:{}, exit:{}, enterLength:{}, exitLength:{} };
+    const len = pts => pts.slice(1).reduce((sum, q, i) => sum + Math.hypot(q.x - pts[i].x, q.z - pts[i].z), 0);
+    const lanes = [-1.05, 0, 1.05], exitLanes = [0.75, 0, -0.75];
+    for (let i = 0; i < CUSTOMER_SLOT_IDS.length; i++) {
+      const id = CUSTOMER_SLOT_IDS[i], s = customerSpots[id], lane = lanes[i], exLane = exitLanes[i];
+      journey.enter[id] = [
+        { x:lane, z:17.35 }, { x:lane, z:door + 3.0 }, { x:mx(2.3), z:door + 1.1 }, { x:mx(3.55), z:door + 0.1 },
+        { x:mx(4.95), z:door }, { x:mx(5.45), z:door }, { x:mx(5.45), z:s.z + 0.25 }, { x:s.x, z:s.z + 0.25 }, { x:s.x, z:s.z }
+      ];
+      journey.exit[id] = [
+        { x:s.x, z:s.z }, { x:s.x, z:s.z + 0.25 }, { x:mx(5.45), z:s.z + 0.25 }, { x:mx(5.45), z:door }, { x:mx(4.95), z:door },
+        { x:mx(3.55), z:door + 0.1 }, { x:mx(2.3), z:door + 1.1 }, { x:exLane, z:door + 3.0 }, { x:exLane, z:8.0 }, { x:exLane, z:-16.9 }
+      ];
+      journey.enterLength[id] = len(journey.enter[id]); journey.exitLength[id] = len(journey.exit[id]);
+    }
+    NEW_SHOP_LAYOUTS[p.id] = {
+      side:sgn, centerZ:p.centerZ, doorZ:door, zOffset:p.centerZ,
+      room:{ xMin:sgn === 1 ? 4.62 : -11.25, xMax:sgn === 1 ? 11.25 : -4.62, zMin:p.centerZ - 2.90, zMax:p.centerZ + 2.90 },
+      expansionRoom:{ xMin:sgn === 1 ? 4.62 : -13.35, xMax:sgn === 1 ? 13.35 : -4.62, zMin:p.centerZ - 2.90, zMax:p.centerZ + 2.90 },
+      doorRect:{ xMin:sgn === 1 ? 3.45 : -5.15, xMax:sgn === 1 ? 5.15 : -3.45, zMin:door - 0.53, zMax:door + 0.53 },
+      plotSpots, customerSpots, journey, counterRect,
+      spawn:{ x:mx(7.78), z:shiftZ - 8.25, y:0, yaw:sgn === 1 ? -2.15 : 2.15, pitch:-0.04, floor:0 }
+    };
+  }
   const SHOPS = {
     flower: {
       id: 'flower', kind: 'flower', name: '苔光花屋', shortName: '花屋', emoji: '🌼', signColor: '#ff9eb8',
@@ -546,10 +639,27 @@
       decorOrder: BAKERY_DECOR_ORDER, decor: BAKERY_DECOR,
       orderPool: BAKERY_ORDER_POOL, orderTemplates: BAKERY_ORDER_TEMPLATES,
       zOffset: BAKERY_WORLD_Z, plotSpots: BAKERY_PLOT_SPOTS, plotSize: PLOT_SIZE, customerSpots: BAKERY_CUSTOMER_SPOTS, journey: BAKERY_JOURNEY, counterRect: BAKERY_COUNTER_RECT,
+      expansionRoom:{ xMin:4.62, xMax:13.35, zMin:-9.82, zMax:-4.02 },
+      room:{ xMin:4.62, xMax:11.25, zMin:-9.82, zMax:-4.02 }, doorRect:{ xMin:3.45, xMax:5.15, zMin:-5.62, zMax:-4.56 }, side:1, centerZ:-6.92, doorZ:-5.091,
+      expansionBoard:{ x:8.0, y:1.80, z:-9.81, rotationY:0 },
       labels: { product:'配方', productPlural:'烘焙产品', recipeShort:'配方', station:'烤位', stock:'成品柜', action:'入炉', collect:'出炉取货', worker:'烘焙' }
     }
   };
-  const SHOP_ORDER = ['flower', 'bakery'];
+  const NEW_SHOP_OPENING = { bookstore:3, grocery:4, dessert:5, teahouse:6 };
+  for (const def of FOUR_NEW_SHOP_DEFS) {
+    const c = NEW_SHOP_CONTENT[def.id], l = NEW_SHOP_LAYOUTS[def.id];
+    SHOPS[def.id] = {
+      id:def.id, kind:def.id, name:def.name, shortName:def.shortName, emoji:def.emoji, signColor:def.signColor, profile:def.profile,
+      opening:{ playerLevel:NEW_SHOP_OPENING[def.id], fee:10, initiallyOpen:false },
+      productOrder:c.productOrder, products:c.products, decorOrder:c.decorOrder, decor:c.decor,
+      orderPool:c.pool, orderTemplates:c.orders, zOffset:l.zOffset,
+      plotSpots:l.plotSpots, plotSize:PLOT_SIZE, customerSpots:l.customerSpots, journey:l.journey,
+      counterRect:l.counterRect, room:l.room, expansionRoom:l.expansionRoom, doorRect:l.doorRect, side:l.side, centerZ:l.centerZ, doorZ:l.doorZ, spawn:l.spawn,
+      expansionBoard:{ x:l.side * 8.0, y:1.80, z:l.centerZ - l.side * 2.89, rotationY:l.side === 1 ? 0 : Math.PI },
+      labels:{ product:def.productLabel, productPlural:def.productLabel + '类', recipeShort:def.recipeLabel, station:def.stationLabel, stock:def.stockLabel, action:def.actionLabel, collect:def.collectLabel, worker:'制作' }, verb:def.verb
+    };
+  }
+  const SHOP_ORDER = ['flower', 'bakery', 'bookstore', 'grocery', 'dessert', 'teahouse'];
 
   /* ---------------------------- 全局入口 ---------------------------- */
   const Data = {
@@ -559,6 +669,8 @@
     PLANT_ORDER, PLANTS,
     BAKERY_PRODUCT_ORDER, BAKERY_PRODUCTS, BAKERY_DECOR_ORDER, BAKERY_DECOR,
     FLOWER_ORDER_POOL, BAKERY_ORDER_POOL, BAKERY_ORDER_TEMPLATES,
+    FOUR_NEW_SHOP_DEFS, NEW_SHOP_CONTENT,
+    NEW_SHOP_LAYOUTS,
     CUSTOMER_ORDER, CUSTOMERS,
     LEVEL_THRESHOLDS, MAX_LEVEL, RARITY_ORDER, RARITY, ORDER_BALANCE,
     CUSTOMER_SURNAMES, CUSTOMER_GIVEN_NAMES, CUSTOMER_PALETTES, DEFAULT_CUSTOMER_PALETTE_ID,

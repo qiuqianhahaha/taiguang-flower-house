@@ -118,7 +118,15 @@ async function launch({ url = DEFAULT_URL, port = 9333, size = [1280, 720], prof
     }
   });
   await cdp.send('Page.navigate', { url });
-  const ready = await waitFor(() => cdp.evaluate('document.readyState === "complete" && (!!window.__flowerHouse || !document.querySelector("#webglError").classList.contains("hidden"))'), 30000, 150, '页面初始化');
+  let ready;
+  try {
+    ready = await waitFor(() => cdp.evaluate('document.readyState === "complete" && (!!window.__flowerHouse || !document.querySelector("#webglError").classList.contains("hidden"))'), 30000, 150, '页面初始化');
+  } catch (err) {
+    const detail = errors.length ? errors.slice(-3).join(' | ') : '';
+    try { await cdp.send('Browser.close'); } catch (_) {}
+    cdp.close();
+    throw new Error(err.message + (detail ? '：' + detail : ''));
+  }
   const page = {
     cdp, child, profile, errors, logs, ready,
     async shot(filePath) {

@@ -31,7 +31,7 @@ step('开始经营：花店初始已开业；玩家/店铺双等级与独立解�
   assert.deepEqual(s.unlocked.products.slice().sort(), ['daisy', 'mint']);
   assert.deepEqual(Object.keys(s.orders).sort(), ['slot0', 'slot1', 'slot2']);
   assert.ok(Object.values(s.orders).every(o => o.status === 'away'), '初始街道空着，等 5~20 秒随机来客');
-  assert.ok(s.streetArrivalIn >= 5 && s.streetArrivalIn <= 20);
+  assert.ok(s.streetArrivalIn >= D.GAME.streetArrivalMin && s.streetArrivalIn <= D.GAME.streetArrivalMax);
   assert.equal(new Set(Object.values(s.customerIdentities).map(x => x.displayName)).size, 3);
   assert.equal(await ev(`document.querySelector('#playerLevelValue').textContent`), 'P1');
   assert.match(await ev(`document.querySelector('#levelValue').textContent`), /店Lv\.1/);
@@ -45,7 +45,7 @@ step('店铺管理：玩家 Lv.1 时面包店因等级未达不能开；升到�
   const info = await ev(`(() => ({ hidden:document.querySelector('#shopManager').classList.contains('hidden'), summary:document.querySelector('#shopManagerSummary').innerText, items:[...document.querySelectorAll('.shop-manager-item')].map(e=>e.innerText), openBtn:document.querySelector('[data-open-shop="bakery"]')?.innerText, openDisabled:document.querySelector('[data-open-shop="bakery"]')?.disabled }))()`);
   assert.equal(info.hidden, false);
   assert.match(info.summary, /玩家等级 Lv\.2/); assert.match(info.summary, /可经营名额 2/); assert.match(info.summary, /已开业 1/);
-  assert.equal(info.items.length, 2); assert.match(info.items[0], /苔光花屋/); assert.match(info.items[0], /店 Lv\.1/);
+  assert.equal(info.items.length, 6); assert.match(info.items[0], /苔光花屋/); assert.match(info.items[0], /店 Lv\.1/);
   assert.match(info.items[1], /麦田面包房/); assert.match(info.items[1], /玩家 Lv\.2/); assert.match(info.items[1], /开业费 10 金/);
   assert.match(info.openBtn, /开业并进入/); assert.match(info.openBtn, /10 金/); assert.equal(info.openDisabled, false);
   await shot('03-shop-manager.png');

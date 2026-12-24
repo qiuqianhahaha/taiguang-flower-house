@@ -951,6 +951,58 @@ html.mobile-build.force-landscape .start-actions .start-btn { margin: 0; }
 .mobile-build .shop-current-tag { padding: 4px 7px; font-size: 9px; }
 .mobile-build .shop-manager-foot { margin-top: 7px; font-size: 9px; }
 
+/* 店铺助手 */
+.shop-hire-btn {
+  display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 6px 11px; border: 1px solid #d5b477;
+  border-radius: 999px; background: linear-gradient(180deg, #fff3ce, #ffe3a5); color: #765331; font: inherit; font-size: 10.5px; font-weight: 900;
+  cursor: pointer; box-shadow: 0 2px 0 #d6b071; text-align: left; line-height: 1.35;
+}
+.shop-hire-btn:hover { filter: brightness(1.03); }
+.shop-hire-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 #d6b071; }
+.shop-assistant-status { margin-top: 5px; color: #507b67; font-size: 10.5px; font-weight: 900; }
+.shop-assistant-lack { margin-top: 5px; color: #ad7850; font-size: 10px; font-weight: 700; }
+.mobile-build .shop-hire-btn { margin-top: 4px; padding: 4px 8px; font-size: 9px; line-height: 1.3; }
+.mobile-build .shop-assistant-status { margin-top: 3px; font-size: 9px; }
+.mobile-build .shop-assistant-lack { margin-top: 3px; font-size: 8.5px; }
+
+/* 每店可点开的扩建菜单 */
+.shop-expand-btn {
+  display: inline-flex; align-items: center; margin: 5px 0 0 5px; padding: 6px 10px; border-radius: 999px;
+  border: 1px solid #bcd9c9; background: linear-gradient(180deg, #effbf4, #d9f2e4); color: #366e59;
+  font: inherit; font-size: 10.5px; font-weight: 900; cursor: pointer; line-height: 1.3;
+}
+.shop-expand-btn.is-ready { border-color: #e4b661; background: linear-gradient(180deg, #fff7d9, #ffe5a1); color: #805a24; }
+.shop-expand-btn.is-done { color: #6a9282; background: #edf8f2; }
+.shop-expand-menu {
+  margin-top: 7px; padding: 9px 11px; border-radius: 13px; border: 1px solid #b9ddcb;
+  background: linear-gradient(160deg, #f4fff9, #e4f5ec); color: #3e6657; font-size: 10.5px; line-height: 1.5;
+}
+.shop-expand-title { font-weight: 900; font-size: 12px; color: #2e5b49; }
+.shop-expand-desc { margin-top: 2px; color: #507567; }
+.shop-expand-perks { margin-top: 4px; color: #2f765d; font-weight: 800; }
+.shop-expand-checks { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 4px; font-weight: 800; }
+.shop-expand-checks .is-ok { color: #238462; }
+.shop-expand-checks .is-wait { color: #aa713d; }
+.shop-expand-rate { margin-top: 4px; color: #73563f; font-size: 10px; }
+.shop-expand-rate b { color: #a15d24; font-size: 11px; }
+.shop-expand-foot { margin-top: 5px; }
+.shop-expand-confirm { margin-top: 2px; padding: 5px 11px; border-radius: 9px; border: 1px solid #dba94f; background: linear-gradient(180deg, #ffe9a4, #ffd472); color: #754817; font: inherit; font-weight: 900; font-size: 10.5px; cursor: pointer; }
+.shop-expand-done { color: #278466; font-weight: 900; }
+.shop-expand-wait { color: #a76b38; font-weight: 800; }
+.mobile-build .shop-expand-btn { margin-top: 3px; padding: 4px 8px; font-size: 9px; }
+.mobile-build .shop-expand-menu { margin-top: 4px; padding: 6px 8px; font-size: 8.5px; line-height: 1.4; }
+.mobile-build .shop-expand-title { font-size: 9.5px; }
+.mobile-build .shop-expand-confirm { font-size: 8.5px; padding: 4px 8px; }
+
+/* 金币获取速度（个/秒） */
+.coin-rate-value {
+  margin-left: 2px; padding: 2px 5px; border-radius: 8px; background: rgba(255,255,255,.62);
+  color: #96713e; font-size: 9px; font-weight: 800; line-height: 1.2; white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.coin-rate-value.is-active { color: #2e7d5c; background: #e0f5e8; }
+.mobile-build .coin-rate-value { font-size: 8px; padding: 1px 4px; }
+
 </style>
 </head>
 <body>
@@ -997,6 +1049,7 @@ html.mobile-build.force-landscape .start-actions .start-btn { margin: 0; }
             <span class="stat-icon" aria-hidden="true">🪙</span>
             <span class="stat-label">金币</span>
             <b id="coinValue">40</b>
+            <span id="coinRateValue" class="coin-rate-value" title="最近10秒获得金币的平均速度（个/秒）">0.0 个/秒</span>
           </div>
           <div class="stat completed-stat" title="已完成的花礼委托数量">
             <span class="stat-icon" aria-hidden="true">💐</span>
@@ -1237,8 +1290,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     orderAwayTime: 4.5,
     orderHappyTime: 1.9,
     orderAfterHappyAway: 1.3,
-    streetArrivalMin: 5,
-    streetArrivalMax: 20,
+    streetArrivalMin: 2,
+    streetArrivalMax: 16,
+    expandedShopArrivalBoost: 1.2,
+    assistantCost: 100,
     emergencyCoins: 5,
     refundRate: 0.5,
     playerOrderExp: 2,
@@ -1562,6 +1617,56 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   for (const def of BAKERY_ORDER_SOURCE) BAKERY_ORDER_TEMPLATES[def.id] = makeOrderTemplate(def, BAKERY_PRODUCTS, 'bakery');
   const BAKERY_ORDER_POOL = Object.values(BAKERY_ORDER_TEMPLATES);
 
+  /* ---------------- 四家新店：拍板通过的平衡表 v1（设计稿 E:\game\design\four-shops-balance-v1.md） ---------------- */
+  const NEW_SHOP_ORDER_LEVELS = [1,1,1,1,2,2,2,3,3,4,4,5,6,7,9,10];
+  const NEW_SHOP_ORDER_WEIGHTS = [50,42,34,28,36,30,28,30,24,24,24,22,22,18,14,12];
+  const NEW_SHOP_NEED_PATTERNS = [{0:2},{1:2},{2:1,0:1},{2:1,1:1},{3:2},{3:1,1:1},{3:1,2:1},{4:1,2:1},{4:1,1:2},{4:1,3:1},{3:1,2:1,1:1},{4:1,2:1,0:1},{2:2,3:1},{4:1,3:1,1:1},{4:2,1:1},{4:1,3:2,2:1}];
+  const NEW_SHOP_DECOR_LEVELS = [1,1,2,3,4,5,6,7,8,10];
+  const NEW_SHOP_DECOR_RARITIES = ['common','common','common','rare','rare','rare','epic','epic','epic','treasure'];
+  const FOUR_NEW_SHOP_DEFS = [
+    { id:'grocery', name:'星语杂货铺', shortName:'杂货铺', emoji:'🌟', signColor:'#f3bd68', palette:['#f6bf63','#d28f6a','#a98cd7','#ffe08a','#9db9e8'],
+      profile:'暖黄色星星杂货铺，手作香囊、许愿瓶和串灯，把小心愿装进口袋。', productLabel:'手作', stationLabel:'手作台', stockLabel:'成品架', actionLabel:'开手作', collectLabel:'取货', recipeLabel:'手作单', verb:'手作',
+      products:[['starSachet','星愿香囊','common',3,8,1,'🧧'],['wishBottle','星砂许愿瓶','common',4,11,1,'🫙'],['moonCandle','月亮香薰蜡烛','rare',5,14,2,'🕯️'],['starString','星星串灯','epic',8,19,3,'✨'],['cloudCharm','云朵挂件','treasure',11,28,5,'🧸']],
+      orderTitles:['星愿香囊组','星砂好运瓶','星愿烛光','月光香囊篮','双星串灯','星灯香囊','月光星灯','云朵香薰夜','云朵与双星砂','星河晚安礼','星月许愿组合','云端烛光礼','双子月光','云朵串灯礼篮','云朵香囊大礼','星语满堂礼'],
+      decor:[['starChime','星星风铃',18,null,'纯装饰 · 风一吹叮铃响','🎐'],['lavenderBag','薰衣草香包',12,null,'纯装饰 · 一屋子香香的','💜'],['wovenMat','星星编织垫',16,null,'纯装饰 · 软软踩上去','🟪'],['luckyBell','好运铃铛',26,['patience',.20],'客人耐心 +20%','🔔'],['coinJar','零钱罐',32,['harvest',1],'每次取货额外 +1 金','🪙'],['displayShelf','杂货陈列架',40,['growth',.10],'手作速度 +10%','🗄️'],['aromaLamp','香薰暖灯',44,['reward',.10],'订单奖励 +10%','🪔'],['moonMirror','月亮小镜',48,['growth',.15],'手作速度 +15%','🪞'],['giftTable','礼物包装台',56,['patience',.25],'客人耐心 +25%','🎁'],['starGlobe','星语水晶球',60,['reward',.15],'订单奖励 +15%','🔮']] },
+    { id:'bookstore', name:'小熊书屋', shortName:'书屋', emoji:'📚', signColor:'#8fb6dd', palette:['#80b4db','#6b9fc8','#a9c4e8','#e2c08b','#c68fa7'],
+      profile:'暖蓝木色的小熊书屋：出版社送货到店，自动分类上架，留给街坊一页好故事。', productLabel:'书目', stationLabel:'到货格', stockLabel:'书柜', actionLabel:'下单进货', collectLabel:'自动到货上架', recipeLabel:'进货单', verb:'到货',
+      products:[['notebook','手账本','common',2,6,1,'📒'],['storyBooklet','童话小册子','common',3,9,1,'📕'],['plantGuide','植物图鉴','rare',4,12,2,'📗'],['starAtlas','星图绘卷','epic',6,16,3,'📘'],['classicCollection','精装故事集','treasure',9,22,5,'📚']],
+      orderTitles:['随身手账本','童话晚安册','图鉴与手账','绘本小书包','双卷星图','星图与童话','星图植物记','精装自然课','精装童话礼','星图典藏集','星图图鉴手账','精装自然手账','双子图鉴星图','小熊典藏礼','双册故事集','书屋镇店典藏'],
+      decor:[['bearBookend','小熊书挡',18,null,'纯装饰 · 小熊帮你扶书','🧸'],['bookmarkJar','书签小罐',12,null,'纯装饰 · 装着漂亮书签','🏷️'],['windowPlant','窗边小绿植',16,null,'纯装饰 · 给书页添新绿','🪴'],['readingLamp','暖光阅读灯',26,['patience',.20],'客人耐心 +20%','💡'],['catBed','猫咪书窝',32,['harvest',1],'每次到货额外 +1 金','🐈'],['categoryShelf','分类书架',40,['growth',.10],'到货上架速度 +10%','📚'],['readingSofa','懒人沙发',44,['reward',.10],'订单奖励 +10%','🛋️'],['deskLamp','书桌台灯',48,['growth',.15],'到货上架速度 +15%','🕯️'],['storyRug','故事地毯',56,['patience',.25],'客人耐心 +25%','🧶'],['starQuill','星辉羽毛笔',60,['reward',.15],'订单奖励 +15%','🪶']] },
+    { id:'dessert', name:'云朵甜品屋', shortName:'甜品屋', emoji:'🧁', signColor:'#f1adc7', palette:['#f3aac6','#f7c8a8','#b8d8ea','#b7d3a4','#d98aaa'],
+      profile:'云朵白和奶油粉的小甜品屋，制作台到冷藏定型，每一口都软绵绵。', productLabel:'甜品', stationLabel:'甜品台', stockLabel:'冷藏柜', actionLabel:'入模制作', collectLabel:'甜品取货', recipeLabel:'甜品配方', verb:'冷藏定型',
+      products:[['cloudPudding','云朵布丁','common',4,8,1,'🍮'],['fruitDaifuku','水果大福','common',5,11,1,'🍡'],['caramelCustard','焦糖炖奶','rare',6,14,2,'🍯'],['matchaMille','抹茶千层','epic',9,18,3,'🍰'],['berrySnowCake','雪顶莓果蛋糕','treasure',12,26,5,'🎂']],
+      orderTitles:['双朵云布丁','大福小礼','焦糖云布丁','炖奶水果大福','双层抹茶千层','抹茶大福盒','抹茶焦糖千层','雪顶焦糖盏','雪顶水果大福','莓果抹茶千层','雪顶千层炖奶','莓果焦糖云朵杯','双份焦糖千层','雪顶抹茶大福礼','双雪顶大福礼','云朵甜品宴'],
+      decor:[['cloudMug','云朵杯',18,null,'纯装饰 · 一只软乎乎的杯子','☁️'],['cakeCard','甜品小立牌',12,null,'纯装饰 · 今日甜品推荐','🏷️'],['fruitDish','水果小碟',16,null,'纯装饰 · 装一颗小青梅','🍒'],['creamWhisk','奶油打蛋器',26,['patience',.20],'客人耐心 +20%','🥄'],['sugarJar','糖霜罐',32,['harvest',1],'每次取甜品额外 +1 金','🍬'],['fridgeLight','冷藏柜暖灯',40,['growth',.10],'定型速度 +10%','❄️'],['pipingSet','裱花嘴套装',44,['reward',.10],'订单奖励 +10%','🧁'],['cakeTurntable','旋转蛋糕台',48,['growth',.15],'定型速度 +15%','🍥'],['dessertCart','甜品小推车',56,['patience',.25],'客人耐心 +25%','🛒'],['goldenSpoon','金色甜品勺',60,['reward',.15],'订单奖励 +15%','🥇']] },
+    { id:'teahouse', name:'蜜桃茶屋', shortName:'茶屋', emoji:'🍑', signColor:'#ffb4a0', palette:['#f7a88e','#8fcda8','#f5c679','#b9d6b2','#de9c82'],
+      profile:'粉桃与竹绿的温柔茶屋：选茶、投茶、注水、闷泡，出汤时满屋飘香。', productLabel:'茶品', stationLabel:'泡茶台', stockLabel:'出汤架', actionLabel:'投茶注水', collectLabel:'出汤装杯', recipeLabel:'茶方', verb:'闷泡',
+      products:[['peachOolong','蜜桃乌龙','common',3,5,1,'🍑'],['jasmineGreen','茉莉绿茶','common',4,8,1,'🍵'],['osmanthusOolong','桂花乌龙','rare',5,11,2,'🌼'],['chenpiPuer','陈皮普洱','epic',8,15,3,'🫖'],['pearWhite','雪梨白茶','treasure',11,22,5,'🍐']],
+      orderTitles:['两杯蜜桃乌龙','茉莉绿茶双杯','桂花蜜桃乌龙','茉莉桂花绿茶','双壶陈皮普洱','陈皮茉莉茶','陈皮桂花乌龙','雪梨桂花暖茶','雪梨茉莉双杯','雪梨陈皮茶','陈皮桂花茉莉','雪梨桂花蜜桃','双壶桂花普洱','雪梨陈皮茉莉茶','双壶雪梨白茶','蜜桃茶屋镇店茶席'],
+      decor:[['teaCloth','茶席小布',18,null,'纯装饰 · 一块软棉茶席','🧶'],['teaCan','小茶罐',12,null,'纯装饰 · 贴着茶名小签','🫙'],['peachBranch','桃枝花瓶',16,null,'纯装饰 · 春日桃枝','🌸'],['copperKettle','小铜壶',26,['patience',.20],'客人耐心 +20%','🫖'],['honeyPot','蜂蜜小罐',32,['harvest',1],'每次出汤额外 +1 金','🍯'],['bambooRack','竹茶架',40,['growth',.10],'泡茶速度 +10%','🎋'],['celadonSet','青瓷茶具',44,['reward',.10],'订单奖励 +10%','🍵'],['paperLantern','暖纸灯',48,['growth',.15],'泡茶速度 +15%','🏮'],['teaScreen','茶屋小屏风',56,['patience',.25],'客人耐心 +25%','🪟'],['oldTeapot','名匠老茶壶',60,['reward',.15],'订单奖励 +15%','🏺']] }
+  ];
+  const NEW_SHOP_CONTENT = {};
+  for (const b of FOUR_NEW_SHOP_DEFS) {
+    const products = {}, productOrder = [], decor = {}, decorOrder = [], orders = {}, pool = [];
+    b.products.forEach((p, i) => {
+      const [id, name, rarity, cost, growTime, level, emoji] = p;
+      products[id] = { id, name, emoji, cost, growTime, color:b.palette[i], accent:'#fff0c4', stem:'#9a755c', rarity, unlock:unlockAt(level), desc:`${b.name}的${b.productLabel}：${name}（店 Lv.${level} 解锁）` };
+      productOrder.push(id);
+    });
+    b.decor.forEach((d, i) => {
+      const [id, name, price, effect, text, emoji] = d;
+      decor[id] = { id, name, price, radius:i === 0 || i === 8 ? 0.27 : 0.23, emoji, effect: effect ? {type:effect[0],value:effect[1]} : null, effectText:text, desc:text, rarity:NEW_SHOP_DECOR_RARITIES[i], unlock:unlockAt(NEW_SHOP_DECOR_LEVELS[i]) };
+      decorOrder.push(id);
+    });
+    NEW_SHOP_NEED_PATTERNS.forEach((pat, i) => {
+      const need = {}; let maxLevel = NEW_SHOP_ORDER_LEVELS[i];
+      for (const [idx, qty] of Object.entries(pat)) { const raw = b.products[+idx]; need[raw[0]] = qty; maxLevel = Math.max(maxLevel, raw[5]); }
+      const def = { id:`${b.id}_order_${String(i+1).padStart(2,'0')}`, title:b.orderTitles[i], need, unlockLevel:maxLevel, weight:NEW_SHOP_ORDER_WEIGHTS[i], fallback:i<2 };
+      const t = makeOrderTemplate(def, products, b.id); orders[t.id] = t; pool.push(t);
+    });
+    NEW_SHOP_CONTENT[b.id] = { products, productOrder, decor, decorOrder, orders, pool };
+  }
+
   /* ------------------------ 3D 世界与花店布局 ------------------------ */
   const WORLD = {
     eyeHeight: 1.62,
@@ -1707,7 +1812,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const BAKERY_PLOT_SPOTS = [];
   for (let i = 0; i < 9; i++) {
     const row = Math.floor(i / 3), col = i % 3;
-    BAKERY_PLOT_SPOTS.push({ index: i, floor: 0, x: BAKERY_STATION_X[col], z: BAKERY_STATION_Z[row] });
+    if (i < 6) BAKERY_PLOT_SPOTS.push({ index: i, floor: 0, x: BAKERY_STATION_X[col], z: BAKERY_STATION_Z[row] });
+    else BAKERY_PLOT_SPOTS.push({ index: i, floor: 0, x: 12.45, z: BAKERY_WORLD_Z + [-1.75, 0, 1.75][i - 6] });
   }
   const BAKERY_CUSTOMER_SPOTS = {
     slot0: { x: 6.12, z: -5.94 },
@@ -1736,6 +1842,46 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     return journey;
   })();
+  // 四家新店沿用与面包房同级的店内动线模板，但分别放到各自街边门面：西侧店镜像 x，沿街按各自中心平移 z。
+  const NEW_SHOP_PLACEMENTS = [
+    { id:'bookstore', side:-1, centerZ:0, doorZ:0 + 1.829 },
+    { id:'grocery', side:-1, centerZ:-6.8, doorZ:-6.8 + 1.829 },
+    { id:'dessert', side:-1, centerZ:6.8, doorZ:6.8 + 1.829 },
+    { id:'teahouse', side:1, centerZ:6.92, doorZ:6.92 + 1.829 }
+  ];
+  const NEW_SHOP_LAYOUTS = {};
+  for (const p of NEW_SHOP_PLACEMENTS) {
+    const sgn = p.side, shiftZ = p.centerZ - BAKERY_WORLD_Z;
+    const mx = x => sgn * x;
+    const plotSpots = BAKERY_PLOT_SPOTS.map(s => ({ index:s.index, floor:0, x:mx(s.x), z:s.z + shiftZ }));
+    const customerSpots = Object.fromEntries(Object.entries(BAKERY_CUSTOMER_SPOTS).map(([id, s]) => [id, { x:mx(s.x), z:s.z + shiftZ }]));
+    const c = BAKERY_COUNTER_RECT;
+    const counterRect = { xMin:sgn === 1 ? c.xMin : -c.xMax, xMax:sgn === 1 ? c.xMax : -c.xMin, zMin:c.zMin + shiftZ, zMax:c.zMax + shiftZ };
+    const door = p.doorZ;
+    const journey = { speed:CUSTOMER_JOURNEY.speed, stepCycle:CUSTOMER_JOURNEY.stepCycle, startDelays:CUSTOMER_JOURNEY.startDelays, entranceZ:CUSTOMER_JOURNEY.entranceZ, exitZ:CUSTOMER_JOURNEY.exitZ, enter:{}, exit:{}, enterLength:{}, exitLength:{} };
+    const len = pts => pts.slice(1).reduce((sum, q, i) => sum + Math.hypot(q.x - pts[i].x, q.z - pts[i].z), 0);
+    const lanes = [-1.05, 0, 1.05], exitLanes = [0.75, 0, -0.75];
+    for (let i = 0; i < CUSTOMER_SLOT_IDS.length; i++) {
+      const id = CUSTOMER_SLOT_IDS[i], s = customerSpots[id], lane = lanes[i], exLane = exitLanes[i];
+      journey.enter[id] = [
+        { x:lane, z:17.35 }, { x:lane, z:door + 3.0 }, { x:mx(2.3), z:door + 1.1 }, { x:mx(3.55), z:door + 0.1 },
+        { x:mx(4.95), z:door }, { x:mx(5.45), z:door }, { x:mx(5.45), z:s.z + 0.25 }, { x:s.x, z:s.z + 0.25 }, { x:s.x, z:s.z }
+      ];
+      journey.exit[id] = [
+        { x:s.x, z:s.z }, { x:s.x, z:s.z + 0.25 }, { x:mx(5.45), z:s.z + 0.25 }, { x:mx(5.45), z:door }, { x:mx(4.95), z:door },
+        { x:mx(3.55), z:door + 0.1 }, { x:mx(2.3), z:door + 1.1 }, { x:exLane, z:door + 3.0 }, { x:exLane, z:8.0 }, { x:exLane, z:-16.9 }
+      ];
+      journey.enterLength[id] = len(journey.enter[id]); journey.exitLength[id] = len(journey.exit[id]);
+    }
+    NEW_SHOP_LAYOUTS[p.id] = {
+      side:sgn, centerZ:p.centerZ, doorZ:door, zOffset:p.centerZ,
+      room:{ xMin:sgn === 1 ? 4.62 : -11.25, xMax:sgn === 1 ? 11.25 : -4.62, zMin:p.centerZ - 2.90, zMax:p.centerZ + 2.90 },
+      expansionRoom:{ xMin:sgn === 1 ? 4.62 : -13.35, xMax:sgn === 1 ? 13.35 : -4.62, zMin:p.centerZ - 2.90, zMax:p.centerZ + 2.90 },
+      doorRect:{ xMin:sgn === 1 ? 3.45 : -5.15, xMax:sgn === 1 ? 5.15 : -3.45, zMin:door - 0.53, zMax:door + 0.53 },
+      plotSpots, customerSpots, journey, counterRect,
+      spawn:{ x:mx(7.78), z:shiftZ - 8.25, y:0, yaw:sgn === 1 ? -2.15 : 2.15, pitch:-0.04, floor:0 }
+    };
+  }
   const SHOPS = {
     flower: {
       id: 'flower', kind: 'flower', name: '苔光花屋', shortName: '花屋', emoji: '🌼', signColor: '#ff9eb8',
@@ -1755,10 +1901,27 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       decorOrder: BAKERY_DECOR_ORDER, decor: BAKERY_DECOR,
       orderPool: BAKERY_ORDER_POOL, orderTemplates: BAKERY_ORDER_TEMPLATES,
       zOffset: BAKERY_WORLD_Z, plotSpots: BAKERY_PLOT_SPOTS, plotSize: PLOT_SIZE, customerSpots: BAKERY_CUSTOMER_SPOTS, journey: BAKERY_JOURNEY, counterRect: BAKERY_COUNTER_RECT,
+      expansionRoom:{ xMin:4.62, xMax:13.35, zMin:-9.82, zMax:-4.02 },
+      room:{ xMin:4.62, xMax:11.25, zMin:-9.82, zMax:-4.02 }, doorRect:{ xMin:3.45, xMax:5.15, zMin:-5.62, zMax:-4.56 }, side:1, centerZ:-6.92, doorZ:-5.091,
+      expansionBoard:{ x:8.0, y:1.80, z:-9.81, rotationY:0 },
       labels: { product:'配方', productPlural:'烘焙产品', recipeShort:'配方', station:'烤位', stock:'成品柜', action:'入炉', collect:'出炉取货', worker:'烘焙' }
     }
   };
-  const SHOP_ORDER = ['flower', 'bakery'];
+  const NEW_SHOP_OPENING = { bookstore:3, grocery:4, dessert:5, teahouse:6 };
+  for (const def of FOUR_NEW_SHOP_DEFS) {
+    const c = NEW_SHOP_CONTENT[def.id], l = NEW_SHOP_LAYOUTS[def.id];
+    SHOPS[def.id] = {
+      id:def.id, kind:def.id, name:def.name, shortName:def.shortName, emoji:def.emoji, signColor:def.signColor, profile:def.profile,
+      opening:{ playerLevel:NEW_SHOP_OPENING[def.id], fee:10, initiallyOpen:false },
+      productOrder:c.productOrder, products:c.products, decorOrder:c.decorOrder, decor:c.decor,
+      orderPool:c.pool, orderTemplates:c.orders, zOffset:l.zOffset,
+      plotSpots:l.plotSpots, plotSize:PLOT_SIZE, customerSpots:l.customerSpots, journey:l.journey,
+      counterRect:l.counterRect, room:l.room, expansionRoom:l.expansionRoom, doorRect:l.doorRect, side:l.side, centerZ:l.centerZ, doorZ:l.doorZ, spawn:l.spawn,
+      expansionBoard:{ x:l.side * 8.0, y:1.80, z:l.centerZ - l.side * 2.89, rotationY:l.side === 1 ? 0 : Math.PI },
+      labels:{ product:def.productLabel, productPlural:def.productLabel + '类', recipeShort:def.recipeLabel, station:def.stationLabel, stock:def.stockLabel, action:def.actionLabel, collect:def.collectLabel, worker:'制作' }, verb:def.verb
+    };
+  }
+  const SHOP_ORDER = ['flower', 'bakery', 'bookstore', 'grocery', 'dessert', 'teahouse'];
 
   /* ---------------------------- 全局入口 ---------------------------- */
   const Data = {
@@ -1768,6 +1931,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     PLANT_ORDER, PLANTS,
     BAKERY_PRODUCT_ORDER, BAKERY_PRODUCTS, BAKERY_DECOR_ORDER, BAKERY_DECOR,
     FLOWER_ORDER_POOL, BAKERY_ORDER_POOL, BAKERY_ORDER_TEMPLATES,
+    FOUR_NEW_SHOP_DEFS, NEW_SHOP_CONTENT,
+    NEW_SHOP_LAYOUTS,
     CUSTOMER_ORDER, CUSTOMERS,
     LEVEL_THRESHOLDS, MAX_LEVEL, RARITY_ORDER, RARITY, ORDER_BALANCE,
     CUSTOMER_SURNAMES, CUSTOMER_GIVEN_NAMES, CUSTOMER_PALETTES, DEFAULT_CUSTOMER_PALETTE_ID,
@@ -2073,7 +2238,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   /** 单个店铺的独立运行字段；共享的金币/玩家经验不在这里。 */
   const SHOP_RUNTIME_FIELDS = [
     'level', 'exp', 'totalExp', 'unlocked', 'inventory', 'plots', 'orders',
-    'placedDecor', 'uid', 'expanded', 'selectedSeed', 'stats', 'customerIdentities', 'player'
+    'placedDecor', 'uid', 'expanded', 'selectedSeed', 'stats', 'customerIdentities', 'player', 'assistantHired'
   ];
 
   function makeShopData(kind) {
@@ -2082,13 +2247,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for (const id of cfg.productOrder) inventory[id] = 0;
     const plots = cfg.plotSpots.map(spot => ({
       index: spot.index, floor: spot.floor,
-      unlocked: spot.floor === 0,
+      unlocked: spot.index < 6,
       crop: null
     }));
     const orders = {};
     for (const id of CUSTOMER_SLOT_IDS) orders[id] = null;
     return {
       level: 1, exp: 0, totalExp: 0,
+      assistantHired: false,
       unlocked: { products: [], decor: [], orders: [] },
       selectedSeed: cfg.productOrder[0],
       inventory, plots, orders, placedDecor: [], uid: 0, expanded: false,
@@ -2098,7 +2264,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       },
       customerIdentities: {},
       // 面包店开业后直接把玩家放进营业区；花店仍从铃兰街入口出发。
-      player: kind === 'bakery'
+      player: cfg.spawn ? Object.assign({}, cfg.spawn) : kind === 'bakery'
         ? { x: 7.78, z: -8.25, y: 0, yaw: -2.15, pitch: -0.04, floor: 0 }
         : { x: WORLD.spawn.x, z: WORLD.spawn.z, y: 0, yaw: WORLD.spawn.yaw, pitch: WORLD.spawn.pitch, floor: 0 }
     };
@@ -2143,10 +2309,30 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       streetArrivalIn: null,
       player: { x: WORLD.spawn.x, z: WORLD.spawn.z, y: 0, yaw: WORLD.spawn.yaw, pitch: WORLD.spawn.pitch, floor: 0 },
       rngState: seed,
+      incomeLog: [],
       events: []
     };
     assignShopState(state, makeShopData('flower'));
     return state;
+  }
+
+  /** 记录经营收入（只记正向到手金币，不把采购/扩建支出算成负收入），供“近10秒 个/秒”UI 使用。 */
+  function recordIncome(state, amount) {
+    if (!(amount > 0)) return;
+    const root = state._root || state;
+    if (!Array.isArray(root.incomeLog)) root.incomeLog = [];
+    root.incomeLog.push({ t: Number.isFinite(root.time) ? root.time : 0, amount });
+    const cutoff = (Number.isFinite(root.time) ? root.time : 0) - 30;
+    while (root.incomeLog.length && root.incomeLog[0].t < cutoff) root.incomeLog.shift();
+  }
+
+  function getCoinIncomeRate(state, windowSec) {
+    const span = windowSec == null ? 10 : windowSec;
+    const log = Array.isArray(state.incomeLog) ? state.incomeLog : [];
+    const now = Number.isFinite(state.time) ? state.time : 0;
+    let sum = 0;
+    for (const entry of log) if (entry.t > now - span) sum += entry.amount;
+    return sum / Math.max(1, Math.min(span, now));
   }
 
   /* ------------------------------------------------------------------ *
@@ -2233,6 +2419,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         id, name: cfg.name, emoji: cfg.emoji, opened,
         level: opened && data ? data.level : 1,
         isCurrent: id === state.currentShopId,
+        assistantHired: opened && data ? !!data.assistantHired : false,
+        assistantCost: GAME.assistantCost,
         opening: cfg.opening,
         status: getShopOpenStatus(state, id)
       };
@@ -2349,6 +2537,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     plot.crop = null;
     state.inventory[type]++;
     state.coins += bonus;
+    recordIncome(state, bonus);
     state.stats.harvested++;
     state.stats.earned += bonus;
     return { ok: true, action: 'harvest', type, bonus, index };
@@ -2394,6 +2583,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for (const type of Object.keys(o.need)) state.inventory[type] -= o.need[type];
     const reward = getReward(state, customerId);
     state.coins += reward;
+    recordIncome(state, reward);
     state.stats.completed++;
     state.stats.earned += reward;
     const expResult = grantExperience(state, o.exp);
@@ -2466,13 +2656,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     floor = floor === 1 ? 1 : 0;
     if (floor === 1 && !state.expanded) return { ok: false, reason: 'locked_floor' };
     const r = def.radius;
-    if (getShopConfig(state).kind === 'bakery') {
+    if (getShopConfig(state).kind !== 'flower') {
       if (floor === 1) return { ok: false, reason: 'locked_floor' };
-      const room = { xMin: 4.68, xMax: 11.15, zMin: -9.74, zMax: -4.10 };
-      if (!insideZone(room, x, z, r)) return { ok: false, reason: 'zone' };
-      // 入口净空区：任何陈设都不允许挡住从街边进门的走廊。
-      if (circleIntersectsRect(x, z, r, { xMin: 3.40, xMax: 6.65, zMin: -5.76, zMax: -4.42 })) return { ok: false, reason: 'blocked' };
       const cfg = getShopConfig(state);
+      const room = { xMin: cfg.room.xMin + 0.06, xMax: cfg.room.xMax - 0.06, zMin: cfg.room.zMin + 0.08, zMax: cfg.room.zMax - 0.08 };
+      let inRoom = insideZone(room, x, z, r);
+      if (!inRoom && state.expanded && cfg.expansionRoom) {
+        const ext = cfg.expansionRoom;
+        inRoom = insideZone({ xMin: ext.xMin + 0.06, xMax: ext.xMax - 0.06, zMin: ext.zMin + 0.08, zMax: ext.zMax - 0.08 }, x, z, r);
+      }
+      if (!inRoom) return { ok: false, reason: 'zone' };
+      // 入口净空区：任何陈设都不允许挡住从街边进门的走廊（西侧店镜像）。
+      const doorClear = cfg.side === 1
+        ? { xMin: 3.40, xMax: 6.65, zMin: cfg.doorZ - 0.67, zMax: cfg.doorZ + 0.67 }
+        : { xMin: -6.65, xMax: -3.40, zMin: cfg.doorZ - 0.67, zMax: cfg.doorZ + 0.67 };
+      if (circleIntersectsRect(x, z, r, doorClear)) return { ok: false, reason: 'blocked' };
       if (circleIntersectsRect(x, z, r, cfg.counterRect)) return { ok: false, reason: 'blocked' };
       for (const spot of cfg.plotSpots) {
         if (circleIntersectsRect(x, z, r, { xMin: spot.x - 0.36, xMax: spot.x + 0.36, zMin: spot.z - 0.33, zMax: spot.z + 0.33 })) return { ok: false, reason: 'blocked' };
@@ -2558,8 +2756,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   /* ------------------------------------------------------------------ *
    *  扩建二层阳光花房
    * ------------------------------------------------------------------ */
-  function getExpandState(state) {
-    const station = getShopConfig(state).labels.station;
+  function getExpandState(state, shopId) {
+    if (shopId && shopId !== state.currentShopId) {
+      if (!state.openedShops.includes(shopId) || !state.shops[shopId]) return { ok:false, reason:'not_open', label:'尚未开业' };
+      state = makeShopView(state, shopId);
+    }
+    const cfg = getShopConfig(state), station = cfg.labels.station;
     if (state.expanded) return { ok: false, reason: 'done', label: `已扩建 · 9 / 9 ${station}` };
     if (state.placedDecor.length < 1) {
       return { ok: false, reason: 'decor', label: '先布置 1 件装饰' };
@@ -2570,7 +2772,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         need: GAME.expansionCost - state.coins
       };
     }
-    const title = getShopConfig(state).kind === 'bakery' ? '扩建后厨' : '扩建二层阳光花房';
+    const title = cfg.kind === 'flower' ? '扩建二层阳光花房' : `向后扩建${cfg.name}`;
     return { ok: true, label: `${title} · ${GAME.expansionCost} 金`, station };
   }
 
@@ -2585,6 +2787,38 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for (const plot of state.plots) plot.unlocked = true;
     state.events.push({ type: 'expanded', shopId: state.currentShopId });
     return { ok: true, cost: GAME.expansionCost };
+  }
+
+  /** 菜单扩建入口：可扩建任意已开业店铺（包括后台店），写回共享金币与该店运行状态。 */
+  function expandShop(root, shopId) {
+    shopId = shopId || root.currentShopId;
+    if (!SHOPS[shopId]) return { ok:false, reason:'unknown' };
+    if (!root.openedShops.includes(shopId)) return { ok:false, reason:'not_open' };
+    if (shopId === root.currentShopId) return expandGarden(root);
+    const view = makeShopView(root, shopId);
+    if (!view) return { ok:false, reason:'not_open' };
+    const res = expandGarden(view);
+    if (res.ok) {
+      for (const field of SHOP_RUNTIME_FIELDS) root.shops[shopId][field] = view[field];
+      root.coins = view.coins; root.playerLevel = view.playerLevel; root.playerExp = view.playerExp; root.playerTotalExp = view.playerTotalExp;
+      root.rngState = view.rngState;
+    }
+    return res;
+  }
+
+  function getExpandedShopCount(root) {
+    let count = 0;
+    for (const id of root.openedShops) {
+      const data = id === root.currentShopId ? root : root.shops[id];
+      if (data && data.expanded) count++;
+    }
+    return count;
+  }
+
+  /** 每扩建一家店，来客推进速度就再乘 1.2（各店累乘，封顶 6 家）。 */
+  function getArrivalRateMultiplier(root) {
+    const boost = GAME.expandedShopArrivalBoost == null ? 1.2 : GAME.expandedShopArrivalBoost;
+    return Math.pow(boost, getExpandedShopCount(root));
   }
 
   /* ------------------------------------------------------------------ *
@@ -2604,6 +2838,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (!def) continue;
       if (plot.crop.growth < def.growTime) {
         plot.crop.growth = Math.min(def.growTime, plot.crop.growth + dt * speed);
+      }
+      // 小熊书屋：出版社送货完成即自动入库并按类别自动上架（库存即时可售），不需要再点取货。
+      if (cfg.kind === 'bookstore' && plot.crop.growth >= def.growTime) {
+        const bookId = plot.crop.type;
+        const bonus = getHarvestBonus(state);
+        state.inventory[bookId] += 1;
+        state.stats.harvested++;
+        state.coins += bonus;
+        recordIncome(state, bonus);
+        state.events.push({ type:'bookArrived', customer:null, bookId, bonus, shopId });
+        plot.crop = null;
       }
     }
 
@@ -2665,6 +2910,72 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
   }
 
+  /** 雇佣一名本店助手：每家店最多 1 名，从共享钱包扣费，永久为该店后台/前台自动经营。 */
+  function hireAssistant(state, shopId) {
+    shopId = shopId || state.currentShopId;
+    if (!SHOPS[shopId]) return { ok:false, reason:'unknown' };
+    if (!state.openedShops.includes(shopId)) return { ok:false, reason:'not_open' };
+    const data = shopId === state.currentShopId ? state : state.shops[shopId];
+    if (!data) return { ok:false, reason:'missing_state' };
+    if (data.assistantHired) return { ok:false, reason:'already' };
+    const cost = GAME.assistantCost;
+    if (state.coins < cost) return { ok:false, reason:'coins', need:cost - state.coins, cost };
+    state.coins -= cost;
+    data.assistantHired = true;
+    state.events.push({ type:'assistantHired', shopId, cost });
+    return { ok:true, shopId, cost, assistantHired:true };
+  }
+
+  /** 助手：只依据当前已到店 active 订单 → 自动收割/到货 → 交付已备齐订单 → 合并缺口开始下一份制作。 */
+  function runAssistant(state) {
+    if (!state.assistantHired) return;
+    const cfg = getShopConfig(state), shopId = state.currentShopId;
+    // 先收走已经完成的工位；书屋的自动到货已在 growth 循环中入库。
+    for (let i = 0; i < state.plots.length; i++) {
+      const plot = state.plots[i];
+      if (plot && plot.crop && isRipe(plot, state)) harvest(state, i);
+    }
+    // 优先提交最接近耐心耗尽的订单。
+    const activeIds = ORDER_INDEX.filter(id => state.orders[id] && state.orders[id].status === 'active');
+    activeIds.sort((a,b) => (getPatienceMax(state,a)-state.orders[a].elapsed) - (getPatienceMax(state,b)-state.orders[b].elapsed));
+    for (const id of activeIds) {
+      if (!canDeliver(state, id)) continue;
+      const res = deliverOrder(state, id);
+      if (res.ok) state.events.push({ type:'assistantDelivered', customer:id, shopId, title:res.title, reward:res.reward, playerExp:res.playerExp, shopExp:res.shopExp, level:res.level, playerLevel:res.playerLevel });
+    }
+    // 再按当前仍 active 的所有订单汇总缺口；库存与在制工位都抵扣，避免重复制作。
+    const live = ORDER_INDEX.filter(id => state.orders[id] && state.orders[id].status === 'active');
+    const demand = {};
+    const urgency = {};
+    for (const id of live) {
+      const o = state.orders[id], remain = getPatienceMax(state,id) - o.elapsed;
+      for (const type of Object.keys(o.need)) {
+        demand[type] = (demand[type] || 0) + o.need[type];
+        urgency[type] = Math.min(urgency[type] == null ? Infinity : urgency[type], remain);
+      }
+    }
+    const pending = {};
+    for (const p of state.plots) if (p.crop) pending[p.crop.type] = (pending[p.crop.type] || 0) + 1;
+    const types = cfg.productOrder.filter(type => demand[type] && (demand[type] - state.inventory[type] - (pending[type] || 0) > 0));
+    types.sort((a,b) => urgency[a] - urgency[b]);
+    for (const type of types) {
+      let shortfall = demand[type] - state.inventory[type] - (pending[type] || 0);
+      const def = cfg.products[type];
+      const originalSelected = state.selectedSeed;
+      state.selectedSeed = type;
+      while (shortfall > 0) {
+        const slot = state.plots.find(p => p.unlocked && !p.crop);
+        if (!slot || state.coins < def.cost) break;
+        const beforeCoins = state.coins;
+        const res = plant(state, slot.index);
+        if (!res.ok) break;
+        state.events.push({ type:'assistantStarted', shopId, product:type, station:slot.index, cost:beforeCoins - state.coins });
+        shortfall--;
+      }
+      state.selectedSeed = originalSelected;
+    }
+  }
+
   function makeShopView(root, shopId) {
     const data = root.shops[shopId];
     if (!data) return null;
@@ -2677,10 +2988,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return min + nextRandom(root) * (max - min);
   }
 
-  /** 街道级统一来客：5~20 秒放一位客人，随机选已开业且有位的店、该店空槽及该店独有商品订单。 */
+  /** 街道级统一来客：基础 2~16 秒；每扩建一家店，倒计时推进速度按 1.2 连乘。 */
   function updateStreetArrivals(root, dt) {
     if (typeof root.streetArrivalIn !== 'number' || !Number.isFinite(root.streetArrivalIn)) root.streetArrivalIn = rollStreetArrivalDelay(root);
-    root.streetArrivalIn -= dt;
+    root.streetArrivalIn -= dt * getArrivalRateMultiplier(root);
     if (root.streetArrivalIn > 0) { root.streetArrivalPaused = false; return; }
 
     const options = [];
@@ -2716,11 +3027,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (dt > 0.25) dt = 0.25;
     state.time += dt;
     updateSingleShop(state, dt, true);
+    runAssistant(state);
     for (const id of state.openedShops) {
       if (id === state.currentShopId) continue;
       const view = makeShopView(state, id);
       if (!view) continue;
       updateSingleShop(view, dt, false);
+      runAssistant(view);
+      // 后台助手可能完成交付/升级：把店铺状态与共享金币/玩家等级经验都写回根状态。
+      for (const field of SHOP_RUNTIME_FIELDS) state.shops[id][field] = view[field];
+      state.coins = view.coins; state.playerLevel = view.playerLevel; state.playerExp = view.playerExp; state.playerTotalExp = view.playerTotalExp;
       state.rngState = view.rngState;
     }
     updateStreetArrivals(state, dt);
@@ -2731,7 +3047,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     createState, startGame, pauseGame, resumeGame, togglePause, drainEvents,
     nextRandom, conditionMet, syncUnlocks, isProductUnlocked, isPlantUnlocked, isDecorUnlocked, isOrderTemplateUnlocked,
     getExpNeeded, getPlayerExpNeeded, getShopSlotLimit, grantExperience, grantPlayerExperience, getUnlockedPlotCount,
-    getShopConfig, getShopOpenStatus, getShopList, getOpenedShopCount, switchShop, openShop,
+    getShopConfig, getShopOpenStatus, getShopList, getOpenedShopCount, switchShop, openShop, hireAssistant,
     getEligibleOrderTemplates, getFallbackOrderTemplate, chooseOrderTemplate, applyOrderTemplate, rollOrderForCustomer,
     createCustomerIdentity,
     getPlotProgress, isRipe,
@@ -2740,7 +3056,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     selectSeed, plant, harvest, interactPlot,
     getMissing, canDeliver, deliverOrder,
     isDecorPositionValid, tryPlaceDecor, removeDecor, countDecor,
-    getExpandState, expandGarden,
+    getExpandState, expandGarden, expandShop, getExpandedShopCount, getArrivalRateMultiplier, getCoinIncomeRate,
     update,
     ORDER_INDEX,
     _internal: { circleIntersectsRect, circleIntersectsCircle, DECOR_BLOCKERS }
@@ -2771,7 +3087,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const STATUSES = ['coming', 'active', 'happy', 'leaving', 'away'];
   const OUTCOMES = [null, 'completed', 'expired'];
   const STAT_KEYS = ['completed','expired','planted','harvested','earned','decorBought','emergencyGrants','expEarned','levelUps'];
-  const SHOP_FIELDS = ['level','exp','totalExp','unlocked','inventory','plots','orders','placedDecor','uid','expanded','selectedSeed','stats','customerIdentities','player'];
+  const SHOP_FIELDS = ['level','exp','totalExp','unlocked','inventory','plots','orders','placedDecor','uid','expanded','selectedSeed','stats','customerIdentities','player','assistantHired'];
   const MESSAGES = {
     missing: '还没有存档',
     invalid: '存档已损坏，无法读取。已为你准备好新游戏。',
@@ -2845,6 +3161,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     failIf(!cfg.products[snap.selectedSeed], shopId + ' selectedSeed');
     failIf(!isObject(snap.stats), shopId + ' stats');
     for (const k of STAT_KEYS) failIf(!isNonNegInt(snap.stats[k]), shopId + ' stats ' + k);
+    failIf(snap.assistantHired != null && typeof snap.assistantHired !== 'boolean', shopId + ' assistantHired');
     failIf(!isObject(snap.orders), shopId + ' orders');
     for (const slotId of CUSTOMER_SLOT_IDS) {
       const o = snap.orders[slotId];
@@ -2907,7 +3224,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     restored.playerLevel = snap.playerLevel; restored.playerExp = snap.playerExp; restored.playerTotalExp = snap.playerTotalExp;
     restored.currentShopId = snap.currentShopId; restored.openedShops = snap.openedShops.slice();
     restored.shops = clone(snap.shops || {}); restored.rngState = snap.rngState; restored.events = [];
-    restored.streetArrivalIn = Number.isFinite(snap.streetArrivalIn) ? snap.streetArrivalIn : 5;
+    restored.assistantHired = !!snap.assistantHired;
+    for (const id of Object.keys(restored.shops)) restored.shops[id].assistantHired = !!restored.shops[id].assistantHired;
+    restored.streetArrivalIn = Number.isFinite(snap.streetArrivalIn) ? snap.streetArrivalIn : GAME.streetArrivalMin;
     restored.streetArrivalPaused = !!snap.streetArrivalPaused;
     Logic.syncUnlocks(restored, false);
     if (!Logic.isProductUnlocked(restored, restored.selectedSeed)) {
@@ -3068,12 +3387,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return false;
   }
 
-  function bakeryGroundAllowed(state, nx, nz) {
-    // 全新面包房：独立布局，入口走廊净空；机器/柜台/客人只按烘焙店自己的碰撞表判断。
-    const cfg = Data.SHOPS.bakery;
-    const bakeryDoor = { xMin: 3.45, xMax: 5.15, zMin: -5.62, zMax: -4.56 };
-    const bakeryRoom = { xMin: 4.62, xMax: 11.25, zMin: -9.82, zMax: -4.02 };
-    if (!(isStreet(nx, nz) || inRect(bakeryDoor, nx, nz) || inRect(bakeryRoom, nx, nz))) return false;
+  function configuredGroundAllowed(shopId, nx, nz, expanded) {
+    // 烘焙店与四家新店都使用各自配置的房间/门洞/工位/柜台/客人站位碰撞。
+    const cfg = Data.SHOPS[shopId];
+    if (!cfg) return false;
+    const inRoom = inRect(cfg.room, nx, nz) || (!!expanded && !!cfg.expansionRoom && inRect(cfg.expansionRoom, nx, nz));
+    if (!(isStreet(nx, nz) || inRect(cfg.doorRect, nx, nz) || inRoom)) return false;
     for (const spot of cfg.plotSpots) {
       if (circleIntersectsRect(nx, nz, R, { xMin: spot.x - 0.36, xMax: spot.x + 0.36, zMin: spot.z - 0.33, zMax: spot.z + 0.33 })) return false;
     }
@@ -3094,13 +3413,25 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   /** 从当前位置移动到 (nx,nz) 是否允许（按当前脚底高度判断所在层）。 */
   function canMove(state, p, nx, nz) {
-    if (state && state.currentShopId === 'bakery' && !(state.openedShops && state.openedShops.includes('flower'))) {
-      return (p.y || 0) < 0.45 && bakeryGroundAllowed(state, nx, nz);
+    const opened = state && state.openedShops ? state.openedShops : [];
+    if ((p.y || 0) < 0.45 && opened.length > 1 && state.currentShopId !== 'flower') {
+      for (const shopId of opened) {
+        const sd = shopId === state.currentShopId ? state : (state.shops && state.shops[shopId]);
+        if (shopId === 'flower' ? flowerGroundAllowed(state, nx, nz) : configuredGroundAllowed(shopId, nx, nz, !!(sd && sd.expanded))) return true;
+      }
+      return false;
     }
-    if (state && state.openedShops && state.openedShops.includes('flower') && state.openedShops.includes('bakery')) {
-      if ((p.y || 0) < 0.45) return bakeryGroundAllowed(state, nx, nz) || flowerGroundAllowed(state, nx, nz);
-      // 面包店没有二层；只有花店可走楼梯上阳光花房，继续使用原花店楼梯/二层规则。
-      if (state.currentShopId !== 'flower') return false;
+    if ((p.y || 0) < 0.45 && opened.length > 1 && state.currentShopId === 'flower') {
+      // 花店内仍走下方原楼梯/花圃规则；街上可走进任何已开业的新店/面包店。
+      for (const shopId of opened) {
+        if (shopId === 'flower') continue;
+        const sd = shopId === state.currentShopId ? state : (state.shops && state.shops[shopId]);
+        if (configuredGroundAllowed(shopId, nx, nz, !!(sd && sd.expanded))) return true;
+      }
+    }
+    if ((p.y || 0) >= 0.45 && state.currentShopId !== 'flower') return false;
+    if (state && state.currentShopId && state.currentShopId !== 'flower' && state.currentShopId !== 'bakery' && opened.length <= 1) {
+      return configuredGroundAllowed(state.currentShopId, nx, nz, !!state.expanded);
     }
     const curY = p.y || 0;
     const curStair = isStairWalk(state, p.x, p.z);
@@ -3127,7 +3458,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   function targetHeight(state, x, z, curY) {
-    if (state && state.currentShopId === 'bakery') return 0;
+    if (state && state.currentShopId && state.currentShopId !== 'flower') return 0;
     if (isStairWalk(state, x, z)) return stairHeight(state, z);
     if ((curY || 0) >= 0.45) return H;
     return 0;
@@ -4403,8 +4734,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     dessertStand: 'birdBath', goldenWhisk: 'windChime'
   };
   function createDecor(id) {
-    const builder = BUILDERS[id] || BUILDERS[MODEL_ALIASES[id]];
-    if (!builder) return group('decor-unknown');
+    let builder = BUILDERS[id] || BUILDERS[MODEL_ALIASES[id]];
+    // 四家新店的 40 件主题陈设复用现有手工轮廓：未单独建模时按 id 稳定选择一个相近小物，保证摆放可见。
+    if (!builder) {
+      const fallbackIds = ['daisyPot', 'steppingStone', 'canShelf', 'windChime', 'fireflyLamp', 'beePatch', 'birdBath', 'stool'];
+      let hash = 0; for (const ch of String(id)) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+      builder = BUILDERS[fallbackIds[hash % fallbackIds.length]];
+    }
     const g = builder();
     g.userData.decorType = id;
     return g;
@@ -4860,9 +5196,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         signBg: '#fffaf6', signBg2: '#f3eaff', signBorder: '#b6a1e0', signTextColor: '#6f5a82', doorColor: '#c8b4f0',
         flowerCols: ['#ffc0d6', '#fff3c7', '#d5c4fa', '#fffaf5'] }
     ];
-    // 麦田面包房从房子开始全部重建，不再复用旧邻居模型；其余街边店照旧。
+    // 六家可经营店铺全部有独立可进入建筑；这里跳过会被替换掉的旧实心邻居。
+    const __replacedFronts = D.SHOP_ORDER.filter(id => id !== 'flower').map(id => D.SHOPS[id]);
     neighborShops.forEach(cfg => {
-      if (cfg.side === 1 && Math.abs(cfg.zCenter - (-6.92)) < 0.01) return;
+      if (__replacedFronts.some(s => s.side === cfg.side && Math.abs(s.centerZ - cfg.zCenter) < 0.03)) return;
       buildNeighborShop(cfg);
     });
 
@@ -4904,6 +5241,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           M.ellipsoid(g, i % 2 ? '#ffd65a' : '#ff9fab', 0.14, 0.14, 0.14, Math.cos(a) * rr, 2.85 + (i % 3) * 0.23, Math.sin(a) * rr * 0.65, { cast: false, low: true });
         }
       }
+      return g;
     }
 
     /* ============================== 入口 / 出口门楼 ============================== */
@@ -5220,8 +5558,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // 花房内部草地外景色：在玻璃房后面与侧面添几棵淡彩树与灌木，供楼上俯瞰
     makeTree(15.1, 2.2, 1.15, 'blossom');
     makeTree(15.5, -2.5, 1.0, 'green');
-    makeTree(13.4, 6.6, 1.1, 'blossom');
-    makeTree(12.5, -7.1, 1.1, 'green');
+    const teahouseRearTree = makeTree(13.4, 6.6, 1.1, 'blossom');
+    const bakeryRearTree = makeTree(12.5, -7.1, 1.1, 'green');
     makeTree(-8.2, 16.2, 1.2, 'green');
     makeTree(8.4, 17.0, 1.15, 'blossom');
     makeTree(-7.9, -16.0, 1.15, 'blossom');
@@ -5398,7 +5736,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     let boardSignature = '';
     function drawExpander(state) {
       const ex = Logic.getExpandState(state);
-      const sig = state.expanded + '|' + ex.reason + '|' + (ex.need || '');
+      const boardCfg = Logic.getShopConfig(state);
+      const isFlowerBoard = boardCfg.kind === 'flower';
+      const boardStation = isFlowerBoard ? '花圃' : boardCfg.labels.station;
+      const sig = boardCfg.id + '|' + state.expanded + '|' + ex.reason + '|' + (ex.need || '');
       if (sig === boardSignature) return;
       boardSignature = sig;
       const ctx = boardCtx, W = boardCanvas.width, Hc = boardCanvas.height;
@@ -5430,16 +5771,16 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = titleCol;
       ctx.font = '900 67px "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif';
-      ctx.fillText(state.expanded ? '二层阳光花房' : '扩建 · 二层阳光花房', 214, 105);
+      ctx.fillText(state.expanded ? (isFlowerBoard ? '二层阳光花房' : `${boardStation}区已扩建`) : (isFlowerBoard ? '扩建 · 二层阳光花房' : `扩建 · ${boardStation}区`), 214, 105);
       let line1, line2;
       if (state.expanded) {
-        line1 = '已扩建完成 · 新增 3 格花圃';
-        line2 = '从楼梯上楼，去看看新花房吧';
+        line1 = isFlowerBoard ? '已扩建完成 · 新增 3 格花圃' : `已扩建完成 · 新增 3 个${boardStation}`;
+        line2 = isFlowerBoard ? '从楼梯上楼，去看看新花房吧' : '新的工位已经开放，继续招待街坊吧';
       } else if (ex.reason === 'decor') {
-        line1 = '先布置 1 件装饰';
-        line2 = '再准备 120 金，就能上二楼啦';
+        line1 = isFlowerBoard ? '先布置 1 件装饰' : `先布置 1 件${boardCfg.shortName}陈设`;
+        line2 = isFlowerBoard ? '再准备 120 金，就能上二楼啦' : '再准备 120 金，就能扩大工位区啦';
       } else if (ex.reason === 'coins') {
-        line1 = `已布置装饰 · 还差 ${ex.need} 金`;
+        line1 = `已布置${isFlowerBoard ? '装饰' : '陈设'} · 还差 ${ex.need} 金`;
         line2 = '对着告示牌按 E / 左键 扩建 · 共 120 金';
       } else {
         line1 = '条件已满足！扩建只需 120 金';
@@ -5505,7 +5846,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // 地板、台基、墙与天花
     M.boxMesh(bakeryHouse, '#b97a53', 7.16, 0.14, 6.34, 0.10, 0.04, 7.9, 0.04, -6.92);
     M.boxMesh(bakeryHouse, '#d8a66f', 6.72, 0.04, 5.92, 0.05, 0.01, 7.93, 0.12, -6.92, { cast: false });
-    M.boxMesh(bakeryHouse, bhWall, 0.18, 5.46, 6.2, 0.04, 0.025, 11.31, 2.73, -6.92);
+    const bakeryBackWall = M.boxMesh(bakeryHouse, bhWall, 0.18, 5.46, 6.2, 0.04, 0.025, 11.31, 2.73, -6.92);
     M.boxMesh(bakeryHouse, bhWall, 7.0, 5.46, 0.18, 0.04, 0.025, 7.9, 2.73, -9.93);
     M.boxMesh(bakeryHouse, bhWall, 7.0, 5.46, 0.18, 0.04, 0.025, 7.9, 2.73, -3.91);
     M.boxMesh(bakeryHouse, '#fff0d2', 6.86, 0.08, 6.06, 0.04, 0.015, 7.9, 5.43, -6.92, { cast: false });
@@ -5559,11 +5900,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     bakeryHouse.add(bhDoorHinge);
     // 山墙与双坡屋顶（真正的尖顶屋）
     const bhGableMat = new THREE.MeshStandardMaterial({ color: bhWall, side: THREE.DoubleSide, roughness: 0.92 });
+    let bakeryBackGable = null;
     for (const gx of [4.43, 11.37]) {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute([gx,5.45,-10.02, gx,5.45,-3.82, gx,6.42,-6.92], 3));
       geo.computeVertexNormals();
-      bakeryHouse.add(new THREE.Mesh(geo, bhGableMat));
+      const gable = new THREE.Mesh(geo, bhGableMat);
+      bakeryHouse.add(gable);
+      if (gx === 11.37) bakeryBackGable = gable;
     }
     const bhSlope = Math.atan2(1.0, 3.5);
     M.boxMesh(bakeryHouse, bhRoof, 7.68, 0.16, 3.72, 0.06, 0.03, 7.9, 5.96, -6.92 + 1.77, { rx: bhSlope });
@@ -5597,6 +5941,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       M.boxMesh(bhKitchen, bhTileCols[(r + c) % 2], bhTileD - 0.018, 0.018, bhTileW - 0.018, 0.018, 0.004,
         bhKX0 + (r + 0.5) * bhTileD, 0.151, bhKZ0 + (c + 0.5) * bhTileW, { cast: false, roughness: 0.72 });
     }
+    const bhBackDecorStart = bhKitchen.children.length;
     // 半开放后厨门洞：两道立柱 + 横梁，中央挂「烘焙后厨」牌匾；不落地挡路。
     for (const pz of [bhKZ0 + 0.10, bhKZ1 - 0.10]) M.boxMesh(bhKitchen, '#8e573c', 0.14, 2.56, 0.14, 0.035, 0.018, bhKX0, 1.38, pz);
     M.boxMesh(bhKitchen, '#8e573c', 0.16, 0.24, bhKZ1 - bhKZ0 + 0.1, 0.035, 0.018, bhKX0, 2.77, (bhKZ0 + bhKZ1) / 2);
@@ -5619,7 +5964,220 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       M.ellipsoid(bhKitchen, '#ffe1a1', 0.07, 0.06, 0.07, 11.10, 2.08, jz, { cast: false });
     }
     M.boxMesh(bhKitchen, '#7d8f8b', 0.025, 0.42, 1.55, 0.03, 0.015, 11.145, 1.62, -6.86, { cast: false });
+    const bakeryBackDecor = new THREE.Group();
+    bakeryBackDecor.name = 'bakery-back-wall-decor';
+    bakeryHouse.add(bakeryBackDecor);
+    while (bhKitchen.children.length > bhBackDecorStart) bakeryBackDecor.add(bhKitchen.children[bhKitchen.children.length - 1]);
     const bhKitchenLamp = new THREE.PointLight('#ffc47c', 5.2, 8, 2); bhKitchenLamp.position.set(9.45, 3.25, -7.38); bhKitchen.add(bhKitchenLamp);
+
+    /* ============================== 四家新店：完整临街小屋 ============================== */
+    const RETAIL_STYLES = {
+      bookstore: { wall:'#d9e8f8', trim:'#8eaed0', roof:'#819fbe', door:'#9fbcd8', floor:'#e7d4b3', glass:'#ffdf9f', glow:'#ffcc85', signTitle:'🐻 小熊书屋', sub:'一页故事 · 一盏暖灯' },
+      grocery: { wall:'#ffe7aa', trim:'#aa8dcf', roof:'#9d82c3', door:'#c6a6e2', floor:'#f0d6a8', glass:'#ffe6a6', glow:'#ffd084', signTitle:'✨ 星语杂货铺', sub:'星星点点 · 装进口袋' },
+      dessert: { wall:'#fff0e3', trim:'#e6a8c0', roof:'#e8adc4', door:'#f4bfce', floor:'#f8e4cf', glass:'#ffdbe9', glow:'#ffd1df', signTitle:'🧁 云朵甜品屋', sub:'云朵白 · 奶油粉' },
+      teahouse: { wall:'#ffe4d9', trim:'#8cc2a5', roof:'#86bba2', door:'#f5b7a6', floor:'#e8d6b4', glass:'#ffe2b0', glow:'#ffd394', signTitle:'🍑 蜜桃茶屋', sub:'一盏清茶 · 半日清闲' }
+    };
+    // 非花店的扩建后场：隐藏原后墙，接上同坡度屋顶、山墙、地面、侧墙、后墙、吊灯与货架。
+    // 扩建前整组隐藏；扩建后3个新工位位于后方新房间里，不在原建筑里穿模。
+    const expansionVisuals = {};
+    function buildRearAnnex(g, shopId, style, side, cx, H, opts) {
+      opts = opts || {};
+      const ext = new THREE.Group(); ext.name = 'rear-annex-' + shopId; ext.visible = false; g.add(ext);
+      const ex = (color, w, h, d, u, v, y, o) =>
+        M.boxMesh(ext, color, w, h, d, (o && o.radius) || .05, (o && o.bevel) || .022, side * (4.4 + u), y, cx + v, o || {});
+      const exX = u => side * (4.4 + u);
+      const roofY = opts.roofY == null ? H + .46 : opts.roofY;
+      const apexY = opts.apex == null ? H + .90 : opts.apex;
+      const ridgeY = opts.ridgeY == null ? H + .97 : opts.ridgeY;
+      const slope = opts.slope == null ? Math.atan2(1.0, 3.6) : opts.slope;
+      ex('#b98255', 2.35, .14, 6.22, 8.05, 0, .03, { radius:.10, bevel:.04 });
+      ex(style.floor, 2.25, .03, 5.94, 8.05, 0, .115, { cast:false, radius:.04, bevel:.012 });
+      for (const zz of [-3.01, 3.01]) ex(style.wall, 2.32, H, .18, 8.06, zz, H/2);
+      ex(style.wall, .18, H, 6.2, 9.22, 0, H/2);
+      for (const zz of [-2.89, 2.89]) {
+        ex(style.trim, 2.18, .23, .11, 8.08, zz, .255, { cast:false });
+        ex(style.trim, 2.18, .075, .09, 8.08, zz, 1.20, { cast:false });
+      }
+      ex(style.trim, .11, .23, 5.94, 9.125, 0, .255, { cast:false });
+      ex(style.trim, .09, .075, 5.90, 9.125, 0, 1.20, { cast:false });
+      // 后场屋顶沿原双坡屋顶继续向后，不覆盖/不穿插原前厅屋顶。
+      M.boxMesh(ext, style.roof, 2.48, .16, 3.72, .06, .03, exX(8.57), roofY, cx + 1.77, { rx:slope });
+      M.boxMesh(ext, style.roof, 2.48, .16, 3.72, .06, .03, exX(8.57), roofY, cx - 1.77, { rx:-slope });
+      M.boxMesh(ext, style.trim, 2.30, .11, .22, .05, .025, exX(8.58), ridgeY, cx);
+      const gm = new THREE.MeshStandardMaterial({ color: style.wall, side: THREE.DoubleSide, roughness:.92 });
+      const gx = exX(9.22), backGable = new THREE.Mesh(new THREE.BufferGeometry(), gm);
+      backGable.geometry.setAttribute('position', new THREE.Float32BufferAttribute([gx, H - .02, cx - 3.1, gx, H - .02, cx + 3.1, gx, apexY, cx], 3));
+      backGable.geometry.computeVertexNormals(); ext.add(backGable);
+      // 屋后收口：圆形花格窗 + 工坊牌匾，让加建部分也是完整立面而不是一面素墙。
+      const backWinR = opts.backWinRadius == null ? .52 : opts.backWinRadius;
+      const backWinY = opts.backWinY == null ? H - .92 : opts.backWinY;
+      const backFaceX = exX(9.22) + side * .105;
+      const backWinMat = new THREE.MeshStandardMaterial({ color:style.floor, emissive:style.glow || '#ffd49a', emissiveIntensity:.30, roughness:.22 });
+      const backWin = new THREE.Mesh(new THREE.CircleGeometry(backWinR, 28), backWinMat);
+      backWin.rotation.y = side * Math.PI / 2; backWin.position.set(backFaceX, backWinY, cx); ext.add(backWin);
+      const backRing = new THREE.Mesh(new THREE.TorusGeometry(backWinR + .055, .065, 8, 28), M.material(style.trim, { roughness:.75 }));
+      backRing.rotation.y = side * Math.PI / 2; backRing.position.set(backFaceX + side * .018, backWinY, cx); ext.add(backRing);
+      M.boxMesh(ext, style.trim, .055, backWinR * 2.03, .065, .022, .012, backFaceX + side * .01, backWinY, cx, { cast:false });
+      M.boxMesh(ext, style.trim, .055, .065, backWinR * 2.03, .022, .012, backFaceX + side * .01, backWinY, cx, { cast:false });
+      const backSign = M.createSignBoard({ text:'后场工坊', sub:'W O R K S H O P', w:2.55, h:.50, bg:'#fff5df', bg2:style.floor, frame:style.trim, border:style.trim, textColor:'#5a4034', subColor:'#80634f', accent:style.glow, fontSize:118, flower:false });
+      backSign.rotation.y = side * Math.PI / 2;
+      backSign.position.set(backFaceX + side * .02, opts.backSignY == null ? H - 1.85 : opts.backSignY, cx);
+      ext.add(backSign);
+      // 后场照明与后墙货架：暖色玻璃罐/书盒/货盒，保持各店主题色。
+      for (const zz of [-1.82, 1.82]) {
+        M.cyl(ext, '#6d4c3d', .012, .012, .60, exX(8.30), H - .32, cx + zz, { seg:8, cast:false });
+        M.cyl(ext, style.trim, .20, .32, .22, exX(8.30), H - .92, cx + zz, { seg:20, cast:false });
+        M.ellipsoid(ext, style.glow, .14, .09, .14, exX(8.30), H - 1.08, cx + zz, { emissive:style.glow, emissiveIntensity:.9, cast:false });
+      }
+      for (let r = 0; r < 3; r++) {
+        ex(style.trim, .19, .06, 4.62, 9.04, 0, .68 + r * .64, { cast:false });
+        for (let c = 0; c < 10; c++) {
+          const cols = ['#ffd37b','#d4b6ee','#ffcbb2','#b7deca','#f4e3bd','#8db7d8','#d99aaf'];
+          ex(cols[(c + r + shopId.length) % cols.length], .17, .27 + (c % 3) * .045, .29, 9.10, -1.8 + c * .40, .86 + r * .64, { cast:false, radius:.035, bevel:.018 });
+        }
+      }
+      const warm = new THREE.PointLight(style.glow || '#ffd49a', 5.4, 9, 2); warm.position.set(exX(8.2), H - .55, cx); ext.add(warm);
+      return ext;
+    }
+    const bakeryStyle = { wall:bhWall, trim:bhTrim, roof:bhRoof, floor:'#d8a66f', glow:'#ffc47c' };
+    const bakeryAnnex = buildRearAnnex(bakeryHouse, 'bakery', bakeryStyle, 1, -6.92, 5.46, { roofY:5.96, apex:6.42, ridgeY:6.47, slope:bhSlope });
+    expansionVisuals.bakery = { ext:bakeryAnnex, backWall:bakeryBackWall, backGable:bakeryBackGable, backDecor:[bakeryBackDecor], streetObjects:[bakeryRearTree] };
+
+    const retailHouses = {};
+    for (const shopId of ['bookstore', 'grocery', 'dessert', 'teahouse']) {
+      const cfg = D.SHOPS[shopId], st = RETAIL_STYLES[shopId], s = cfg.side, cx = cfg.centerZ;
+      const g = new THREE.Group(); g.name = 'retail-house-' + shopId; scene.add(g); retailHouses[shopId] = g;
+      const bx = (color,w,h,d,u,v,y,o) => M.boxMesh(g, color, w, h, d, (o && o.radius) || 0.05, (o && o.bevel) || 0.022, s * (4.4 + u), y, cx + v, o || {});
+      const H = 4.6;
+      // 地板 / 基石 / 墙体
+      bx('#b98255', 7.0, .14, 6.22, 3.5, 0, .03, { radius:.10, bevel:.04 });
+      bx(st.floor, 6.72, .03, 5.94, 3.57, 0, .115, { cast:false, radius:.04, bevel:.012 });
+      // 正面不建整面实墙：下面只拼窗/门洞口四周的墙片，保证从外面能透过窗与敞开的门看到店内。
+      const retailBackWall = bx(st.wall, .18, H, 6.2, 6.91, 0, H/2);
+      bx(st.wall, 6.9, H, .18, 3.5, 3.01, H/2);
+      bx(st.wall, 6.9, H, .18, 3.5, -3.01, H/2);
+      // 正面墙：大橱窗（v -2.3..0.7，y 1.0..2.68）+ 门洞（v 1.309..2.349，高 2.24）
+      bx(st.wall, .18, H, .80, .09, -2.70, H/2);
+      bx(st.wall, .18, 1.0, 3.0, .09, -.80, .50);
+      bx(st.wall, .18, H - 2.68, 3.0, .09, -.80, (H + 2.68)/2);
+      bx(st.wall, .18, H, .609, .09, 1.0045, H/2);
+      bx(st.wall, .18, H - 2.24, 1.04, .09, 1.829, (H + 2.24)/2);
+      bx(st.wall, .18, H, .751, .09, 2.7245, H/2);
+      // 橱窗：近乎清透的暖玻璃（低不透明度、不写深度），从街边能真正看见店内的柜台、货架与灯。
+      const glass = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 1.68), new THREE.MeshStandardMaterial({ color:st.glass, emissive:st.glow, emissiveIntensity:.06, roughness:.06, metalness:0, transparent:true, opacity:.12, depthWrite:false, side:THREE.DoubleSide }));
+      glass.rotation.y = s === 1 ? -Math.PI / 2 : Math.PI / 2; glass.position.set(s * 4.382, 1.84, cx - .80); glass.renderOrder = 3; g.add(glass);
+      const glassSheenMat = new THREE.MeshBasicMaterial({ color:'#ffffff', transparent:true, opacity:.10, depthWrite:false, side:THREE.DoubleSide, toneMapped:false });
+      for (let i = 0; i < 2; i++) {
+        const sheen = new THREE.Mesh(new THREE.PlaneGeometry(.16, 1.55), glassSheenMat);
+        sheen.rotation.y = s === 1 ? -Math.PI / 2 : Math.PI / 2; sheen.rotation.z = -.35;
+        sheen.position.set(s * 4.365, 1.84, cx - .80 - .85 + i * 1.90); sheen.renderOrder = 4; g.add(sheen);
+      }
+      M.boxMesh(g, st.trim, .13, .13, 3.25, .045, .02, s * 4.38, 2.68, cx - .80);
+      M.boxMesh(g, st.trim, .13, .13, 3.25, .045, .02, s * 4.38, 1.00, cx - .80);
+      for (const v of [-2.3, .7]) M.boxMesh(g, st.trim, .13, 1.80, .13, .045, .02, s * 4.38, 1.84, cx + v);
+      for (const v of [-1.5, -.1]) M.boxMesh(g, st.trim, .09, 1.68, .085, .03, .015, s * 4.345, 1.84, cx + v);
+      M.boxMesh(g, st.trim, .09, .08, 3.0, .03, .015, s * 4.345, 1.75, cx - .80);
+      M.boxMesh(g, st.trim, .34, .10, 3.28, .045, .022, s * 4.30, .90, cx - .80);
+      for (let i = 0; i < 5; i++) {
+        const pv = -2.05 + i * .58;
+        M.ellipsoid(g, i % 2 ? '#82bd87' : '#9ed19a', .24, .15, .20, s * 4.24, 1.02, cx + pv);
+        M.ellipsoid(g, i % 2 ? st.glass : '#fff5d0', .085, .10, .085, s * 4.16, 1.14, cx + pv, { cast:false });
+      }
+      // 门框、台阶、敞开木门
+      for (const v of [1.309, 2.349]) M.boxMesh(g, st.trim, .15, 2.38, .14, .045, .022, s * 4.39, 1.19, cx + v);
+      M.boxMesh(g, st.trim, .15, .15, 1.18, .045, .022, s * 4.39, 2.31, cx + 1.829);
+      M.boxMesh(g, '#e6c191', .92, .075, 1.35, .05, .02, s * 4.03, .04, cx + 1.829);
+      const hinge = new THREE.Group(); hinge.position.set(s * 4.39, 0, cx + 1.309); hinge.rotation.y = s * 1.72;
+      M.boxMesh(hinge, st.door, .075, 2.15, .99, .07, .028, 0, 1.075, .495);
+      M.boxMesh(hinge, '#fff2d7', .03, .48, .55, .05, .018, -s * .04, 1.52, .495, { cast:false });
+      M.boxMesh(hinge, '#f5d393', .03, .36, .42, .04, .015, -s * .055, .73, .495, { cast:false });
+      M.ellipsoid(hinge, '#ffd06d', .075, .075, .075, -s * .09, 1.08, .85, { metalness:.4, roughness:.28 });
+      g.add(hinge);
+      // 山墙、双坡屋顶、屋脊
+      const gableMat = new THREE.MeshStandardMaterial({ color:st.wall, side:THREE.DoubleSide, roughness:.92 });
+      let retailBackGable = null;
+      for (const gx of [s * 4.43, s * 11.37]) {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute([gx,H-0.02,cx-3.1, gx,H-0.02,cx+3.1, gx,H+.90,cx], 3));
+        geo.computeVertexNormals(); const gable = new THREE.Mesh(geo, gableMat); g.add(gable);
+        if (gx === s * 11.37) retailBackGable = gable;
+      }
+      const slope = Math.atan2(1.0, 3.6);
+      M.boxMesh(g, st.roof, 7.68, .16, 3.72, .06, .03, s * 7.9, H + .46, cx + 1.77, { rx:slope });
+      M.boxMesh(g, st.roof, 7.68, .16, 3.72, .06, .03, s * 7.9, H + .46, cx - 1.77, { rx:-slope });
+      M.boxMesh(g, st.trim, 7.82, .11, .22, .05, .025, s * 7.9, H + .97, cx);
+      // 门头牌匾与两盏暖灯
+      const sign = M.createSignBoard({ text:st.signTitle, sub:st.sub, w:3.95, h:.76, bg:'#fff5df', bg2:st.floor, frame:st.trim, border:st.trim, textColor:'#5a4034', subColor:'#80634f', accent:st.glow, fontSize:118 });
+      sign.rotation.y = -s * Math.PI / 2; sign.position.set(s * 4.26, 3.34, cx); g.add(sign);
+      for (const v of [.95, 2.72]) M.ellipsoid(g, '#ffe097', .085, .11, .085, s * 4.25, 2.58, cx + v, { emissive:st.glow, emissiveIntensity:.9, cast:false });
+      // 售卖柜台（沿用各自碰撞位置）
+      const c = cfg.counterRect, cxw = (c.xMin + c.xMax) / 2, czw = (c.zMin + c.zMax) / 2;
+      bx('#936044', c.xMax - c.xMin - .06, .91, c.zMax - c.zMin - .12, Math.abs(cxw) - 4.4, Math.abs(czw - cx) * Math.sign(czw - cx), .455);
+      M.boxMesh(g, '#f3d09d', c.xMax - c.xMin + .06, .10, c.zMax - c.zMin + .03, .055, .026, cxw, .96, czw);
+      // 店内暖光与风格挂饰
+      const warm = new THREE.PointLight(st.glow, 6.2, 10, 2); warm.position.set(s * 7.9, 3.9, cx); g.add(warm);
+      // 全店精修：踢脚线、护墙板腰线、吊灯、窗内低展示台。
+      const retailBackBaseboard = M.boxMesh(g, st.trim, .11, .23, 5.94, .03, .016, s * 11.205, .255, cx, { cast:false });
+      for (const zz of [-2.90, 2.90]) M.boxMesh(g, st.trim, 6.62, .23, .11, .03, .016, s * 7.91, .255, cx + zz, { cast:false });
+      const retailBackWaist = M.boxMesh(g, st.trim, .09, .075, 5.90, .03, .016, s * 11.205, 1.20, cx, { cast:false });
+      for (const zz of [-2.90, 2.90]) M.boxMesh(g, st.trim, 6.58, .075, .09, .03, .016, s * 7.91, 1.20, cx + zz, { cast:false });
+      for (const zz of [-1.65, 1.65]) {
+        M.cyl(g, '#6d4c3d', .018, .018, .92, s * 8.20, 4.12, cx + zz, { seg:8, cast:false });
+        M.cyl(g, st.trim, .19, .30, .21, s * 8.20, 3.60, cx + zz, { seg:20, cast:false });
+        M.ellipsoid(g, st.glow, .13, .09, .13, s * 8.20, 3.46, cx + zz, { emissive:st.glow, emissiveIntensity:1.0, cast:false });
+      }
+      // 窗内展示台：从街上透过清透橱窗就能看到的好物，不占据门口走廊。
+      bx(st.trim, .56, .70, 2.18, .57, -.80, .46, { radius:.07, bevel:.03 });
+      bx('#f7d9a5', .62, .065, 2.28, .57, -.80, .845, { radius:.04, bevel:.02 });
+      for (let i = 0; i < 5; i++) {
+        const wv = -1.70 + i * .45;
+        if (shopId === 'bookstore') {
+          for (let k = 0; k < 3; k++) M.boxMesh(g, ['#8fb8dc','#e9c185','#dca3b5','#9fc8ae','#f2ddae'][(i + k) % 5], .23, .28 + k * .035, .065, .02, .01, s * 4.92, .99 + k * .015, cx + wv + (k - 1) * .07, { rz: (k - 1) * .05 });
+        } else if (shopId === 'grocery') {
+          M.boxMesh(g, ['#ffd37b','#d4b6ee','#ffcbb2','#b7deca','#ffdc8a'][i], .34, .27 + (i % 2) * .10, .31, .06, .028, s * 4.91, 1.05 + (i % 2) * .045, cx + wv);
+          M.ellipsoid(g, '#fff1b0', .08, .08, .08, s * 4.87, 1.24 + (i % 2) * .10, cx + wv, { emissive:'#ffd269', emissiveIntensity:.4, cast:false });
+        } else if (shopId === 'dessert') {
+          const dish = new THREE.Mesh(new THREE.CylinderGeometry(.16, .14, .035, 22), new THREE.MeshStandardMaterial({ color:'#fff7e7', roughness:.25 }));
+          dish.position.set(s * 4.91, .91, cx + wv); g.add(dish);
+          const sweet = M.createFlowerCrop('butterCookie'); sweet.scale.setScalar(.38); sweet.position.set(s * 4.91, .94, cx + wv); g.add(sweet);
+        } else {
+          M.cyl(g, ['#f2b19f','#9ecfb4','#f1d49d','#c6ddbb','#e2b59f'][i % 5], .105, .12, .21, s * 4.91, .98, cx + wv, { seg:18, roughness:.32 });
+          M.ellipsoid(g, '#fff3d0', .09, .04, .09, s * 4.91, 1.093, cx + wv, { cast:false });
+        }
+      }
+      const backThemeStart = g.children.length;
+      if (shopId === 'bookstore') {
+        for (let r = 0; r < 3; r++) {
+          M.boxMesh(g, '#a56e4e', 5.4, .055, .32, .025, .015, s * 11.18, .75 + r * .68, cx - .6);
+          for (let i = 0; i < 14; i++) M.boxMesh(g, ['#8db7d8','#f1c98f','#d99aaf','#9fc6a4','#f4e3bd'][i % 5], .18, .38 + (i % 3) * .06, .26, .025, .012, s * 11.12, 1.0 + r * .68, cx - 3.0 + i * .38);
+        }
+      } else if (shopId === 'grocery') {
+        for (let i = 0; i < 7; i++) {
+          const sz = cx - 2.7 + i * .90;
+          M.boxMesh(g, ['#ffd37b','#d4b6ee','#ffcbb2','#b7deca'][i % 4], .50, .40 + (i % 3) * .08, .50, .07, .03, s * 11.12, 2.25 - (i % 2) * .55, sz);
+          M.ellipsoid(g, '#ffe293', .11, .11, .055, s * 10.85, 2.72 + (i % 2) * .50, sz, { emissive:'#ffcf66', emissiveIntensity:.6, cast:false });
+        }
+      } else if (shopId === 'dessert') {
+        M.boxMesh(g, '#e8f4f7', 2.5, 1.45, .55, .10, .04, s * 10.76, .86, cx + 1.2, { transparent:true, opacity:.7, roughness:.22 });
+        M.boxMesh(g, '#fff5df', 2.5, .11, .63, .05, .02, s * 10.76, 1.61, cx + 1.2);
+        for (let i = 0; i < 5; i++) {
+          const pastry = M.createFlowerCrop('butterCookie'); pastry.scale.setScalar(.55);
+          pastry.position.set(s * 10.55, 1.20, cx + .1 + i * .5); g.add(pastry);
+        }
+      } else if (shopId === 'teahouse') {
+        for (let i = 0; i < 9; i++) {
+          const sz = cx - 2.55 + i * .64;
+          M.cyl(g, ['#f2b19f','#9ecfb4','#f1d49d','#c6ddbb','#e2b59f'][i % 5], .13, .15, .30, s * 11.10, 1.82 + (i % 2) * .48, sz, { seg:16, roughness:.35 });
+          M.ellipsoid(g, '#fff0c9', .12, .055, .12, s * 11.10, 2.00 + (i % 2) * .48, sz, { cast:false });
+        }
+        for (let r = 0; r < 2; r++) M.boxMesh(g, '#a86f51', .20, .055, 3.75, .03, .016, s * 11.16, 1.69 + r * .48, cx);
+      }
+      const retailBackDecor = [retailBackBaseboard, retailBackWaist, ...g.children.slice(backThemeStart)];
+      const retailAnnex = buildRearAnnex(g, shopId, st, s, cx, H);
+      expansionVisuals[shopId] = { ext:retailAnnex, backWall:retailBackWall, backGable:retailBackGable, backDecor:retailBackDecor, streetObjects:shopId === 'teahouse' ? [teahouseRearTree] : [] };
+      // 小装饰：窗边小地毯 / 门口香草，不影响碰撞。
+      M.boxMesh(g, st.floor, .88, .025, 1.65, .12, .01, s * 6.15, .135, cx + .15, { cast:false });
+    }
 
     /* ============================== 花圃花箱 ============================== */
     const plotVisuals = [];
@@ -5724,6 +6282,76 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       root.userData.productSlot = productSlot;
       return root;
     }
+    function makeRetailStation(kind, index, side) {
+      const root = new THREE.Group();
+      root.name = kind + '-station-' + index;
+      root.userData.kind = 'plot'; root.userData.index = index;
+      const fx = side === 1 ? -1 : 1; // 工作台正面朝向玩家走道
+      const slot = new THREE.Group();
+      root.add(slot);
+      if (kind === 'grocery') {
+        // 手作台：木腿、暖布台面、针线篮与小星星挂饰
+        for (const a of [-.25, .25]) for (const b of [-.23, .23]) M.boxMesh(root, '#8b5f48', .075, .72, .075, .02, .012, a, .36, b);
+        M.boxMesh(root, '#d7a069', .68, .09, .58, .07, .03, 0, .76, 0);
+        M.boxMesh(root, '#f2cf9c', .54, .035, .45, .05, .015, fx * .015, .82, 0, { cast:false });
+        M.boxMesh(root, '#c17e63', .32, .14, .26, .05, .02, fx * .05, .90, .0);
+        for (let i = 0; i < 4; i++) M.ellipsoid(root, ['#ffe08a','#d7b3e8','#ffd0b8','#a8d8c0'][i], .055, .055, .055, -.19 + i * .125, .98, -.19 - i * .045, { emissive:'#ffe9a6', emissiveIntensity:.25, cast:false });
+        slot.position.set(fx * .04, .93, .0);
+      } else if (kind === 'bookstore') {
+        // 到货格：木到货框、叠放的纸箱和书本
+        M.boxMesh(root, '#a96645', .68, .46, .58, .06, .035, 0, .30, 0);
+        M.boxMesh(root, '#80553e', .58, .20, .48, .04, .02, 0, .60, 0);
+        for (let i = 0; i < 3; i++) M.boxMesh(root, ['#e6bf7c','#b1cbe0','#e7b6c2'][i], .53 - i * .04, .065, .38, .025, .012, 0, .72 + i * .065, -.03 + i * .045);
+        M.boxMesh(root, '#d6a26f', .075, .40, .075, .02, .012, fx * .30, .78, -.31, { rz:fx * .17 });
+        M.boxMesh(root, '#f7dba6', .17, .11, .20, .025, .012, fx * .35, .99, -.35, { cast:false });
+        slot.position.set(fx * .04, .87, .05);
+      } else if (kind === 'dessert') {
+        // 甜品制作/冷藏台：奶油粉机身与玻璃小窗
+        for (const a of [-.25, .25]) for (const b of [-.22, .22]) M.boxMesh(root, '#a57a66', .065, .12, .065, .02, .01, a, .06, b, { cast:false });
+        M.boxMesh(root, '#eaa8c0', .68, .84, .58, .10, .05, 0, .58, 0);
+        M.boxMesh(root, '#fff1dd', .72, .07, .63, .06, .025, 0, 1.02, 0);
+        M.boxMesh(root, '#fce5bf', .05, .38, .42, .05, .02, fx * .35, .72, 0, { metalness:.25, roughness:.2 });
+        M.boxMesh(root, '#85d2df', .032, .25, .33, .055, .015, fx * .382, .75, 0, { emissive:'#8dd9e7', emissiveIntensity:.34, cast:false });
+        M.boxMesh(root, '#f8d181', .04, .045, .39, .018, .01, fx * .39, .95, 0, { metalness:.35, roughness:.3 });
+        for (const z of [-.16, .16]) M.ellipsoid(root, '#fff1ce', .032, .05, .05, fx * .385, .96, z, { cast:false });
+        M.boxMesh(root, '#fff5df', .18, .13, .22, .05, .02, fx * .10, 1.025, .14);
+        slot.position.set(fx * .05, 1.03, .0);
+      } else {
+        // 泡茶台：暖木台面、小炉、铜壶与茶杯
+        M.boxMesh(root, '#9a694d', .68, .78, .58, .08, .04, 0, .42, 0);
+        M.boxMesh(root, '#edc995', .72, .075, .64, .05, .025, 0, .85, 0);
+        M.cyl(root, '#6e5a53', .24, .25, .06, 0, .92, -.05, { seg:22 });
+        M.ellipsoid(root, '#d59b5d', .20, .19, .20, fx * .02, 1.04, -.05);
+        M.cyl(root, '#b97a49', .075, .10, .14, fx * .02, 1.20, -.05, { seg:18 });
+        const spout = M.boxMesh(root, '#d59b5d', .07, .06, .26, .03, .018, fx * .17, 1.08, -.05, { rz:fx * -.15 });
+        M.cyl(root, '#fff1d0', .075, .085, .095, fx * -.18, .95, .17, { seg:18 });
+        M.cyl(root, '#cda06e', .06, .06, .012, fx * -.18, 1.005, .17, { seg:18 });
+        slot.position.set(fx * -.10, 1.00, .15);
+      }
+      root.userData.productSlot = slot;
+      return root;
+    }
+    function makeRetailProduct(kind, type) {
+      const def = D.SHOPS[kind].products[type];
+      const g = new THREE.Group();
+      if (kind === 'bookstore') {
+        M.boxMesh(g, def.color || '#e6bf7c', .30, .075, .23, .025, .012, 0, .075, 0);
+        M.boxMesh(g, '#fff0cf', .22, .045, .16, .015, .008, 0, .132, .015, { cast:false });
+      } else if (kind === 'teahouse') {
+        M.cyl(g, def.color || '#f2b19f', .14, .11, .23, 0, .115, 0, { seg:22, roughness:.28 });
+        M.cyl(g, '#fff1cf', .12, .12, .025, 0, .236, 0, { seg:22 });
+        M.boxMesh(g, '#b97851', .06, .15, .04, .025, .012, .11, .17, 0, { rz:-.3 });
+      } else if (kind === 'dessert') {
+        M.cyl(g, '#fff3e0', .18, .19, .075, 0, .04, 0, { seg:22 });
+        M.ellipsoid(g, def.color || '#f3aac6', .15, .16, .15, 0, .18, 0);
+        M.ellipsoid(g, '#fff5df', .11, .085, .11, 0, .31, 0, { cast:false });
+        M.ellipsoid(g, '#d95a78', .06, .062, .06, 0, .39, 0, { cast:false });
+      } else {
+        M.boxMesh(g, def.color || '#ffe08a', .26, .22, .17, .055, .025, 0, .13, 0);
+        M.ellipsoid(g, '#fff4ca', .075, .075, .04, 0, .23, .085, { emissive:'#ffe59d', emissiveIntensity:.25, cast:false });
+      }
+      return g;
+    }
     plotVisuals.forEach((v, i) => {
       v.flowerRoot = v.root;
       v.flowerFloor = v.floor;
@@ -5732,6 +6360,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       v.bakeryCropType = null;
       v.bakeryCropGroup = null;
       scene.add(v.bakeryRoot);
+      v.retailRoots = {};
+      for (const sid of ['bookstore','grocery','dessert','teahouse']) {
+        const root = makeRetailStation(sid, i, D.SHOPS[sid].side);
+        root.visible = false; v.retailRoots[sid] = root; scene.add(root);
+      }
+      v.retailCropType = null; v.retailCropGroup = null;
     });
 
     /* ============================== 客人模型 ============================== */
@@ -5793,7 +6427,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           if (o.isLight) o.visible = false;
         });
         scene.add(ghostRoot);
-        const def = DECOR[type];
+        const def = (activeShopForFocus && activeShopForFocus.decor && activeShopForFocus.decor[type]) || D.SHOPS.flower.decor[type];
         ghostRing = new THREE.Mesh(new THREE.TorusGeometry(def.radius, 0.022, 6, 40), ghostGood);
         ghostRing.rotation.x = -Math.PI / 2;
         scene.add(ghostRing);
@@ -5874,6 +6508,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const activeShop = D.SHOPS[state.currentShopId] || D.SHOPS.flower;
       activeShopForFocus = activeShop;
       const activeProducts = activeShop.products;
+      const boardPos = activeShop.expansionBoard || LAYOUT.expansionBoard;
+      expander.position.set(boardPos.x, boardPos.y, boardPos.z);
+      expander.rotation.y = boardPos.rotationY != null ? boardPos.rotationY : Math.PI;
       // 已摆放装饰：按 uid 增删 & 播放小动画
       const liveUids = new Set();
       for (const item of state.placedDecor) {
@@ -5897,18 +6534,42 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         }
       }
 
-      // 花店显示花圃/花苗；面包店显示真实烘焙机与炉内成品。
+      // 花店显示花圃；面包店显示烘焙机；四家新店显示各自的手作台/到货格/甜品台/泡茶台。
       const showingBakery = activeShop.kind === 'bakery';
+      const showingFlower = activeShop.kind === 'flower';
       for (let i = 0; i < plotVisuals.length; i++) {
         const v = plotVisuals[i];
         const activeSpot = activeShop.plotSpots[i];
         const plot = state.plots[i];
         const crop = plot && plot.crop;
-        v.floor = showingBakery ? 0 : v.flowerFloor;
-        v.baseY = showingBakery ? 0 : (v.flowerFloor === 1 ? H : 0);
-        v.root = showingBakery ? v.bakeryRoot : v.flowerRoot;
-        v.root.position.set(activeSpot ? activeSpot.x : v.x, showingBakery ? 0 : (v.floor === 1 ? H : 0), activeSpot ? activeSpot.z : v.z);
+        v.floor = showingFlower ? v.flowerFloor : 0;
+        v.baseY = showingFlower && v.flowerFloor === 1 ? H : 0;
+        v.root = showingBakery ? v.bakeryRoot : showingFlower ? v.flowerRoot : v.retailRoots[activeShop.kind];
+        v.root.position.set(activeSpot ? activeSpot.x : v.x, v.baseY, activeSpot ? activeSpot.z : v.z);
         if (activeSpot) { v.x = activeSpot.x; v.z = activeSpot.z; }
+        if (!showingFlower && !showingBakery) {
+          v.root.visible = !!(plot && plot.unlocked);
+          if (!plot) continue;
+          const wanted = crop ? crop.type : null;
+          if (v.retailCropType !== wanted) {
+            if (v.retailCropGroup) v.retailCropGroup.parent.remove(v.retailCropGroup);
+            v.retailCropGroup = null; v.retailCropType = null;
+            if (crop) {
+              v.retailCropGroup = makeRetailProduct(activeShop.kind, crop.type);
+              v.retailCropType = crop.type;
+              v.root.userData.productSlot.add(v.retailCropGroup);
+            }
+          }
+          if (crop && v.retailCropGroup) {
+            const def = activeProducts[crop.type]; if (!def) continue;
+            const progress = clamp(crop.growth / def.growTime, 0, 1);
+            v.retailCropGroup.visible = true;
+            v.retailCropGroup.scale.setScalar(.52 + .22 * Math.pow(progress, .6));
+            v.retailCropGroup.position.set(0, Math.sin(time * 1.5 + i * .6) * .008, 0);
+            v.retailCropGroup.rotation.y = Math.sin(time * .9 + i) * .06 * progress;
+          } else if (v.retailCropGroup) v.retailCropGroup.visible = false;
+          continue;
+        }
         if (showingBakery) {
           v.root.visible = !!(plot && plot.unlocked);
           if (!plot) continue;
@@ -6077,6 +6738,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
       }
 
+      // 非花店扩建：隐藏原后墙/原后山墙/旧后墙货架，显示真正向后加建的后场（结构、屋顶、地面、工位同步可用）。
+      for (const annexShopId of Object.keys(expansionVisuals)) {
+        const annex = expansionVisuals[annexShopId];
+        const annexData = annexShopId === state.currentShopId ? state : (state.shops && state.shops[annexShopId]);
+        const isExpanded = !!(annexData && annexData.expanded);
+        if (annex.ext) annex.ext.visible = isExpanded;
+        if (annex.backWall) annex.backWall.visible = !isExpanded;
+        if (annex.backGable) annex.backGable.visible = !isExpanded;
+        for (const decorPart of annex.backDecor) decorPart.visible = !isExpanded;
+        for (const streetPart of (annex.streetObjects || [])) streetPart.visible = !isExpanded;
+      }
       // 扩建状态变化：围栏收起、花圃出现、庆祝粒子
       if (envExpanded !== state.expanded) {
         const becameExpanded = state.expanded && envExpanded === false;
@@ -6268,6 +6940,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     lockHint: false,
     shopOpen: false,
     shopManagerOpen: false,
+    expandMenuShopId: null,
     placementType: null,
     ghost: null,
     hover: null,
@@ -6284,7 +6957,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   };
   const touchState = { up: false, down: false, left: false, right: false };
   // 视角灵敏度（弧度 / 像素）：在上一版 0.0022 / 0.0040 的基础提高约四成。
-  const LOOK_SENSITIVITY = Object.freeze({ desktop: 0.0031, touch: 0.0056 });
+  const LOOK_SENSITIVITY = Object.freeze({ desktop: 0.0048, touch: 0.0086 });
   // 0 = 正常横屏；90 / -90 = 为微信等无法锁定方向的浏览器启用的 CSS 强制横屏（顺时针 / 逆时针）。
   let forcedLandscapeDir = 0;
 
@@ -6333,6 +7006,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ui.mobileOrdersOpen = false;
     ui.shopOpen = false;
     ui.shopManagerOpen = false;
+    ui.expandMenuShopId = null;
     ui.dragging = false;
     ui.guideMode = null;
     syncActiveContent();
@@ -6343,28 +7017,36 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   function refreshShopChromeUI() {
     const cfg = activeShop || Logic.getShopConfig(state);
-    const isBakery = cfg.kind === 'bakery';
+    const isFlower = cfg.kind === 'flower';
+    const copy = {
+      flower: { status:'营业中', orders:'今日花礼委托', sub:'小动物客人们正在花店里等你', goal:'花店目标', deco:'布置 1 件装饰', expand:'扩建二层阳光花房', decorSmall:'把花店装点得可爱', decorSub:'把花店装点得可爱', decorHint:'选一件喜欢的装饰，把它摆到花店里或门前的展示区。' },
+      bakery: { status:'烘焙中', orders:'今日烘焙委托', sub:'街坊们正等着刚出炉的麦香', goal:'焙坊目标', deco:'布置 1 件陈设', expand:'扩建后厨烤位', decorSmall:'给焙坊添一点暖意', decorSub:'给焙坊添一点暖意', decorHint:'选一件麦香主题的陈设，布置麦田面包房的营业区与后厨。' },
+      bookstore: { status:'书香中', orders:'今日读书委托', sub:'挑一本好书，让街坊慢慢读', goal:'书屋目标', deco:'布置 1 件读书陈设', expand:'扩建后间藏书到货区', decorSmall:'添一盏读书灯', decorSub:'添一盏温暖的读书灯', decorHint:'用书挡、阅读灯和小沙发布置小熊书屋，让客人愿意多坐一会儿。' },
+      grocery: { status:'小物营业中', orders:'今日手作委托', sub:'把小心愿做成会发光的杂货', goal:'杂货铺目标', deco:'布置 1 件杂货陈设', expand:'扩建后屋手作台', decorSmall:'挂一串小星星', decorSub:'给手作台添一点星光', decorHint:'用风铃、香包、水晶球和小架子，把星语杂货铺布置得亮晶晶。' },
+      dessert: { status:'甜香冷藏中', orders:'今日甜品委托', sub:'等一份甜品从冷藏柜里醒来', goal:'甜品屋目标', deco:'布置 1 件甜品陈设', expand:'扩建甜品操作间', decorSmall:'加一朵小云朵', decorSub:'给甜品屋加一点奶油云', decorHint:'用云朵杯、蛋糕台、糖霜罐和暖灯，布置软乎乎的云朵甜品屋。' },
+      teahouse: { status:'茶香中', orders:'今日茶饮委托', sub:'暖一壶茶，等客人来尝', goal:'茶屋目标', deco:'布置 1 件茶屋陈设', expand:'扩建后侧煮茶间', decorSmall:'添一缕茶香', decorSub:'给蜜桃茶屋添一缕茶香', decorHint:'用小茶罐、竹架、屏风、纸灯和茶席，把蜜桃茶屋布置成安静的茶角落。' }
+    }[cfg.kind];
     setText($('#brandTitle'), cfg.name);
-    setText($('#brandSub'), `铃兰街 · ${isBakery ? '烘焙中' : '营业中'} · 店 Lv.${state.level}`);
-    setText(document.querySelector('.orders-title'), isBakery ? '今日烘焙委托' : '今日花礼委托');
-    setText(document.querySelector('.orders-sub'), isBakery ? '街坊们正等着刚出炉的麦香' : '小动物客人们正在花店里等你');
+    setText($('#brandSub'), `铃兰街 · ${copy.status} · 店 Lv.${state.level}`);
+    setText(document.querySelector('.orders-title'), copy.orders);
+    setText(document.querySelector('.orders-sub'), copy.sub);
     setText(document.querySelector('.plots-stat .stat-label'), cfg.labels.station);
     const plotStat = document.querySelector('.plots-stat');
     if (plotStat) plotStat.title = `已开放的${cfg.labels.station}数量`;
     setText(document.querySelector('.guide-head > span:nth-child(2)'), '店铺手账');
     const goalHead = document.querySelector('.goal-heading');
-    if (goalHead) setText(goalHead, isBakery ? '焙坊目标' : '花店目标');
+    if (goalHead) setText(goalHead, copy.goal);
     const goalSteps = document.querySelectorAll('.goal-step > span:last-child');
-    if (goalSteps[0]) setText(goalSteps[0], isBakery ? '布置 1 件陈设' : '布置 1 件装饰');
-    if (goalSteps[1]) setText(goalSteps[1], isBakery ? '扩建后厨烤位' : '扩建二层阳光花房');
+    if (goalSteps[0]) setText(goalSteps[0], copy.deco);
+    if (goalSteps[1]) setText(goalSteps[1], copy.expand);
     const guideKeySpans = document.querySelectorAll('.guide-keys span');
-    if (guideKeySpans[3]) setHTML(guideKeySpans[3], isBakery ? '<kbd>1–5</kbd> 选配方' : '<kbd>1–5</kbd> 选花种');
-    if (guideKeySpans[4]) setHTML(guideKeySpans[4], isBakery ? '<kbd>B</kbd> 陈设小铺' : '<kbd>B</kbd> 装饰小铺');
-    setText(document.querySelector('#decorBtn .decor-btn-text b'), isBakery ? '陈设小铺' : '装饰小铺');
-    setText(document.querySelector('#decorBtn .decor-btn-text small'), isBakery ? '给焙坊添一点暖意' : '把花店装点得可爱');
-    setText($('#decorShopTitle'), isBakery ? '面包店陈设铺' : '装饰小铺');
-    setText(document.querySelector('#decorShop .shop-head p'), isBakery ? '选一件麦香主题的陈设，布置麦田面包房的营业区与后厨。' : '选一件喜欢的装饰，把它摆到花店里或门前的展示区。');
-    setText(document.querySelector('#shopManagerBtn'), isBakery ? '🏪 焙坊' : '🏪 店铺');
+    if (guideKeySpans[3]) setHTML(guideKeySpans[3], isFlower ? '<kbd>1–5</kbd> 选花种' : `<kbd>1–5</kbd> 选${cfg.labels.recipeShort}`);
+    if (guideKeySpans[4]) setHTML(guideKeySpans[4], isFlower ? '<kbd>B</kbd> 装饰小铺' : '<kbd>B</kbd> 陈设小铺');
+    setText(document.querySelector('#decorBtn .decor-btn-text b'), isFlower ? '装饰小铺' : '陈设小铺');
+    setText(document.querySelector('#decorBtn .decor-btn-text small'), copy.decorSub);
+    setText($('#decorShopTitle'), isFlower ? '装饰小铺' : `${cfg.shortName}陈设铺`);
+    setText(document.querySelector('#decorShop .shop-head p'), copy.decorHint);
+    setText(document.querySelector('#shopManagerBtn'), isFlower ? '🏪 店铺' : `${cfg.emoji} ${cfg.shortName}`);
     const titleTip = $('#levelBadge');
     if (titleTip) titleTip.title = `玩家等级 ${state.playerLevel}（决定可经营名额） · 当前店铺 Lv.${state.level}（决定本店解锁）`;
   }
@@ -6391,8 +7073,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
   function renderShopManager() {
     const cfg = Logic.getShopConfig(state);
-    setHTML($('#shopManagerSummary'), `<span>玩家等级 <b>Lv.${state.playerLevel}</b></span><span>玩家经验 <b>${state.playerExp} / ${Logic.getPlayerExpNeeded(state) || '满'}</b></span><span>可经营名额 <b>${Logic.getShopSlotLimit(state)}</b> 家</span><span>已开业 <b>${state.openedShops.length}</b> 家</span><span>共享钱包 <b>${state.coins}</b> 金</span>`);
+    const shopListForSummary = Logic.getShopList(state);
+    setHTML($('#shopManagerSummary'), `<span>玩家等级 <b>Lv.${state.playerLevel}</b></span><span>玩家经验 <b>${state.playerExp} / ${Logic.getPlayerExpNeeded(state) || '满'}</b></span><span>可经营名额 <b>${Logic.getShopSlotLimit(state)}</b> 家</span><span>已开业 <b>${state.openedShops.length}</b> 家</span><span>助手 <b>${shopListForSummary.filter(x => x.assistantHired).length}</b> 名</span><span>共享钱包 <b>${state.coins}</b> 金</span>`);
     const list = Logic.getShopList(state);
+    const expandedCount = Logic.getExpandedShopCount(state);
+    const arrivalMultiplier = Logic.getArrivalRateMultiplier(state);
+    const arrivalBoost = GAME.expandedShopArrivalBoost == null ? 1.2 : GAME.expandedShopArrivalBoost;
     const html = list.map(item => {
       const status = item.status, opened = item.opened;
       const condition = `需要玩家 Lv.${item.opening.playerLevel} · 开业费 ${item.opening.fee} 金`;
@@ -6406,6 +7092,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       } else {
         action = `<button type="button" class="shop-action-btn" disabled>${status.reason === 'coins' ? '金币不足' : status.reason === 'no_slot' ? '名额已满' : '尚未达到条件'}</button>`;
       }
+      let expandTools = '';
+      if (opened) {
+        const sd = shopDataFor(item.id);
+        const ex = Logic.getExpandState(state, item.id);
+        const expandedNow = ex.reason === 'done';
+        const hasDecor = sd.placedDecor.length >= 1;
+        const canPay = state.coins >= GAME.expansionCost;
+        const station = Logic.getShopConfig(state, item.id).labels.station;
+        const exButton = `<button type="button" class="shop-expand-btn${expandedNow ? ' is-done' : ex.ok ? ' is-ready' : ''}" data-expand-menu="${item.id}" aria-expanded="${ui.expandMenuShopId === item.id}">🏗️ 扩建菜单${expandedNow ? ' · 已扩建' : ex.ok ? ' · 可扩建' : ''}</button>`;
+        const exMenu = ui.expandMenuShopId === item.id ? `<div class="shop-expand-menu" role="group" aria-label="${item.name}扩建菜单">
+          <div class="shop-expand-title">🏗️ ${item.emoji} ${item.name} · ${item.id === 'flower' ? '扩建二层阳光花房' : '向后扩建'}</div>
+          <div class="shop-expand-desc">${item.id === 'flower' ? '扩建二层阳光花房，仍会叠加全街来客效率。' : `在原店后部接出新的后场房间：${station} 6 → 9 个，屋内面积真实增大并在扩建后可从后场通行。`}</div>
+          <div class="shop-expand-perks">新增 3 个${station} · 来客效率永久 ×${arrivalBoost}（各店累乘）</div>
+          <div class="shop-expand-checks">
+            <span class="${hasDecor ? 'is-ok' : 'is-wait'}">${hasDecor ? '✓' : '○'} 布置 1 件本站${item.id === 'flower' ? '装饰' : '陈设'}</span>
+            <span class="${canPay ? 'is-ok' : 'is-wait'}">${canPay ? '✓' : '○'} ${GAME.expansionCost} 金${canPay ? '已备齐' : `（还差 ${GAME.expansionCost - state.coins}）`}</span>
+          </div>
+          <div class="shop-expand-rate">当前全街来客效率 <b>×${arrivalMultiplier.toFixed(2)}</b> · 已扩建 ${expandedCount} 家${expandedNow ? '' : ` → 本店扩建后 <b>×${(arrivalMultiplier * arrivalBoost).toFixed(2)}</b>`}</div>
+          <div class="shop-expand-foot">${expandedNow ? `<span class="shop-expand-done">✓ 已扩建 · 后场、屋顶与 9 个工位已开放</span>` : ex.ok ? `<button type="button" class="shop-expand-confirm" data-expand-shop="${item.id}">确认扩建 ${item.name}（−${GAME.expansionCost} 金）</button>` : `<span class="shop-expand-wait">${ex.reason === 'decor' ? '还差：先布置 1 件本站陈设' : `还差 ${ex.need} 金`}</span>`}</div>
+        </div>` : '';
+        expandTools = `${exButton}${exMenu}`;
+      }
       return `<article class="shop-manager-item${item.isCurrent ? ' is-current' : ''}${opened ? ' is-opened' : ''}" data-shop-id="${item.id}">
         <div class="shop-manager-icon" aria-hidden="true">${item.emoji}</div>
         <div class="shop-manager-main">
@@ -6413,6 +7121,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           <div class="shop-manager-level">${opened ? `店 Lv.${item.level} · ${Logic.getExpNeeded(shopDataFor(item.id))} 经验进阶` : '尚未开业 · 开业后从店 Lv.1、0 经验开始'}</div>
           <div class="shop-manager-condition">${opened ? '已开业' : `开业条件：${condition}${status.reason === 'coins' ? `（还差 ${status.need} 金）` : ''}`}</div>
           ${opened ? '' : `<div class="shop-manager-status">${shopStatusText(status)}</div>`}
+          ${opened ? (item.assistantHired
+            ? '<div class="shop-assistant-status">🤖 助手已上岗 · 自动制作/到货并提交订单</div>'
+            : state.coins >= item.assistantCost
+              ? `<button type="button" class="shop-hire-btn" data-hire-shop="${item.id}">🤖 雇佣助手（−${item.assistantCost} 金）· 自动制作并交付</button>`
+              : `<div class="shop-assistant-lack">🤖 雇佣助手需要 ${item.assistantCost} 金（还差 ${item.assistantCost - state.coins} 金）</div>`) : ''}
+          ${expandTools}
         </div>
         <div class="shop-manager-action">${action}</div>
       </article>`;
@@ -6430,6 +7144,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // 浏览管理面板时先冻结，选好店铺/开完业立即恢复；这不算暂停菜单的正常切店冻结。
     Logic.pauseGame(state);
     ui.shopManagerOpen = true;
+    ui.expandMenuShopId = null;
     if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (err) {} }
     clearKeys(); clearTouchState();
     ui.hover = null; hidePrompt(); cancelPlacement(true);
@@ -6478,12 +7193,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   /** 两家店都开业后，玩家可直接从一扇门走到另一家店：跨进店内边界时无缝切换当前店。 */
   function autoSwitchShopByWalking() {
     if (state.phase !== 'playing' || ui.shopOpen || ui.shopManagerOpen) return false;
-    if (!(state.openedShops.includes('flower') && state.openedShops.includes('bakery'))) return false;
+    if (state.openedShops.length < 2) return false;
     const x = player.x, z = player.z;
     let target = null;
     if ((player.y || 0) >= 0.45) target = 'flower';
-    else if (x > 4.62 && x < 11.25 && z > -9.82 && z < -4.02) target = 'bakery';
-    else if (x > 4.62 && x < 11.32 && z > -3.30 && z < 3.30) target = 'flower';
+    else {
+      for (const shopId of state.openedShops) {
+        if (shopId === 'flower') continue;
+        const cfg = Logic.getShopConfig(state, shopId);
+        const inRoom = cfg.room && x >= cfg.room.xMin && x <= cfg.room.xMax && z >= cfg.room.zMin && z <= cfg.room.zMax;
+        const inDoor = cfg.doorRect && x >= cfg.doorRect.xMin && x <= cfg.doorRect.xMax && z >= cfg.doorRect.zMin && z <= cfg.doorRect.zMax;
+        if (inRoom || inDoor) { target = shopId; break; }
+      }
+      if (!target && x > 4.62 && x < 11.32 && z > -3.30 && z < 3.30) target = 'flower';
+    }
     if (!target || target === state.currentShopId) return false;
     if (!state.shops[target]) return false;
     if (ui.placementType) cancelPlacement(true);
@@ -6908,9 +7631,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const h = targetOverride || ui.hover;
     if (!h) return;
     if (!h.inReach) { toast('再走近一点吧～', 'info', 1300); return; }
+    const kindNow = activeShop.kind, lblNow = activeShop.labels;
 
     if (h.kind === 'plot') {
-      const bakeryNow = activeShop.kind === 'bakery';
       const before = state.plots[h.index] && state.plots[h.index].crop ? state.plots[h.index].crop.type : null;
       const res = Logic.interactPlot(state, h.index);
         const spot = activeShop.plotSpots[h.index];
@@ -6918,27 +7641,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (res.ok && res.action === 'plant') {
         const def = PLANTS[res.type];
         world.spawnBurst({ x: spot.x, y: baseY + 0.5, z: spot.z }, ['#b8eb9a', '#e6f8be', '#fff6c7'], 11, { life: 0.6, spread: 0.42, up: 0.7, size: 0.075, gravity: 1.7 });
-        toast(bakeryNow ? `🔥 入炉烘焙 ${def.emoji} ${def.name} · −${res.cost} 金` : `🌱 种下 ${def.emoji} ${def.name} · −${res.cost} 金`, 'info', 1800);
-        persistNow(bakeryNow ? 'bake_put' : 'plant');
+        const actionText = kindNow === 'flower' ? `🌱 种下 ${def.emoji} ${def.name}` : `${def.emoji} ${lblNow.action} ${def.name}`;
+        toast(`${actionText} · −${res.cost} 金`, 'info', 1800);
+        persistNow(kindNow === 'flower' ? 'plant' : 'station_put');
       } else if (res.ok && res.action === 'harvest') {
         const def = PLANTS[res.type];
         world.spawnBurst({ x: spot.x, y: baseY + 0.78, z: spot.z }, [def.color, def.accent, '#ffe172', '#fff8dc'], 22, { life: 0.95, spread: 0.62, up: 1.25, size: 0.1 });
-        toast(bakeryNow ? `🧤 出炉取货 ${def.emoji} ${def.name} ×1 → 成品柜${res.bonus ? ` · 蜂蜜罐额外 +${res.bonus} 金` : ''}` : `收获 ${def.emoji} ${def.name} ×1${res.bonus ? ` · 蜜源花丛额外 +${res.bonus} 金` : ''}`, 'good', 2400);
-        persistNow(bakeryNow ? 'bake_collect' : 'harvest');
+        toast(kindNow === 'flower' ? `收获 ${def.emoji} ${def.name} ×1${res.bonus ? ` · 蜜源花丛额外 +${res.bonus} 金` : ''}` : `${def.emoji} ${lblNow.collect} ${def.name} ×1 → ${lblNow.stock}${res.bonus ? ` · 陈设额外 +${res.bonus} 金` : ''}`, 'good', 2400);
+        persistNow(kindNow === 'flower' ? 'harvest' : 'station_collect');
       } else if (res.ok) {
         // 不应发生，但兜底
       } else if (res.reason === 'coins') {
         toast(`金币不足，还差 ${res.need} 金`, 'warn', 1900);
       } else if (res.reason === 'growing') {
         const def = PLANTS[state.plots[h.index].crop.type];
-        toast(bakeryNow ? `⏲️ ${def.emoji} ${def.name}还在烘焙机里，再等 ${Math.ceil(res.remaining)} 秒出炉` : `${def.emoji} ${def.name}还在长大，再等 ${Math.ceil(res.remaining)} 秒吧`, 'warn', 1700);
+        toast(kindNow === 'flower' ? `${def.emoji} ${def.name}还在长大，再等 ${Math.ceil(res.remaining)} 秒吧` : kindNow === 'bookstore' ? `📦 ${def.emoji} ${def.name}出版社送货中，再等 ${Math.ceil(res.remaining)} 秒自动到货上架` : `⏳ ${def.emoji} ${def.name}正在${activeShop.verb || lblNow.action}… 再等 ${Math.ceil(res.remaining)} 秒`, 'warn', 1900);
       } else if (res.reason === 'occupied') {
         const def = PLANTS[state.plots[h.index].crop.type];
-        toast(bakeryNow ? `这台烘焙机正在烤${def.name}，出炉取货后再放下一个配方` : `这里已经种着${def.name}啦`, 'warn', 1500);
+        toast(kindNow === 'flower' ? `这里已经种着${def.name}啦` : `这个${lblNow.station}正在处理${def.name}，${lblNow.collect}后再继续`, 'warn', 1700);
       } else if (res.reason === 'ripe') {
-        toast(bakeryNow ? '这炉已经烤好啦，快出炉取货吧' : '这朵花已经成熟啦，快收获吧', 'info', 1500);
+        toast(kindNow === 'flower' ? '这朵花已经成熟啦，快收获吧' : `${def.name}已经好啦，快${lblNow.collect}吧`, 'info', 1600);
       } else if (res.reason === 'locked') {
-        toast(bakeryNow ? '这台烘焙机还没有开放，先扩建后厨吧' : '这格花圃还没有开放，先扩建花店吧', 'warn', 1700);
+        toast(kindNow === 'flower' ? '这格花圃还没有开放，先扩建花店吧' : `这个${lblNow.station}还没有开放，先完成本站扩建吧`, 'warn', 1700);
       } else if (res.reason === 'locked_seed') {
         toast(`🔒 ${PLANTS[state.selectedSeed].name} 尚未解锁`, 'warn', 1700);
       }
@@ -6949,11 +7673,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (res.ok) {
         const spot = activeShop.customerSpots[h.id];
         world.spawnBurst({ x: spot.x, y: 1.05, z: spot.z + 0.1 }, ['#ff8fae', '#ffc1d1', '#ffe27a', '#fff5e0', '#b6e7cf'], 28, { life: 1.15, spread: 0.54, up: 1.25, size: 0.11, gravity: 1.9 });
-        toast(`${activeShop.kind === 'bakery' ? '🥖' : '💐'} 交付成功！${def.emoji}${identity.displayName}的「${res.title}」· +${res.reward} 金 · 玩家 +${res.playerExp} 经验 · 店铺 +${res.shopExp} 经验`, 'good', 3000);
+        toast(`${activeShop.emoji} 交付成功！${def.emoji}${identity.displayName}的「${res.title}」· +${res.reward} 金 · 玩家 +${res.playerExp} 经验 · 店铺 +${res.shopExp} 经验`, 'good', 3000);
         refreshSeedBarUI();
         persistNow('deliver');
       } else if (res.reason === 'missing') {
-        toast(`${activeShop.kind === 'bakery' ? '这份烘焙委托还不齐' : '花礼还不齐'}，还差：${formatMissing(res.missing)}`, 'warn', 2000);
+        toast(`${activeShop.kind === 'flower' ? '花礼还不齐' : `这份${lblNow.product}委托还不齐`}，还差：${formatMissing(res.missing)}`, 'warn', 2000);
       } else {
         toast('客人现在不在等这份委托，稍后再来吧', 'info', 1600);
       }
@@ -6961,10 +7685,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const res = Logic.expandGarden(state);
       if (res.ok) {
         // 粒子与围栏收起由 world.syncState 的扩建状态变化统一处理
-        toast(activeShop.kind === 'bakery' ? '✨ 扩建成功！后厨又添 3 台烘焙机，现在共有 9 个烤位' : '✨ 扩建成功！二层阳光花房开放啦，新增 3 格花圃', 'good', 3200);
+        toast(activeShop.kind === 'flower' ? `✨ 扩建成功！二层阳光花房开放，新增 3 格花圃 · 全街来客效率 ×${Logic.getArrivalRateMultiplier(state).toFixed(2)}` : `✨ ${activeShop.name}已向后扩建！后场与 3 个${lblNow.station}开放，共 9 个 · 全街来客效率 ×${Logic.getArrivalRateMultiplier(state).toFixed(2)}`, 'good', 3600);
         persistNow('expand');
       } else if (res.reason === 'decor') {
-        toast(activeShop.kind === 'bakery' ? '还差一步：先布置至少 1 件焙坊陈设，才能扩建后厨' : '还差一步：先布置至少 1 件装饰，才能扩建花店', 'warn', 2300);
+        toast(activeShop.kind === 'flower' ? '还差一步：先布置至少 1 件装饰，才能扩建花店' : `还差一步：先布置至少 1 件${activeShop.shortName}陈设，才能扩建`, 'warn', 2300);
       } else if (res.reason === 'coins') {
         toast(`扩建需要 ${GAME.expansionCost} 金，还差 ${res.need} 金`, 'warn', 2200);
       }
@@ -6977,7 +7701,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     for (const ev of events) {
       const sameShop = !ev.shopId || ev.shopId === state.currentShopId;
       if (!sameShop) {
-        if (['orderReturned','levelUp','unlocked','emergencyGrant'].includes(ev.type)) shouldSave = true;
+        if (['orderReturned','levelUp','unlocked','emergencyGrant','bookArrived','assistantDelivered'].includes(ev.type)) shouldSave = true;
         continue;
       }
       if (ev.type === 'orderExpired') {
@@ -7000,10 +7724,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         toast(`🌟 玩家升到 Lv.${ev.level}！可经营店铺名额 ${Logic.getShopSlotLimit(state)} 家（仍需支付开业费）～`, 'good', 3200);
         shouldSave = true;
       } else if (ev.type === 'unlocked') {
-        const kindLabel = ev.kind === 'product' ? (state.currentShopId === 'bakery' ? '新配方' : '新花种') : ev.kind === 'decor' ? '新陈设' : '新订单模板';
+        const kindLabel = ev.kind === 'product' ? `新${activeShop.labels.product}` : ev.kind === 'decor' ? '新陈设' : '新订单模板';
         toast(`🔓 ${kindLabel}「${ev.name}」解锁啦！${ev.condition}`, 'flower', 2600);
         refreshSeedBarUI();
         refreshShopUI();
+        shouldSave = true;
+      } else if (ev.type === 'bookArrived') {
+        const def = activeShop.products[ev.bookId];
+        if (def) toast(`📦 出版社到货：${def.emoji}「${def.name}」×1 已自动入库并按分类上架，可在${activeShop.labels.stock}中使用${ev.bonus ? ` · 陈设额外 +${ev.bonus} 金` : ''}`, 'good', 3000);
+        updateStockPanelUI();
+        shouldSave = true;
+      } else if (ev.type === 'assistantDelivered') {
+        toast(`🤖 助手已交付「${ev.title}」· +${ev.reward} 金 · 玩家 +${ev.playerExp} 经验 · 店铺 +${ev.shopExp} 经验`, 'good', 2600);
         shouldSave = true;
       } else if (ev.type === 'emergencyGrant') {
         toast(`💛 街坊送来了 ${ev.amount} 金应急采购钱，去准备一点原料吧！`, 'good', 2800);
@@ -7043,6 +7775,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       ui.lockHint = false;
       ui.lockUnavailable = false;
     } else if (state.phase === 'playing' && !ui.shopOpen) {
+      if (ui.placementType) {
+        // 摆放陈设时若指针锁被浏览器释放，不自动暂停/取消摆放；提示重新点击画面锁定，或继续拖动视角。
+        ui.lockHint = true;
+        suppressEscapeUntil = performance.now() + 350;
+        return;
+      }
       suppressEscapeUntil = performance.now() + 350;
       pauseGame();
     }
@@ -7203,6 +7941,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   function updateHudNow(silentBump) {
     setText($('#coinValue'), String(state.coins));
+    const coinRateEl = $('#coinRateValue');
+    if (coinRateEl) {
+      const coinRate = Logic.getCoinIncomeRate(state, 10);
+      setText(coinRateEl, `${coinRate.toFixed(1)} 个/秒`);
+      coinRateEl.title = `最近10秒获得金币的平均速度：${coinRate.toFixed(1)} 个/秒（只统计经营收入，不把购买/扩建支出算成负收入）`;
+      toggleClass(coinRateEl, 'is-active', coinRate > 0.001);
+    }
     setText($('#completedValue'), String(state.stats.completed));
     const unlocked = state.plots.reduce((n, p) => n + (p.unlocked ? 1 : 0), 0);
     setText($('#plotsValue'), `${unlocked} / 9`);
@@ -7234,26 +7979,28 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     setText(goalExpand.querySelector('.goal-dot'), expandDone ? '✓' : '2');
 
     let mode, main, hint;
-    const isBakeryShop = activeShop && activeShop.kind === 'bakery';
+    const isFlowerShop = activeShop && activeShop.kind === 'flower';
+    const decorWord = isFlowerShop ? '装饰' : '陈设';
+    const collectWord = isFlowerShop ? '收获' : activeShop.labels.collect;
     if (!decorDone) {
       mode = 'decor';
-      main = isBakeryShop ? '布置 1 件焙坊陈设' : '布置 1 件装饰';
-      hint = isBakeryShop ? '按 B 打开面包店陈设铺，挑一件麦香主题陈设；准星对准绿色地面放下。' : '按 B 打开装饰小铺，挑选喜欢的装饰；准星对准地面，绿色就能放下。';
+      main = `布置 1 件${decorWord}`;
+      hint = `按 B 打开${activeShop.name}的${isFlowerShop ? '装饰小铺' : '陈设铺'}，挑一件喜欢的${decorWord}；准星对准绿色地面放下。`;
     } else if (!expandDone) {
       const ex = Logic.getExpandState(state);
       if (ex.ok) {
         mode = 'expand_ready';
-        main = isBakeryShop ? '可以扩建后厨烤位啦！' : '可以扩建二层花房啦！';
-        hint = isBakeryShop ? '走到收银台上方的告示牌前，按 E / 左键花 120 金把烤位扩建到 9 个。' : '走到收银台上方的告示牌前，按 E / 左键花 120 金扩建。';
+        main = isFlowerShop ? '可以扩建二层花房啦！' : `可以扩建${activeShop.labels.station}啦！`;
+        hint = isFlowerShop ? '也可点上方「🏪 店铺」→「🏗️ 扩建菜单」直接扩建；或走到墙边告示牌按 E / 左键。' : `也可点「🏪 店铺」→本站「🏗️ 扩建菜单」直接扩建；或走到墙边告示牌按 E / 左键，新增后方房间与 3 个${activeShop.labels.station}。`;
       } else {
         mode = 'expand_save:' + ex.need;
-        main = isBakeryShop ? '扩建后厨烤位' : '扩建二层阳光花房';
-        hint = `已布置${isBakeryShop ? '陈设' : '装饰'}，还差 ${ex.need} 金。继续完成${isBakeryShop ? '烘焙' : '花礼'}委托，凑够 120 金后去收银台上方的告示牌按 E 扩建。`;
+        main = isFlowerShop ? '扩建二层阳光花房' : `扩建${activeShop.labels.station}区`;
+        hint = `已布置${decorWord}，还差 ${ex.need} 金。继续完成${activeShop.shortName}委托，凑够 120 金后可从「🏪 店铺 → 🏗️ 扩建菜单」直接扩建。`;
       }
     } else {
       mode = 'done';
-      main = isBakeryShop ? '焙坊后厨达成！' : '花店目标达成！';
-      hint = isBakeryShop ? '9 个烤位全部开放～继续自由经营，把喜欢的面包和甜点都烤给街坊吧。' : '二层阳光花房已经开放～继续自由经营，把 9 格花圃都种满喜欢的花吧。';
+      main = isFlowerShop ? '花店目标达成！' : `${activeShop.name}目标达成！`;
+      hint = isFlowerShop ? '二层阳光花房已经开放～继续自由经营，把 9 格花圃都种满喜欢的花吧。' : `9 个${activeShop.labels.station}全部开放～继续自由经营，把${activeShop.name}的好物分享给街坊吧。`;
     }
     if (ui.guideMode !== mode) {
       ui.guideMode = mode;
@@ -7301,32 +8048,42 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (h.kind === 'plot') {
           const plot = state.plots[h.index];
             const s = activeShop.plotSpots[h.index];
-          const bakeryPrompt = activeShop.kind === 'bakery';
+          const flowerPrompt = activeShop.kind === 'flower';
+          const promptCfg = activeShop;
           if (!h.inReach) {
-            main = bakeryPrompt ? `🔥 烘焙机 #${String(h.index + 1).padStart(2, '0')}` : `🌱 花圃 #${String(h.index + 1).padStart(2, '0')}`;
-            sub = bakeryPrompt ? '再靠近一点就能操作烘焙机啦' : '再靠近一点就能照料它啦';
+            main = flowerPrompt ? `🌱 花圃 #${String(h.index + 1).padStart(2, '0')}` : `${promptCfg.emoji} ${promptCfg.labels.station} #${String(h.index + 1).padStart(2, '0')}`;
+            sub = flowerPrompt ? '再靠近一点就能照料它啦' : `再靠近一点就能操作${promptCfg.labels.station}啦`;
           } else if (!plot.crop) {
             const sd = PLANTS[state.selectedSeed];
-            main = bakeryPrompt ? `🔥 入炉 ${sd.name} · ${sd.cost} 金` : `${sd.emoji} 种下 ${sd.name} · ${sd.cost} 金`;
+            main = flowerPrompt ? `${sd.emoji} 种下 ${sd.name} · ${sd.cost} 金` : `${sd.emoji} ${promptCfg.labels.action} ${sd.name} · ${sd.cost} 金`;
             if (state.coins >= sd.cost) {
-              sub = bakeryPrompt ? '当前选中的配方 · 左键 / E 启动烘焙机入炉 · 按 1–5 换配方' : '当前选中的花种 · 左键 / E 种植 · 按 1–5 换花种';
+              sub = flowerPrompt ? '当前选中的花种 · 左键 / E 种植 · 按 1–5 换花种' : `当前选中的${promptCfg.labels.recipeShort} · 左键 / E ${promptCfg.labels.action} · 按 1–5 换${promptCfg.labels.recipeShort}`;
               cls = 'good';
               crossGood = true;
             } else {
-              sub = `金币不足，还差 ${sd.cost - state.coins} 金 · 按 1–5 换一种${bakeryPrompt ? '配方' : '花'}`;
+              sub = `金币不足，还差 ${sd.cost - state.coins} 金 · 按 1–5 换一种${flowerPrompt ? '花' : promptCfg.labels.recipeShort}`;
               cls = 'warn';
             }
           } else {
             const cd = PLANTS[plot.crop.type];
             if (Logic.isRipe(plot, state)) {
-              main = bakeryPrompt ? `🔔 ${cd.emoji} ${cd.name}出炉啦 · 左键 / E 出炉取货` : `${cd.emoji} ${cd.name}成熟啦 · 左键 / E 收获`;
-              sub = bakeryPrompt ? '烤好的成品会放进成品柜，用来完成客人的烘焙委托' : '新鲜的花会放进收获篮，用来完成客人的花礼委托';
+              main = flowerPrompt ? `${cd.emoji} ${cd.name}成熟啦 · 左键 / E 收获` : `🔔 ${cd.emoji} ${cd.name}完成啦 · 左键 / E ${promptCfg.labels.collect}`;
+              sub = flowerPrompt ? '新鲜的花会放进收获篮，用来完成客人的花礼委托' : `完成的好物会放进${promptCfg.labels.stock}，用来完成客人的${promptCfg.labels.product}委托`;
               cls = 'good';
               crossGood = true;
             } else {
               const rem = Math.ceil(cd.growTime - plot.crop.growth);
-              main = bakeryPrompt ? `⏲️ ${cd.emoji} ${cd.name}正在烘焙机里烘烤… 还需 ${rem} 秒` : `${cd.emoji} ${cd.name}正在长大… 还需 ${rem} 秒`;
-              sub = bakeryPrompt ? '等它出炉后取货；也可以先给别的空闲烘焙机入炉' : '在花店里逛逛，或者再种几朵别的花吧';
+              if (flowerPrompt) {
+                main = `${cd.emoji} ${cd.name}正在长大… 还需 ${rem} 秒`;
+                sub = '在花店里逛逛，或者再种几朵别的花吧';
+              } else if (activeShop.kind === 'bookstore') {
+                main = `📦 ${cd.emoji} ${cd.name}出版社送货中… 还需 ${rem} 秒`;
+                sub = `到货后会自动入库并按分类上架到${promptCfg.labels.stock}`;
+              } else {
+                const processText = activeShop.kind === 'bakery' ? '正在烘焙机里烘烤' : activeShop.kind === 'grocery' ? '正在手作台制作' : activeShop.kind === 'dessert' ? '正在冷藏定型' : '正在茶炉闷泡';
+                main = `⏳ ${cd.emoji} ${cd.name}${processText}… 还需 ${rem} 秒`;
+                sub = `等它完成后${promptCfg.labels.collect}；也可以先用空闲的${promptCfg.labels.station}${promptCfg.labels.action}`;
+              }
               cls = 'warn';
             }
           }
@@ -7344,7 +8101,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
               sub = '走近一点再和 TA 说话吧';
             } else if (Object.keys(missing).length === 0) {
               main = `${def.emoji} 交付「${o.title}」· +${reward} 金 · 玩家 +${o.playerExp} · 店铺 +${o.exp} 经验`;
-              sub = activeShop.kind === 'bakery' ? `左键 / E 把烤好的成品交给${identity.displayName}，卖出一单` : `左键 / E 把花交给${identity.displayName}，TA 会开心地跳起来`;
+              sub = activeShop.kind === 'flower' ? `左键 / E 把花交给${identity.displayName}，TA 会开心地跳起来` : `左键 / E 把做好的${activeShop.labels.product}交给${identity.displayName}，卖出一单`;
               cls = 'good';
               crossGood = true;
             } else {
@@ -7359,21 +8116,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         } else if (h.kind === 'expand') {
           const ex = Logic.getExpandState(state);
           if (ex.ok) {
-            main = activeShop.kind === 'bakery' ? `✨ 扩建烘焙后厨 · ${GAME.expansionCost} 金` : `✨ 扩建二层阳光花房 · ${GAME.expansionCost} 金`;
-            sub = activeShop.kind === 'bakery' ? '左键 / E 扩建：后厨增加 3 台烘焙机，烤位 6 → 9' : '左键 / E 扩建：移开楼梯口的围栏，新增 3 格花圃';
+            main = activeShop.kind === 'flower' ? `✨ 扩建二层阳光花房 · ${GAME.expansionCost} 金` : `✨ 扩建${activeShop.name}的${activeShop.labels.station}区 · ${GAME.expansionCost} 金`;
+            sub = activeShop.kind === 'flower' ? '左键 / E 扩建：移开楼梯口的围栏，新增 3 格花圃' : `左键 / E 扩建：新增 3 个${activeShop.labels.station}，从 6 个扩建到 9 个`;
             cls = 'good';
             crossGood = true;
             crossHas = true;
             hide = false;
           } else if (ex.reason === 'coins') {
-            main = activeShop.kind === 'bakery' ? `🔥 烘焙后厨 · 还差 ${ex.need} 金` : `🏡 二层阳光花房 · 还差 ${ex.need} 金`;
-            sub = activeShop.kind === 'bakery' ? `已布置陈设 · 扩建共需 ${GAME.expansionCost} 金，继续完成烘焙委托吧` : `已布置装饰 · 扩建共需 ${GAME.expansionCost} 金，继续完成花礼委托吧`;
+            main = activeShop.kind === 'flower' ? `🏡 二层阳光花房 · 还差 ${ex.need} 金` : `${activeShop.emoji} ${activeShop.name}扩建 · 还差 ${ex.need} 金`;
+            sub = `${activeShop.kind === 'flower' ? '已布置装饰' : '已布置陈设'} · 扩建共需 ${GAME.expansionCost} 金，继续完成${activeShop.shortName}委托吧`;
             cls = 'warn';
             crossHas = true;
             hide = false;
           } else if (ex.reason === 'decor') {
-            main = activeShop.kind === 'bakery' ? '🔥 烘焙后厨 · 还差 1 件陈设' : '🏡 二层阳光花房 · 还差 1 件装饰';
-            sub = activeShop.kind === 'bakery' ? '按 B 打开面包店陈设铺，先布置至少 1 件陈设吧' : '按 B 打开装饰小铺，先布置至少 1 件装饰吧';
+            main = activeShop.kind === 'flower' ? '🏡 二层阳光花房 · 还差 1 件装饰' : `${activeShop.emoji} ${activeShop.name}扩建 · 还差 1 件陈设`;
+            sub = activeShop.kind === 'flower' ? '按 B 打开装饰小铺，先布置至少 1 件装饰吧' : `按 B 打开${activeShop.shortName}陈设铺，先布置至少 1 件陈设吧`;
             cls = 'warn';
             crossHas = true;
             hide = false;
@@ -7634,7 +8391,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       consider({ kind: 'customer', id, inReach: true }, v.root.position.x, 0.84, v.root.position.z, 2.20, 0.08, 0.8);
     }
     if (!state.expanded && pf === 0) {
-      const b = LAYOUT.expansionBoard;
+      const b = activeShop.expansionBoard || LAYOUT.expansionBoard;
       consider({ kind: 'expand', inReach: true }, b.x, b.y, b.z - 0.12, 3.7, 0.28, 1.0);
     }
     return best;
@@ -7645,7 +8402,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (ui.placementType) { tryPlaceCurrentGhost(); return; }
     const h = (ui.hover && ui.hover.inReach) ? ui.hover : getMobileAutoTarget();
     if (h) interact(h);
-      else toast(activeShop.kind === 'bakery' ? '靠近烘焙机、客人或告示牌，再点「互动」吧～' : '靠近花圃、客人或告示牌，再点「互动」吧～', 'info', 1700);
+      else toast(activeShop.kind === 'flower' ? '靠近花圃、客人或告示牌，再点「互动」吧～' : `靠近${activeShop.labels.station}、客人或告示牌，再点「互动」吧～`, 'info', 1700);
   }
 
   function mobileReclaim() {
@@ -8033,6 +8790,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (!btn || btn.disabled) return;
     if (btn.dataset.switchShop) performSwitchShop(btn.dataset.switchShop);
     else if (btn.dataset.openShop) performOpenShop(btn.dataset.openShop);
+    else if (btn.dataset.expandMenu) {
+      ui.expandMenuShopId = ui.expandMenuShopId === btn.dataset.expandMenu ? null : btn.dataset.expandMenu;
+      renderShopManager();
+    }
+    else if (btn.dataset.expandShop) {
+      const res = Logic.expandShop(state, btn.dataset.expandShop);
+      if (res.ok) {
+        const cfgNow = Logic.getShopConfig(state, btn.dataset.expandShop);
+        toast(`🏗️ ${cfgNow.name}已向后扩建！新增后场与 3 个${cfgNow.labels.station} · 全街来客效率累计 ×${Logic.getArrivalRateMultiplier(state).toFixed(2)}`, 'good', 3200);
+        renderShopManager(); persistNow('expanded');
+      } else toast(`暂时不能扩建：${res.reason === 'done' ? '已经扩建过了' : res.reason === 'decor' ? '先布置 1 件本站陈设' : res.reason === 'coins' ? `还差 ${res.need} 金` : '条件尚未满足'}`, 'warn', 2200);
+    }
+    else if (btn.dataset.hireShop) {
+      const res = Logic.hireAssistant(state, btn.dataset.hireShop);
+      if (res.ok) {
+        const hired = Logic.getShopConfig(state, res.shopId);
+        toast(`🤖 ${hired.name}的助手已上岗！现在会自动制作并交付客人的订单`, 'good', 3000);
+        renderShopManager(); persistNow('hire_assistant');
+      } else toast(`暂时不能雇佣助手：${res.reason === 'already' ? '这家店已经有助手了' : res.reason === 'coins' ? `还差 ${res.need} 金` : '店铺尚未开业'}`, 'warn', 2200);
+    }
   });
   $('#decorBtn').addEventListener('click', () => {
     if (state.phase === 'playing' && !ui.shopOpen && !ui.shopManagerOpen) openDecorShop();
@@ -8104,7 +8881,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const s = activeShop.customerSpots[target];
         lookAtPoint(s.x, 0.82, s.z);
       } else if (kind === 'expand') {
-        const b = LAYOUT.expansionBoard;
+        const b = activeShop.expansionBoard || LAYOUT.expansionBoard;
         lookAtPoint(b.x, b.y, b.z - 0.12);
       }
       world.applyCamera(player, 0, true); world.camera.updateMatrixWorld();

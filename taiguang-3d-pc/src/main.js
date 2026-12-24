@@ -43,6 +43,7 @@
     lockHint: false,
     shopOpen: false,
     shopManagerOpen: false,
+    expandMenuShopId: null,
     placementType: null,
     ghost: null,
     hover: null,
@@ -59,7 +60,7 @@
   };
   const touchState = { up: false, down: false, left: false, right: false };
   // 视角灵敏度（弧度 / 像素）：在上一版 0.0022 / 0.0040 的基础提高约四成。
-  const LOOK_SENSITIVITY = Object.freeze({ desktop: 0.0031, touch: 0.0056 });
+  const LOOK_SENSITIVITY = Object.freeze({ desktop: 0.0048, touch: 0.0086 });
   // 0 = 正常横屏；90 / -90 = 为微信等无法锁定方向的浏览器启用的 CSS 强制横屏（顺时针 / 逆时针）。
   let forcedLandscapeDir = 0;
 
@@ -108,6 +109,7 @@
     ui.mobileOrdersOpen = false;
     ui.shopOpen = false;
     ui.shopManagerOpen = false;
+    ui.expandMenuShopId = null;
     ui.dragging = false;
     ui.guideMode = null;
     syncActiveContent();
@@ -118,28 +120,36 @@
 
   function refreshShopChromeUI() {
     const cfg = activeShop || Logic.getShopConfig(state);
-    const isBakery = cfg.kind === 'bakery';
+    const isFlower = cfg.kind === 'flower';
+    const copy = {
+      flower: { status:'营业中', orders:'今日花礼委托', sub:'小动物客人们正在花店里等你', goal:'花店目标', deco:'布置 1 件装饰', expand:'扩建二层阳光花房', decorSmall:'把花店装点得可爱', decorSub:'把花店装点得可爱', decorHint:'选一件喜欢的装饰，把它摆到花店里或门前的展示区。' },
+      bakery: { status:'烘焙中', orders:'今日烘焙委托', sub:'街坊们正等着刚出炉的麦香', goal:'焙坊目标', deco:'布置 1 件陈设', expand:'扩建后厨烤位', decorSmall:'给焙坊添一点暖意', decorSub:'给焙坊添一点暖意', decorHint:'选一件麦香主题的陈设，布置麦田面包房的营业区与后厨。' },
+      bookstore: { status:'书香中', orders:'今日读书委托', sub:'挑一本好书，让街坊慢慢读', goal:'书屋目标', deco:'布置 1 件读书陈设', expand:'扩建后间藏书到货区', decorSmall:'添一盏读书灯', decorSub:'添一盏温暖的读书灯', decorHint:'用书挡、阅读灯和小沙发布置小熊书屋，让客人愿意多坐一会儿。' },
+      grocery: { status:'小物营业中', orders:'今日手作委托', sub:'把小心愿做成会发光的杂货', goal:'杂货铺目标', deco:'布置 1 件杂货陈设', expand:'扩建后屋手作台', decorSmall:'挂一串小星星', decorSub:'给手作台添一点星光', decorHint:'用风铃、香包、水晶球和小架子，把星语杂货铺布置得亮晶晶。' },
+      dessert: { status:'甜香冷藏中', orders:'今日甜品委托', sub:'等一份甜品从冷藏柜里醒来', goal:'甜品屋目标', deco:'布置 1 件甜品陈设', expand:'扩建甜品操作间', decorSmall:'加一朵小云朵', decorSub:'给甜品屋加一点奶油云', decorHint:'用云朵杯、蛋糕台、糖霜罐和暖灯，布置软乎乎的云朵甜品屋。' },
+      teahouse: { status:'茶香中', orders:'今日茶饮委托', sub:'暖一壶茶，等客人来尝', goal:'茶屋目标', deco:'布置 1 件茶屋陈设', expand:'扩建后侧煮茶间', decorSmall:'添一缕茶香', decorSub:'给蜜桃茶屋添一缕茶香', decorHint:'用小茶罐、竹架、屏风、纸灯和茶席，把蜜桃茶屋布置成安静的茶角落。' }
+    }[cfg.kind];
     setText($('#brandTitle'), cfg.name);
-    setText($('#brandSub'), `铃兰街 · ${isBakery ? '烘焙中' : '营业中'} · 店 Lv.${state.level}`);
-    setText(document.querySelector('.orders-title'), isBakery ? '今日烘焙委托' : '今日花礼委托');
-    setText(document.querySelector('.orders-sub'), isBakery ? '街坊们正等着刚出炉的麦香' : '小动物客人们正在花店里等你');
+    setText($('#brandSub'), `铃兰街 · ${copy.status} · 店 Lv.${state.level}`);
+    setText(document.querySelector('.orders-title'), copy.orders);
+    setText(document.querySelector('.orders-sub'), copy.sub);
     setText(document.querySelector('.plots-stat .stat-label'), cfg.labels.station);
     const plotStat = document.querySelector('.plots-stat');
     if (plotStat) plotStat.title = `已开放的${cfg.labels.station}数量`;
     setText(document.querySelector('.guide-head > span:nth-child(2)'), '店铺手账');
     const goalHead = document.querySelector('.goal-heading');
-    if (goalHead) setText(goalHead, isBakery ? '焙坊目标' : '花店目标');
+    if (goalHead) setText(goalHead, copy.goal);
     const goalSteps = document.querySelectorAll('.goal-step > span:last-child');
-    if (goalSteps[0]) setText(goalSteps[0], isBakery ? '布置 1 件陈设' : '布置 1 件装饰');
-    if (goalSteps[1]) setText(goalSteps[1], isBakery ? '扩建后厨烤位' : '扩建二层阳光花房');
+    if (goalSteps[0]) setText(goalSteps[0], copy.deco);
+    if (goalSteps[1]) setText(goalSteps[1], copy.expand);
     const guideKeySpans = document.querySelectorAll('.guide-keys span');
-    if (guideKeySpans[3]) setHTML(guideKeySpans[3], isBakery ? '<kbd>1–5</kbd> 选配方' : '<kbd>1–5</kbd> 选花种');
-    if (guideKeySpans[4]) setHTML(guideKeySpans[4], isBakery ? '<kbd>B</kbd> 陈设小铺' : '<kbd>B</kbd> 装饰小铺');
-    setText(document.querySelector('#decorBtn .decor-btn-text b'), isBakery ? '陈设小铺' : '装饰小铺');
-    setText(document.querySelector('#decorBtn .decor-btn-text small'), isBakery ? '给焙坊添一点暖意' : '把花店装点得可爱');
-    setText($('#decorShopTitle'), isBakery ? '面包店陈设铺' : '装饰小铺');
-    setText(document.querySelector('#decorShop .shop-head p'), isBakery ? '选一件麦香主题的陈设，布置麦田面包房的营业区与后厨。' : '选一件喜欢的装饰，把它摆到花店里或门前的展示区。');
-    setText(document.querySelector('#shopManagerBtn'), isBakery ? '🏪 焙坊' : '🏪 店铺');
+    if (guideKeySpans[3]) setHTML(guideKeySpans[3], isFlower ? '<kbd>1–5</kbd> 选花种' : `<kbd>1–5</kbd> 选${cfg.labels.recipeShort}`);
+    if (guideKeySpans[4]) setHTML(guideKeySpans[4], isFlower ? '<kbd>B</kbd> 装饰小铺' : '<kbd>B</kbd> 陈设小铺');
+    setText(document.querySelector('#decorBtn .decor-btn-text b'), isFlower ? '装饰小铺' : '陈设小铺');
+    setText(document.querySelector('#decorBtn .decor-btn-text small'), copy.decorSub);
+    setText($('#decorShopTitle'), isFlower ? '装饰小铺' : `${cfg.shortName}陈设铺`);
+    setText(document.querySelector('#decorShop .shop-head p'), copy.decorHint);
+    setText(document.querySelector('#shopManagerBtn'), isFlower ? '🏪 店铺' : `${cfg.emoji} ${cfg.shortName}`);
     const titleTip = $('#levelBadge');
     if (titleTip) titleTip.title = `玩家等级 ${state.playerLevel}（决定可经营名额） · 当前店铺 Lv.${state.level}（决定本店解锁）`;
   }
@@ -166,8 +176,12 @@
   }
   function renderShopManager() {
     const cfg = Logic.getShopConfig(state);
-    setHTML($('#shopManagerSummary'), `<span>玩家等级 <b>Lv.${state.playerLevel}</b></span><span>玩家经验 <b>${state.playerExp} / ${Logic.getPlayerExpNeeded(state) || '满'}</b></span><span>可经营名额 <b>${Logic.getShopSlotLimit(state)}</b> 家</span><span>已开业 <b>${state.openedShops.length}</b> 家</span><span>共享钱包 <b>${state.coins}</b> 金</span>`);
+    const shopListForSummary = Logic.getShopList(state);
+    setHTML($('#shopManagerSummary'), `<span>玩家等级 <b>Lv.${state.playerLevel}</b></span><span>玩家经验 <b>${state.playerExp} / ${Logic.getPlayerExpNeeded(state) || '满'}</b></span><span>可经营名额 <b>${Logic.getShopSlotLimit(state)}</b> 家</span><span>已开业 <b>${state.openedShops.length}</b> 家</span><span>助手 <b>${shopListForSummary.filter(x => x.assistantHired).length}</b> 名</span><span>共享钱包 <b>${state.coins}</b> 金</span>`);
     const list = Logic.getShopList(state);
+    const expandedCount = Logic.getExpandedShopCount(state);
+    const arrivalMultiplier = Logic.getArrivalRateMultiplier(state);
+    const arrivalBoost = GAME.expandedShopArrivalBoost == null ? 1.2 : GAME.expandedShopArrivalBoost;
     const html = list.map(item => {
       const status = item.status, opened = item.opened;
       const condition = `需要玩家 Lv.${item.opening.playerLevel} · 开业费 ${item.opening.fee} 金`;
@@ -181,6 +195,28 @@
       } else {
         action = `<button type="button" class="shop-action-btn" disabled>${status.reason === 'coins' ? '金币不足' : status.reason === 'no_slot' ? '名额已满' : '尚未达到条件'}</button>`;
       }
+      let expandTools = '';
+      if (opened) {
+        const sd = shopDataFor(item.id);
+        const ex = Logic.getExpandState(state, item.id);
+        const expandedNow = ex.reason === 'done';
+        const hasDecor = sd.placedDecor.length >= 1;
+        const canPay = state.coins >= GAME.expansionCost;
+        const station = Logic.getShopConfig(state, item.id).labels.station;
+        const exButton = `<button type="button" class="shop-expand-btn${expandedNow ? ' is-done' : ex.ok ? ' is-ready' : ''}" data-expand-menu="${item.id}" aria-expanded="${ui.expandMenuShopId === item.id}">🏗️ 扩建菜单${expandedNow ? ' · 已扩建' : ex.ok ? ' · 可扩建' : ''}</button>`;
+        const exMenu = ui.expandMenuShopId === item.id ? `<div class="shop-expand-menu" role="group" aria-label="${item.name}扩建菜单">
+          <div class="shop-expand-title">🏗️ ${item.emoji} ${item.name} · ${item.id === 'flower' ? '扩建二层阳光花房' : '向后扩建'}</div>
+          <div class="shop-expand-desc">${item.id === 'flower' ? '扩建二层阳光花房，仍会叠加全街来客效率。' : `在原店后部接出新的后场房间：${station} 6 → 9 个，屋内面积真实增大并在扩建后可从后场通行。`}</div>
+          <div class="shop-expand-perks">新增 3 个${station} · 来客效率永久 ×${arrivalBoost}（各店累乘）</div>
+          <div class="shop-expand-checks">
+            <span class="${hasDecor ? 'is-ok' : 'is-wait'}">${hasDecor ? '✓' : '○'} 布置 1 件本站${item.id === 'flower' ? '装饰' : '陈设'}</span>
+            <span class="${canPay ? 'is-ok' : 'is-wait'}">${canPay ? '✓' : '○'} ${GAME.expansionCost} 金${canPay ? '已备齐' : `（还差 ${GAME.expansionCost - state.coins}）`}</span>
+          </div>
+          <div class="shop-expand-rate">当前全街来客效率 <b>×${arrivalMultiplier.toFixed(2)}</b> · 已扩建 ${expandedCount} 家${expandedNow ? '' : ` → 本店扩建后 <b>×${(arrivalMultiplier * arrivalBoost).toFixed(2)}</b>`}</div>
+          <div class="shop-expand-foot">${expandedNow ? `<span class="shop-expand-done">✓ 已扩建 · 后场、屋顶与 9 个工位已开放</span>` : ex.ok ? `<button type="button" class="shop-expand-confirm" data-expand-shop="${item.id}">确认扩建 ${item.name}（−${GAME.expansionCost} 金）</button>` : `<span class="shop-expand-wait">${ex.reason === 'decor' ? '还差：先布置 1 件本站陈设' : `还差 ${ex.need} 金`}</span>`}</div>
+        </div>` : '';
+        expandTools = `${exButton}${exMenu}`;
+      }
       return `<article class="shop-manager-item${item.isCurrent ? ' is-current' : ''}${opened ? ' is-opened' : ''}" data-shop-id="${item.id}">
         <div class="shop-manager-icon" aria-hidden="true">${item.emoji}</div>
         <div class="shop-manager-main">
@@ -188,6 +224,12 @@
           <div class="shop-manager-level">${opened ? `店 Lv.${item.level} · ${Logic.getExpNeeded(shopDataFor(item.id))} 经验进阶` : '尚未开业 · 开业后从店 Lv.1、0 经验开始'}</div>
           <div class="shop-manager-condition">${opened ? '已开业' : `开业条件：${condition}${status.reason === 'coins' ? `（还差 ${status.need} 金）` : ''}`}</div>
           ${opened ? '' : `<div class="shop-manager-status">${shopStatusText(status)}</div>`}
+          ${opened ? (item.assistantHired
+            ? '<div class="shop-assistant-status">🤖 助手已上岗 · 自动制作/到货并提交订单</div>'
+            : state.coins >= item.assistantCost
+              ? `<button type="button" class="shop-hire-btn" data-hire-shop="${item.id}">🤖 雇佣助手（−${item.assistantCost} 金）· 自动制作并交付</button>`
+              : `<div class="shop-assistant-lack">🤖 雇佣助手需要 ${item.assistantCost} 金（还差 ${item.assistantCost - state.coins} 金）</div>`) : ''}
+          ${expandTools}
         </div>
         <div class="shop-manager-action">${action}</div>
       </article>`;
@@ -205,6 +247,7 @@
     // 浏览管理面板时先冻结，选好店铺/开完业立即恢复；这不算暂停菜单的正常切店冻结。
     Logic.pauseGame(state);
     ui.shopManagerOpen = true;
+    ui.expandMenuShopId = null;
     if (document.pointerLockElement === canvas) { try { document.exitPointerLock(); } catch (err) {} }
     clearKeys(); clearTouchState();
     ui.hover = null; hidePrompt(); cancelPlacement(true);
@@ -253,12 +296,20 @@
   /** 两家店都开业后，玩家可直接从一扇门走到另一家店：跨进店内边界时无缝切换当前店。 */
   function autoSwitchShopByWalking() {
     if (state.phase !== 'playing' || ui.shopOpen || ui.shopManagerOpen) return false;
-    if (!(state.openedShops.includes('flower') && state.openedShops.includes('bakery'))) return false;
+    if (state.openedShops.length < 2) return false;
     const x = player.x, z = player.z;
     let target = null;
     if ((player.y || 0) >= 0.45) target = 'flower';
-    else if (x > 4.62 && x < 11.25 && z > -9.82 && z < -4.02) target = 'bakery';
-    else if (x > 4.62 && x < 11.32 && z > -3.30 && z < 3.30) target = 'flower';
+    else {
+      for (const shopId of state.openedShops) {
+        if (shopId === 'flower') continue;
+        const cfg = Logic.getShopConfig(state, shopId);
+        const inRoom = cfg.room && x >= cfg.room.xMin && x <= cfg.room.xMax && z >= cfg.room.zMin && z <= cfg.room.zMax;
+        const inDoor = cfg.doorRect && x >= cfg.doorRect.xMin && x <= cfg.doorRect.xMax && z >= cfg.doorRect.zMin && z <= cfg.doorRect.zMax;
+        if (inRoom || inDoor) { target = shopId; break; }
+      }
+      if (!target && x > 4.62 && x < 11.32 && z > -3.30 && z < 3.30) target = 'flower';
+    }
     if (!target || target === state.currentShopId) return false;
     if (!state.shops[target]) return false;
     if (ui.placementType) cancelPlacement(true);
@@ -683,9 +734,9 @@
     const h = targetOverride || ui.hover;
     if (!h) return;
     if (!h.inReach) { toast('再走近一点吧～', 'info', 1300); return; }
+    const kindNow = activeShop.kind, lblNow = activeShop.labels;
 
     if (h.kind === 'plot') {
-      const bakeryNow = activeShop.kind === 'bakery';
       const before = state.plots[h.index] && state.plots[h.index].crop ? state.plots[h.index].crop.type : null;
       const res = Logic.interactPlot(state, h.index);
         const spot = activeShop.plotSpots[h.index];
@@ -693,27 +744,28 @@
       if (res.ok && res.action === 'plant') {
         const def = PLANTS[res.type];
         world.spawnBurst({ x: spot.x, y: baseY + 0.5, z: spot.z }, ['#b8eb9a', '#e6f8be', '#fff6c7'], 11, { life: 0.6, spread: 0.42, up: 0.7, size: 0.075, gravity: 1.7 });
-        toast(bakeryNow ? `🔥 入炉烘焙 ${def.emoji} ${def.name} · −${res.cost} 金` : `🌱 种下 ${def.emoji} ${def.name} · −${res.cost} 金`, 'info', 1800);
-        persistNow(bakeryNow ? 'bake_put' : 'plant');
+        const actionText = kindNow === 'flower' ? `🌱 种下 ${def.emoji} ${def.name}` : `${def.emoji} ${lblNow.action} ${def.name}`;
+        toast(`${actionText} · −${res.cost} 金`, 'info', 1800);
+        persistNow(kindNow === 'flower' ? 'plant' : 'station_put');
       } else if (res.ok && res.action === 'harvest') {
         const def = PLANTS[res.type];
         world.spawnBurst({ x: spot.x, y: baseY + 0.78, z: spot.z }, [def.color, def.accent, '#ffe172', '#fff8dc'], 22, { life: 0.95, spread: 0.62, up: 1.25, size: 0.1 });
-        toast(bakeryNow ? `🧤 出炉取货 ${def.emoji} ${def.name} ×1 → 成品柜${res.bonus ? ` · 蜂蜜罐额外 +${res.bonus} 金` : ''}` : `收获 ${def.emoji} ${def.name} ×1${res.bonus ? ` · 蜜源花丛额外 +${res.bonus} 金` : ''}`, 'good', 2400);
-        persistNow(bakeryNow ? 'bake_collect' : 'harvest');
+        toast(kindNow === 'flower' ? `收获 ${def.emoji} ${def.name} ×1${res.bonus ? ` · 蜜源花丛额外 +${res.bonus} 金` : ''}` : `${def.emoji} ${lblNow.collect} ${def.name} ×1 → ${lblNow.stock}${res.bonus ? ` · 陈设额外 +${res.bonus} 金` : ''}`, 'good', 2400);
+        persistNow(kindNow === 'flower' ? 'harvest' : 'station_collect');
       } else if (res.ok) {
         // 不应发生，但兜底
       } else if (res.reason === 'coins') {
         toast(`金币不足，还差 ${res.need} 金`, 'warn', 1900);
       } else if (res.reason === 'growing') {
         const def = PLANTS[state.plots[h.index].crop.type];
-        toast(bakeryNow ? `⏲️ ${def.emoji} ${def.name}还在烘焙机里，再等 ${Math.ceil(res.remaining)} 秒出炉` : `${def.emoji} ${def.name}还在长大，再等 ${Math.ceil(res.remaining)} 秒吧`, 'warn', 1700);
+        toast(kindNow === 'flower' ? `${def.emoji} ${def.name}还在长大，再等 ${Math.ceil(res.remaining)} 秒吧` : kindNow === 'bookstore' ? `📦 ${def.emoji} ${def.name}出版社送货中，再等 ${Math.ceil(res.remaining)} 秒自动到货上架` : `⏳ ${def.emoji} ${def.name}正在${activeShop.verb || lblNow.action}… 再等 ${Math.ceil(res.remaining)} 秒`, 'warn', 1900);
       } else if (res.reason === 'occupied') {
         const def = PLANTS[state.plots[h.index].crop.type];
-        toast(bakeryNow ? `这台烘焙机正在烤${def.name}，出炉取货后再放下一个配方` : `这里已经种着${def.name}啦`, 'warn', 1500);
+        toast(kindNow === 'flower' ? `这里已经种着${def.name}啦` : `这个${lblNow.station}正在处理${def.name}，${lblNow.collect}后再继续`, 'warn', 1700);
       } else if (res.reason === 'ripe') {
-        toast(bakeryNow ? '这炉已经烤好啦，快出炉取货吧' : '这朵花已经成熟啦，快收获吧', 'info', 1500);
+        toast(kindNow === 'flower' ? '这朵花已经成熟啦，快收获吧' : `${def.name}已经好啦，快${lblNow.collect}吧`, 'info', 1600);
       } else if (res.reason === 'locked') {
-        toast(bakeryNow ? '这台烘焙机还没有开放，先扩建后厨吧' : '这格花圃还没有开放，先扩建花店吧', 'warn', 1700);
+        toast(kindNow === 'flower' ? '这格花圃还没有开放，先扩建花店吧' : `这个${lblNow.station}还没有开放，先完成本站扩建吧`, 'warn', 1700);
       } else if (res.reason === 'locked_seed') {
         toast(`🔒 ${PLANTS[state.selectedSeed].name} 尚未解锁`, 'warn', 1700);
       }
@@ -724,11 +776,11 @@
       if (res.ok) {
         const spot = activeShop.customerSpots[h.id];
         world.spawnBurst({ x: spot.x, y: 1.05, z: spot.z + 0.1 }, ['#ff8fae', '#ffc1d1', '#ffe27a', '#fff5e0', '#b6e7cf'], 28, { life: 1.15, spread: 0.54, up: 1.25, size: 0.11, gravity: 1.9 });
-        toast(`${activeShop.kind === 'bakery' ? '🥖' : '💐'} 交付成功！${def.emoji}${identity.displayName}的「${res.title}」· +${res.reward} 金 · 玩家 +${res.playerExp} 经验 · 店铺 +${res.shopExp} 经验`, 'good', 3000);
+        toast(`${activeShop.emoji} 交付成功！${def.emoji}${identity.displayName}的「${res.title}」· +${res.reward} 金 · 玩家 +${res.playerExp} 经验 · 店铺 +${res.shopExp} 经验`, 'good', 3000);
         refreshSeedBarUI();
         persistNow('deliver');
       } else if (res.reason === 'missing') {
-        toast(`${activeShop.kind === 'bakery' ? '这份烘焙委托还不齐' : '花礼还不齐'}，还差：${formatMissing(res.missing)}`, 'warn', 2000);
+        toast(`${activeShop.kind === 'flower' ? '花礼还不齐' : `这份${lblNow.product}委托还不齐`}，还差：${formatMissing(res.missing)}`, 'warn', 2000);
       } else {
         toast('客人现在不在等这份委托，稍后再来吧', 'info', 1600);
       }
@@ -736,10 +788,10 @@
       const res = Logic.expandGarden(state);
       if (res.ok) {
         // 粒子与围栏收起由 world.syncState 的扩建状态变化统一处理
-        toast(activeShop.kind === 'bakery' ? '✨ 扩建成功！后厨又添 3 台烘焙机，现在共有 9 个烤位' : '✨ 扩建成功！二层阳光花房开放啦，新增 3 格花圃', 'good', 3200);
+        toast(activeShop.kind === 'flower' ? `✨ 扩建成功！二层阳光花房开放，新增 3 格花圃 · 全街来客效率 ×${Logic.getArrivalRateMultiplier(state).toFixed(2)}` : `✨ ${activeShop.name}已向后扩建！后场与 3 个${lblNow.station}开放，共 9 个 · 全街来客效率 ×${Logic.getArrivalRateMultiplier(state).toFixed(2)}`, 'good', 3600);
         persistNow('expand');
       } else if (res.reason === 'decor') {
-        toast(activeShop.kind === 'bakery' ? '还差一步：先布置至少 1 件焙坊陈设，才能扩建后厨' : '还差一步：先布置至少 1 件装饰，才能扩建花店', 'warn', 2300);
+        toast(activeShop.kind === 'flower' ? '还差一步：先布置至少 1 件装饰，才能扩建花店' : `还差一步：先布置至少 1 件${activeShop.shortName}陈设，才能扩建`, 'warn', 2300);
       } else if (res.reason === 'coins') {
         toast(`扩建需要 ${GAME.expansionCost} 金，还差 ${res.need} 金`, 'warn', 2200);
       }
@@ -752,7 +804,7 @@
     for (const ev of events) {
       const sameShop = !ev.shopId || ev.shopId === state.currentShopId;
       if (!sameShop) {
-        if (['orderReturned','levelUp','unlocked','emergencyGrant'].includes(ev.type)) shouldSave = true;
+        if (['orderReturned','levelUp','unlocked','emergencyGrant','bookArrived','assistantDelivered'].includes(ev.type)) shouldSave = true;
         continue;
       }
       if (ev.type === 'orderExpired') {
@@ -775,10 +827,18 @@
         toast(`🌟 玩家升到 Lv.${ev.level}！可经营店铺名额 ${Logic.getShopSlotLimit(state)} 家（仍需支付开业费）～`, 'good', 3200);
         shouldSave = true;
       } else if (ev.type === 'unlocked') {
-        const kindLabel = ev.kind === 'product' ? (state.currentShopId === 'bakery' ? '新配方' : '新花种') : ev.kind === 'decor' ? '新陈设' : '新订单模板';
+        const kindLabel = ev.kind === 'product' ? `新${activeShop.labels.product}` : ev.kind === 'decor' ? '新陈设' : '新订单模板';
         toast(`🔓 ${kindLabel}「${ev.name}」解锁啦！${ev.condition}`, 'flower', 2600);
         refreshSeedBarUI();
         refreshShopUI();
+        shouldSave = true;
+      } else if (ev.type === 'bookArrived') {
+        const def = activeShop.products[ev.bookId];
+        if (def) toast(`📦 出版社到货：${def.emoji}「${def.name}」×1 已自动入库并按分类上架，可在${activeShop.labels.stock}中使用${ev.bonus ? ` · 陈设额外 +${ev.bonus} 金` : ''}`, 'good', 3000);
+        updateStockPanelUI();
+        shouldSave = true;
+      } else if (ev.type === 'assistantDelivered') {
+        toast(`🤖 助手已交付「${ev.title}」· +${ev.reward} 金 · 玩家 +${ev.playerExp} 经验 · 店铺 +${ev.shopExp} 经验`, 'good', 2600);
         shouldSave = true;
       } else if (ev.type === 'emergencyGrant') {
         toast(`💛 街坊送来了 ${ev.amount} 金应急采购钱，去准备一点原料吧！`, 'good', 2800);
@@ -818,6 +878,12 @@
       ui.lockHint = false;
       ui.lockUnavailable = false;
     } else if (state.phase === 'playing' && !ui.shopOpen) {
+      if (ui.placementType) {
+        // 摆放陈设时若指针锁被浏览器释放，不自动暂停/取消摆放；提示重新点击画面锁定，或继续拖动视角。
+        ui.lockHint = true;
+        suppressEscapeUntil = performance.now() + 350;
+        return;
+      }
       suppressEscapeUntil = performance.now() + 350;
       pauseGame();
     }
@@ -978,6 +1044,13 @@
 
   function updateHudNow(silentBump) {
     setText($('#coinValue'), String(state.coins));
+    const coinRateEl = $('#coinRateValue');
+    if (coinRateEl) {
+      const coinRate = Logic.getCoinIncomeRate(state, 10);
+      setText(coinRateEl, `${coinRate.toFixed(1)} 个/秒`);
+      coinRateEl.title = `最近10秒获得金币的平均速度：${coinRate.toFixed(1)} 个/秒（只统计经营收入，不把购买/扩建支出算成负收入）`;
+      toggleClass(coinRateEl, 'is-active', coinRate > 0.001);
+    }
     setText($('#completedValue'), String(state.stats.completed));
     const unlocked = state.plots.reduce((n, p) => n + (p.unlocked ? 1 : 0), 0);
     setText($('#plotsValue'), `${unlocked} / 9`);
@@ -1009,26 +1082,28 @@
     setText(goalExpand.querySelector('.goal-dot'), expandDone ? '✓' : '2');
 
     let mode, main, hint;
-    const isBakeryShop = activeShop && activeShop.kind === 'bakery';
+    const isFlowerShop = activeShop && activeShop.kind === 'flower';
+    const decorWord = isFlowerShop ? '装饰' : '陈设';
+    const collectWord = isFlowerShop ? '收获' : activeShop.labels.collect;
     if (!decorDone) {
       mode = 'decor';
-      main = isBakeryShop ? '布置 1 件焙坊陈设' : '布置 1 件装饰';
-      hint = isBakeryShop ? '按 B 打开面包店陈设铺，挑一件麦香主题陈设；准星对准绿色地面放下。' : '按 B 打开装饰小铺，挑选喜欢的装饰；准星对准地面，绿色就能放下。';
+      main = `布置 1 件${decorWord}`;
+      hint = `按 B 打开${activeShop.name}的${isFlowerShop ? '装饰小铺' : '陈设铺'}，挑一件喜欢的${decorWord}；准星对准绿色地面放下。`;
     } else if (!expandDone) {
       const ex = Logic.getExpandState(state);
       if (ex.ok) {
         mode = 'expand_ready';
-        main = isBakeryShop ? '可以扩建后厨烤位啦！' : '可以扩建二层花房啦！';
-        hint = isBakeryShop ? '走到收银台上方的告示牌前，按 E / 左键花 120 金把烤位扩建到 9 个。' : '走到收银台上方的告示牌前，按 E / 左键花 120 金扩建。';
+        main = isFlowerShop ? '可以扩建二层花房啦！' : `可以扩建${activeShop.labels.station}啦！`;
+        hint = isFlowerShop ? '也可点上方「🏪 店铺」→「🏗️ 扩建菜单」直接扩建；或走到墙边告示牌按 E / 左键。' : `也可点「🏪 店铺」→本站「🏗️ 扩建菜单」直接扩建；或走到墙边告示牌按 E / 左键，新增后方房间与 3 个${activeShop.labels.station}。`;
       } else {
         mode = 'expand_save:' + ex.need;
-        main = isBakeryShop ? '扩建后厨烤位' : '扩建二层阳光花房';
-        hint = `已布置${isBakeryShop ? '陈设' : '装饰'}，还差 ${ex.need} 金。继续完成${isBakeryShop ? '烘焙' : '花礼'}委托，凑够 120 金后去收银台上方的告示牌按 E 扩建。`;
+        main = isFlowerShop ? '扩建二层阳光花房' : `扩建${activeShop.labels.station}区`;
+        hint = `已布置${decorWord}，还差 ${ex.need} 金。继续完成${activeShop.shortName}委托，凑够 120 金后可从「🏪 店铺 → 🏗️ 扩建菜单」直接扩建。`;
       }
     } else {
       mode = 'done';
-      main = isBakeryShop ? '焙坊后厨达成！' : '花店目标达成！';
-      hint = isBakeryShop ? '9 个烤位全部开放～继续自由经营，把喜欢的面包和甜点都烤给街坊吧。' : '二层阳光花房已经开放～继续自由经营，把 9 格花圃都种满喜欢的花吧。';
+      main = isFlowerShop ? '花店目标达成！' : `${activeShop.name}目标达成！`;
+      hint = isFlowerShop ? '二层阳光花房已经开放～继续自由经营，把 9 格花圃都种满喜欢的花吧。' : `9 个${activeShop.labels.station}全部开放～继续自由经营，把${activeShop.name}的好物分享给街坊吧。`;
     }
     if (ui.guideMode !== mode) {
       ui.guideMode = mode;
@@ -1076,32 +1151,42 @@
         if (h.kind === 'plot') {
           const plot = state.plots[h.index];
             const s = activeShop.plotSpots[h.index];
-          const bakeryPrompt = activeShop.kind === 'bakery';
+          const flowerPrompt = activeShop.kind === 'flower';
+          const promptCfg = activeShop;
           if (!h.inReach) {
-            main = bakeryPrompt ? `🔥 烘焙机 #${String(h.index + 1).padStart(2, '0')}` : `🌱 花圃 #${String(h.index + 1).padStart(2, '0')}`;
-            sub = bakeryPrompt ? '再靠近一点就能操作烘焙机啦' : '再靠近一点就能照料它啦';
+            main = flowerPrompt ? `🌱 花圃 #${String(h.index + 1).padStart(2, '0')}` : `${promptCfg.emoji} ${promptCfg.labels.station} #${String(h.index + 1).padStart(2, '0')}`;
+            sub = flowerPrompt ? '再靠近一点就能照料它啦' : `再靠近一点就能操作${promptCfg.labels.station}啦`;
           } else if (!plot.crop) {
             const sd = PLANTS[state.selectedSeed];
-            main = bakeryPrompt ? `🔥 入炉 ${sd.name} · ${sd.cost} 金` : `${sd.emoji} 种下 ${sd.name} · ${sd.cost} 金`;
+            main = flowerPrompt ? `${sd.emoji} 种下 ${sd.name} · ${sd.cost} 金` : `${sd.emoji} ${promptCfg.labels.action} ${sd.name} · ${sd.cost} 金`;
             if (state.coins >= sd.cost) {
-              sub = bakeryPrompt ? '当前选中的配方 · 左键 / E 启动烘焙机入炉 · 按 1–5 换配方' : '当前选中的花种 · 左键 / E 种植 · 按 1–5 换花种';
+              sub = flowerPrompt ? '当前选中的花种 · 左键 / E 种植 · 按 1–5 换花种' : `当前选中的${promptCfg.labels.recipeShort} · 左键 / E ${promptCfg.labels.action} · 按 1–5 换${promptCfg.labels.recipeShort}`;
               cls = 'good';
               crossGood = true;
             } else {
-              sub = `金币不足，还差 ${sd.cost - state.coins} 金 · 按 1–5 换一种${bakeryPrompt ? '配方' : '花'}`;
+              sub = `金币不足，还差 ${sd.cost - state.coins} 金 · 按 1–5 换一种${flowerPrompt ? '花' : promptCfg.labels.recipeShort}`;
               cls = 'warn';
             }
           } else {
             const cd = PLANTS[plot.crop.type];
             if (Logic.isRipe(plot, state)) {
-              main = bakeryPrompt ? `🔔 ${cd.emoji} ${cd.name}出炉啦 · 左键 / E 出炉取货` : `${cd.emoji} ${cd.name}成熟啦 · 左键 / E 收获`;
-              sub = bakeryPrompt ? '烤好的成品会放进成品柜，用来完成客人的烘焙委托' : '新鲜的花会放进收获篮，用来完成客人的花礼委托';
+              main = flowerPrompt ? `${cd.emoji} ${cd.name}成熟啦 · 左键 / E 收获` : `🔔 ${cd.emoji} ${cd.name}完成啦 · 左键 / E ${promptCfg.labels.collect}`;
+              sub = flowerPrompt ? '新鲜的花会放进收获篮，用来完成客人的花礼委托' : `完成的好物会放进${promptCfg.labels.stock}，用来完成客人的${promptCfg.labels.product}委托`;
               cls = 'good';
               crossGood = true;
             } else {
               const rem = Math.ceil(cd.growTime - plot.crop.growth);
-              main = bakeryPrompt ? `⏲️ ${cd.emoji} ${cd.name}正在烘焙机里烘烤… 还需 ${rem} 秒` : `${cd.emoji} ${cd.name}正在长大… 还需 ${rem} 秒`;
-              sub = bakeryPrompt ? '等它出炉后取货；也可以先给别的空闲烘焙机入炉' : '在花店里逛逛，或者再种几朵别的花吧';
+              if (flowerPrompt) {
+                main = `${cd.emoji} ${cd.name}正在长大… 还需 ${rem} 秒`;
+                sub = '在花店里逛逛，或者再种几朵别的花吧';
+              } else if (activeShop.kind === 'bookstore') {
+                main = `📦 ${cd.emoji} ${cd.name}出版社送货中… 还需 ${rem} 秒`;
+                sub = `到货后会自动入库并按分类上架到${promptCfg.labels.stock}`;
+              } else {
+                const processText = activeShop.kind === 'bakery' ? '正在烘焙机里烘烤' : activeShop.kind === 'grocery' ? '正在手作台制作' : activeShop.kind === 'dessert' ? '正在冷藏定型' : '正在茶炉闷泡';
+                main = `⏳ ${cd.emoji} ${cd.name}${processText}… 还需 ${rem} 秒`;
+                sub = `等它完成后${promptCfg.labels.collect}；也可以先用空闲的${promptCfg.labels.station}${promptCfg.labels.action}`;
+              }
               cls = 'warn';
             }
           }
@@ -1119,7 +1204,7 @@
               sub = '走近一点再和 TA 说话吧';
             } else if (Object.keys(missing).length === 0) {
               main = `${def.emoji} 交付「${o.title}」· +${reward} 金 · 玩家 +${o.playerExp} · 店铺 +${o.exp} 经验`;
-              sub = activeShop.kind === 'bakery' ? `左键 / E 把烤好的成品交给${identity.displayName}，卖出一单` : `左键 / E 把花交给${identity.displayName}，TA 会开心地跳起来`;
+              sub = activeShop.kind === 'flower' ? `左键 / E 把花交给${identity.displayName}，TA 会开心地跳起来` : `左键 / E 把做好的${activeShop.labels.product}交给${identity.displayName}，卖出一单`;
               cls = 'good';
               crossGood = true;
             } else {
@@ -1134,21 +1219,21 @@
         } else if (h.kind === 'expand') {
           const ex = Logic.getExpandState(state);
           if (ex.ok) {
-            main = activeShop.kind === 'bakery' ? `✨ 扩建烘焙后厨 · ${GAME.expansionCost} 金` : `✨ 扩建二层阳光花房 · ${GAME.expansionCost} 金`;
-            sub = activeShop.kind === 'bakery' ? '左键 / E 扩建：后厨增加 3 台烘焙机，烤位 6 → 9' : '左键 / E 扩建：移开楼梯口的围栏，新增 3 格花圃';
+            main = activeShop.kind === 'flower' ? `✨ 扩建二层阳光花房 · ${GAME.expansionCost} 金` : `✨ 扩建${activeShop.name}的${activeShop.labels.station}区 · ${GAME.expansionCost} 金`;
+            sub = activeShop.kind === 'flower' ? '左键 / E 扩建：移开楼梯口的围栏，新增 3 格花圃' : `左键 / E 扩建：新增 3 个${activeShop.labels.station}，从 6 个扩建到 9 个`;
             cls = 'good';
             crossGood = true;
             crossHas = true;
             hide = false;
           } else if (ex.reason === 'coins') {
-            main = activeShop.kind === 'bakery' ? `🔥 烘焙后厨 · 还差 ${ex.need} 金` : `🏡 二层阳光花房 · 还差 ${ex.need} 金`;
-            sub = activeShop.kind === 'bakery' ? `已布置陈设 · 扩建共需 ${GAME.expansionCost} 金，继续完成烘焙委托吧` : `已布置装饰 · 扩建共需 ${GAME.expansionCost} 金，继续完成花礼委托吧`;
+            main = activeShop.kind === 'flower' ? `🏡 二层阳光花房 · 还差 ${ex.need} 金` : `${activeShop.emoji} ${activeShop.name}扩建 · 还差 ${ex.need} 金`;
+            sub = `${activeShop.kind === 'flower' ? '已布置装饰' : '已布置陈设'} · 扩建共需 ${GAME.expansionCost} 金，继续完成${activeShop.shortName}委托吧`;
             cls = 'warn';
             crossHas = true;
             hide = false;
           } else if (ex.reason === 'decor') {
-            main = activeShop.kind === 'bakery' ? '🔥 烘焙后厨 · 还差 1 件陈设' : '🏡 二层阳光花房 · 还差 1 件装饰';
-            sub = activeShop.kind === 'bakery' ? '按 B 打开面包店陈设铺，先布置至少 1 件陈设吧' : '按 B 打开装饰小铺，先布置至少 1 件装饰吧';
+            main = activeShop.kind === 'flower' ? '🏡 二层阳光花房 · 还差 1 件装饰' : `${activeShop.emoji} ${activeShop.name}扩建 · 还差 1 件陈设`;
+            sub = activeShop.kind === 'flower' ? '按 B 打开装饰小铺，先布置至少 1 件装饰吧' : `按 B 打开${activeShop.shortName}陈设铺，先布置至少 1 件陈设吧`;
             cls = 'warn';
             crossHas = true;
             hide = false;
@@ -1409,7 +1494,7 @@
       consider({ kind: 'customer', id, inReach: true }, v.root.position.x, 0.84, v.root.position.z, 2.20, 0.08, 0.8);
     }
     if (!state.expanded && pf === 0) {
-      const b = LAYOUT.expansionBoard;
+      const b = activeShop.expansionBoard || LAYOUT.expansionBoard;
       consider({ kind: 'expand', inReach: true }, b.x, b.y, b.z - 0.12, 3.7, 0.28, 1.0);
     }
     return best;
@@ -1420,7 +1505,7 @@
     if (ui.placementType) { tryPlaceCurrentGhost(); return; }
     const h = (ui.hover && ui.hover.inReach) ? ui.hover : getMobileAutoTarget();
     if (h) interact(h);
-      else toast(activeShop.kind === 'bakery' ? '靠近烘焙机、客人或告示牌，再点「互动」吧～' : '靠近花圃、客人或告示牌，再点「互动」吧～', 'info', 1700);
+      else toast(activeShop.kind === 'flower' ? '靠近花圃、客人或告示牌，再点「互动」吧～' : `靠近${activeShop.labels.station}、客人或告示牌，再点「互动」吧～`, 'info', 1700);
   }
 
   function mobileReclaim() {
@@ -1808,6 +1893,26 @@
     if (!btn || btn.disabled) return;
     if (btn.dataset.switchShop) performSwitchShop(btn.dataset.switchShop);
     else if (btn.dataset.openShop) performOpenShop(btn.dataset.openShop);
+    else if (btn.dataset.expandMenu) {
+      ui.expandMenuShopId = ui.expandMenuShopId === btn.dataset.expandMenu ? null : btn.dataset.expandMenu;
+      renderShopManager();
+    }
+    else if (btn.dataset.expandShop) {
+      const res = Logic.expandShop(state, btn.dataset.expandShop);
+      if (res.ok) {
+        const cfgNow = Logic.getShopConfig(state, btn.dataset.expandShop);
+        toast(`🏗️ ${cfgNow.name}已向后扩建！新增后场与 3 个${cfgNow.labels.station} · 全街来客效率累计 ×${Logic.getArrivalRateMultiplier(state).toFixed(2)}`, 'good', 3200);
+        renderShopManager(); persistNow('expanded');
+      } else toast(`暂时不能扩建：${res.reason === 'done' ? '已经扩建过了' : res.reason === 'decor' ? '先布置 1 件本站陈设' : res.reason === 'coins' ? `还差 ${res.need} 金` : '条件尚未满足'}`, 'warn', 2200);
+    }
+    else if (btn.dataset.hireShop) {
+      const res = Logic.hireAssistant(state, btn.dataset.hireShop);
+      if (res.ok) {
+        const hired = Logic.getShopConfig(state, res.shopId);
+        toast(`🤖 ${hired.name}的助手已上岗！现在会自动制作并交付客人的订单`, 'good', 3000);
+        renderShopManager(); persistNow('hire_assistant');
+      } else toast(`暂时不能雇佣助手：${res.reason === 'already' ? '这家店已经有助手了' : res.reason === 'coins' ? `还差 ${res.need} 金` : '店铺尚未开业'}`, 'warn', 2200);
+    }
   });
   $('#decorBtn').addEventListener('click', () => {
     if (state.phase === 'playing' && !ui.shopOpen && !ui.shopManagerOpen) openDecorShop();
@@ -1879,7 +1984,7 @@
         const s = activeShop.customerSpots[target];
         lookAtPoint(s.x, 0.82, s.z);
       } else if (kind === 'expand') {
-        const b = LAYOUT.expansionBoard;
+        const b = activeShop.expansionBoard || LAYOUT.expansionBoard;
         lookAtPoint(b.x, b.y, b.z - 0.12);
       }
       world.applyCamera(player, 0, true); world.camera.updateMatrixWorld();
