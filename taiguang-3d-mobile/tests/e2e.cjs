@@ -232,8 +232,10 @@ step('真实键盘移动：W 向前、D 向右、S 向后、A 向左，并受街
   assert.ok(walkers.z < initialPainterZ - 1.2, `画家应向花店方向移动，初始 z=${initialPainterZ}，现在 z=${walkers.z}`);
 });
 
-step('鼠标视角：按住左键拖动可以转动视角（无指针锁定时自动使用降级模式）', async () => {
+step('鼠标视角：灵敏度提高后可拖动转动视角（无指针锁定时自动使用降级模式）', async () => {
   const mode = await evaluate(`(() => { const d=window.__flowerHouse; return {locked:d.ui.locked, unavailable:d.ui.lockUnavailable, yaw:d.player.yaw, pitch:d.player.pitch}; })()`);
+  const sens = await evaluate(`window.__flowerHouse.lookSensitivity.desktop`);
+  assert.ok(Math.abs(sens - 0.0031) < 1e-9, `电脑版灵敏度应提高至 0.0031，实际 ${sens}`);
   if (mode.locked) {
     console.log('    · 指针锁定已生效，拖动视角由浏览器的 Pointer Lock 驱动');
     return;
@@ -251,6 +253,8 @@ step('鼠标视角：按住左键拖动可以转动视角（无指针锁定时�
   const after = await evaluate(`(() => { const d=window.__flowerHouse; return {yaw:d.player.yaw, pitch:d.player.pitch, dragging:d.ui.dragging}; })()`);
   assert.ok(after.yaw < mode.yaw - 0.15, `向右拖动应向右转视角，yaw ${mode.yaw} → ${after.yaw}`);
   assert.ok(after.pitch > mode.pitch + 0.01, '向上拖动应抬头（pitch 增大）');
+  assert.ok(Math.abs((mode.yaw - after.yaw) - 120 * sens) < 0.035, `右拖 120px 的 yaw 变化应符合新灵敏度，实际 ${(mode.yaw - after.yaw).toFixed(3)}`);
+  assert.ok(Math.abs((after.pitch - mode.pitch) - 14 * sens) < 0.015, `上拖 14px 的 pitch 变化应符合新灵敏度，实际 ${(after.pitch - mode.pitch).toFixed(3)}`);
   assert.equal(after.dragging, false);
   // 复位到入口的初始朝向，后续步骤继续按真实按键行走
   await evaluate(`window.__flowerHouse.teleport(0, 14, {y:0, yaw:0, pitch:-0.025})`);

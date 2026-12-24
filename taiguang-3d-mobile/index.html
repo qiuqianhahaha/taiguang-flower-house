@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="screen-orientation" content="landscape">
+  <meta name="x5-orientation" content="landscape">
   <meta name="theme-color" content="#ffd9cf">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -153,7 +155,7 @@
           <span><kbd>鼠标</kbd> 第一人称视角</span>
           <span><kbd>E</kbd> / <kbd>左键</kbd> 互动</span>
         </div>
-        <p class="start-mobile-hint">单指在屏幕上滑动看四周 · 左下方向键移动 · 右下「互动」键照顾花圃和客人</p>
+        <p class="start-mobile-hint">横屏游玩 · 单指滑动看四周 · 左下方向键移动 · 右下「互动」键</p>
         <div class="start-foot">种植 <i>→</i> 收获 <i>→</i> 完成委托 <i>→</i> 购买装饰 <i>→</i> 扩建二层花房</div>
       </div>
     </section>
@@ -198,6 +200,14 @@
       <strong>3D 场景启动失败</strong>
       <span id="webglErrorText">请使用支持 WebGL 的 Edge 或 Chrome 打开本页面。</span>
     </div>
+
+    <!-- 手机版仅横屏游玩：竖屏时显示此遮罩，main.js 同步 aria 并冻结全部模拟与输入 -->
+    <section id="rotateGate" class="rotate-gate" role="dialog" aria-modal="true" aria-labelledby="rotateTitle" aria-hidden="true">
+      <div class="rotate-gate-phone" aria-hidden="true"><span>🌸</span></div>
+      <h2 id="rotateTitle">请把手机横过来</h2>
+      <p>苔光花屋手机版已改为 <b>仅横屏游玩</b><br>竖屏时会自动暂停，转回横屏即可继续。</p>
+      <p class="rotate-gate-tip">横屏后：左下方向键移动 · 单指滑动看四周 · 右下「互动」</p>
+    </section>
   </div>
 
   <script src="vendor/three.min.js"></script>

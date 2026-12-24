@@ -7,6 +7,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="screen-orientation" content="landscape">
+  <meta name="x5-orientation" content="landscape">
   <meta name="theme-color" content="#ffd9cf">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -709,23 +711,37 @@ kbd {
 .mobile-build .shop-foot { margin-top: 7px; padding-top: 6px; font-size: 9px; gap: 4px 10px; }
 .mobile-build .shop-foot-keys { display: none; }
 
-/* 竖屏手机：花种栏移到方向键上方，提示再往上让位 */
-@media (orientation: portrait) and (max-width: 700px) {
-  .mobile-build .seed-bar { bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
-  .mobile-build .prompt { bottom: calc(270px + env(safe-area-inset-bottom, 0px)); }
-  .mobile-build .mobile-cancel-btn { bottom: calc(166px + env(safe-area-inset-bottom, 0px)); }
-  .mobile-build .toasts { top: 96px; max-width: 88vw; }
-  .mobile-build .orders-panel { width: min(278px, 88vw); }
-  .mobile-build .mobile-orders-open .orders-panel { top: 93px; max-height: calc(100% - 190px); }
-  .mobile-build .shop-panel { padding: 14px 12px 12px; max-height: 94vh; }
-  .mobile-build .shop-panel .decor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-  .mobile-build .decor-card { padding: 8px 9px; }
-  .mobile-build .decor-desc { display: block; font-size: 9px; min-height: 0; margin-top: 1px; }
-  .mobile-build .decor-name { font-size: 12.5px; }
-  .mobile-build .decor-effect { font-size: 9.5px; }
-  .mobile-build .decor-price b { font-size: 17px; }
-  .mobile-build .decor-buy { font-size: 9.5px; padding: 4px 9px; }
-  .mobile-build .shop-foot { display: none; }
+/* 手机版仅横屏游玩：竖屏时显示旋转提示遮罩（main.js 同时冻结游戏时间和全部输入）。 */
+.mobile-build .rotate-gate {
+  display: none; position: fixed; inset: 0; z-index: 9999;
+  flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  padding: calc(24px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  color: #5e4639; pointer-events: auto; touch-action: none; overflow: hidden;
+  background:
+    radial-gradient(340px 280px at 18% 12%, rgba(255, 203, 218, .8), transparent 66%),
+    radial-gradient(360px 300px at 88% 84%, rgba(183, 234, 219, .82), transparent 68%),
+    #fff8ed;
+}
+.mobile-build .rotate-gate-phone {
+  position: relative; width: 78px; height: 128px; margin-bottom: 34px;
+  display: grid; place-items: center; font-size: 34px; border-radius: 22px;
+  border: 5px solid #5c473c; background: linear-gradient(150deg, #fff2cf, #b9ead9);
+  box-shadow: 0 10px 0 rgba(120, 82, 57, .18), 0 18px 30px rgba(70, 45, 35, .17);
+  animation: rotatePhoneHint 2.6s ease-in-out infinite;
+}
+.mobile-build .rotate-gate-phone::before { content: ""; position: absolute; top: 7px; left: 50%; width: 22px; height: 4px; border-radius: 4px; background: #5c473c; transform: translateX(-50%); opacity: .55; }
+.mobile-build .rotate-gate-phone::after { content: ""; position: absolute; bottom: 9px; left: 50%; width: 26px; height: 4px; border-radius: 4px; background: #5c473c; transform: translateX(-50%); opacity: .35; }
+@keyframes rotatePhoneHint {
+  0%, 18% { transform: rotate(0deg); }
+  48%, 72% { transform: rotate(90deg); }
+  100% { transform: rotate(0deg); }
+}
+.mobile-build .rotate-gate h2 { margin: 0 0 10px; color: #355e50; font-size: 33px; line-height: 1.25; letter-spacing: .04em; font-weight: 900; }
+.mobile-build .rotate-gate p { margin: 0; color: #806554; font-size: 14px; line-height: 1.9; font-weight: 600; }
+.mobile-build .rotate-gate p b { color: #d95682; }
+.mobile-build .rotate-gate .rotate-gate-tip { margin-top: 17px; padding: 7px 15px; border: 1px solid #fff; border-radius: 999px; background: rgba(255, 255, 255, .72); color: #7e6655; font-size: 11px; font-weight: 700; line-height: 1.7; box-shadow: 0 5px 16px rgba(93, 64, 46, .08); }
+@media (orientation: portrait) {
+  .mobile-build .rotate-gate { display: flex; }
 }
 
 @media (orientation: landscape) and (max-height: 430px) {
@@ -883,7 +899,7 @@ kbd {
           <span><kbd>鼠标</kbd> 第一人称视角</span>
           <span><kbd>E</kbd> / <kbd>左键</kbd> 互动</span>
         </div>
-        <p class="start-mobile-hint">单指在屏幕上滑动看四周 · 左下方向键移动 · 右下「互动」键照顾花圃和客人</p>
+        <p class="start-mobile-hint">横屏游玩 · 单指滑动看四周 · 左下方向键移动 · 右下「互动」键</p>
         <div class="start-foot">种植 <i>→</i> 收获 <i>→</i> 完成委托 <i>→</i> 购买装饰 <i>→</i> 扩建二层花房</div>
       </div>
     </section>
@@ -928,6 +944,14 @@ kbd {
       <strong>3D 场景启动失败</strong>
       <span id="webglErrorText">请使用支持 WebGL 的 Edge 或 Chrome 打开本页面。</span>
     </div>
+
+    <!-- 手机版仅横屏游玩：竖屏时显示此遮罩，main.js 同步 aria 并冻结全部模拟与输入 -->
+    <section id="rotateGate" class="rotate-gate" role="dialog" aria-modal="true" aria-labelledby="rotateTitle" aria-hidden="true">
+      <div class="rotate-gate-phone" aria-hidden="true"><span>🌸</span></div>
+      <h2 id="rotateTitle">请把手机横过来</h2>
+      <p>苔光花屋手机版已改为 <b>仅横屏游玩</b><br>竖屏时会自动暂停，转回横屏即可继续。</p>
+      <p class="rotate-gate-tip">横屏后：左下方向键移动 · 单指滑动看四周 · 右下「互动」</p>
+    </section>
   </div>
 
   <script>
@@ -4572,6 +4596,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     mobileOrdersOpen: false
   };
   const touchState = { up: false, down: false, left: false, right: false };
+  // 视角灵敏度（弧度 / 像素）：在上一版 0.0022 / 0.0040 的基础提高约四成。
+  const LOOK_SENSITIVITY = Object.freeze({ desktop: 0.0031, touch: 0.0056 });
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function setText(el, text) {
@@ -5131,6 +5157,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function updatePromptUI() {
     const p = $('#prompt');
     const mainEl = $('#promptMain'), subEl = $('#promptSub'), cross = $('#crosshair');
+    if (isPortraitViewport()) { hidePrompt(); return; }
     let main = '', sub = '', cls = '', hide = true;
     let crossHas = false, crossGood = false, crossBad = false;
 
@@ -5328,6 +5355,26 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   /* ============================== 手机版：触屏方向键 / 互动键 / 自动辅助瞄准 ============================== */
+  /* 手机版仅横屏游玩：竖屏时显示旋转提示，并在 frame() 中冻结全部模拟与输入；转回横屏自动继续。 */
+  function isPortraitViewport() {
+    return IS_MOBILE && window.innerHeight > window.innerWidth;
+  }
+  function syncOrientationGate() {
+    if (!IS_MOBILE) return false;
+    const blocked = window.innerHeight > window.innerWidth;
+    toggleClass(document.documentElement, 'awaiting-landscape', blocked);
+    const gate = $('#rotateGate');
+    if (gate) gate.setAttribute('aria-hidden', blocked ? 'false' : 'true');
+    if (blocked) {
+      clearTouchState();
+      clearKeys();
+      ui.dragging = false;
+      setMobileOrdersOpen(false);
+      world.setFocus(null);
+    }
+    return blocked;
+  }
+
   function clearTouchState() {
     touchState.up = false; touchState.down = false; touchState.left = false; touchState.right = false;
     document.querySelectorAll('.dpad-btn.active').forEach(b => b.classList.remove('active'));
@@ -5394,7 +5441,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (!IS_MOBILE) return;
     const interactBtn = $('#interactBtn');
     if (!interactBtn) return;
-    const auto = (state.phase === 'playing' && !ui.shopOpen)
+    const auto = (state.phase === 'playing' && !ui.shopOpen && !isPortraitViewport())
       ? ((ui.hover && ui.hover.inReach) ? ui.hover : getMobileAutoTarget())
       : null;
     toggleClass(interactBtn, 'ready', !!(ui.placementType || auto));
@@ -5418,7 +5465,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (!dir || !(dir in touchState)) return;
       const press = (e) => {
         e.preventDefault();
-        if (state.phase !== 'playing' || ui.shopOpen) return;
+        if (state.phase !== 'playing' || ui.shopOpen || isPortraitViewport()) return;
         touchState[dir] = true;
         btn.classList.add('active');
         try { btn.setPointerCapture(e.pointerId); } catch (err) {}
@@ -5439,7 +5486,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (interactBtn) {
       interactBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        if (state.phase !== 'playing' || ui.shopOpen) return;
+        if (state.phase !== 'playing' || ui.shopOpen || isPortraitViewport()) return;
         interactBtn.classList.add('pressed');
         mobileInteract();
       });
@@ -5464,7 +5511,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // 手机版：在 3D 画布上滑动看四周；摆放模式下轻点画布也可放下（平时请用右下互动键）
     let lookPointer = null, lastX = 0, lastY = 0, moved = 0, downAt = 0;
     canvas.addEventListener('pointerdown', (e) => {
-      if (state.phase !== 'playing' || ui.shopOpen) return;
+      if (state.phase !== 'playing' || ui.shopOpen || isPortraitViewport()) return;
       if (lookPointer !== null) return;
       e.preventDefault();
       lookPointer = e.pointerId; lastX = e.clientX; lastY = e.clientY; moved = 0; downAt = performance.now();
@@ -5472,11 +5519,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     });
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerId !== lookPointer) return;
+      if (isPortraitViewport()) { lookPointer = null; return; }
       e.preventDefault();
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
       moved += Math.abs(dx) + Math.abs(dy);
-      const sens = 0.0040;
+      const sens = LOOK_SENSITIVITY.touch;
       player.yaw -= dx * sens;
       player.pitch = clamp(player.pitch - dy * sens, -1.25, 1.25);
     });
@@ -5531,7 +5579,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   /* ============================== 鼠标视角 / 互动 ============================== */
   function lookByMouse(dx, dy) {
-    const sens = 0.0022;
+    const sens = LOOK_SENSITIVITY.desktop;
     player.yaw -= dx * sens;
     player.pitch = clamp(player.pitch - dy * sens, -1.25, 1.25);
   }
@@ -5679,8 +5727,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     lastFrame = now;
     const dt = Math.min(Math.max(rawDt, 0), 0.1);
     worldTime += dt;
+    const blockedByPortrait = isPortraitViewport();
 
-    if (state.phase === 'playing' && !ui.shopOpen) {
+    if (state.phase === 'playing' && !ui.shopOpen && !blockedByPortrait) {
       let remaining = dt * ui.timeScale;
       while (remaining > 1e-6) {
         const step = Math.min(remaining, 0.05);
@@ -5696,15 +5745,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       world.clearGhost();
       ui.hover = null;
     } else {
-      if (state.phase === 'playing' && !ui.shopOpen) {
+      if (state.phase === 'playing' && !ui.shopOpen && !blockedByPortrait) {
         updateMovement(dt);
         syncMirror();
       }
       world.applyCamera(player, dt);
-      if (state.phase === 'playing' && !ui.shopOpen) {
+      if (state.phase === 'playing' && !ui.shopOpen && !blockedByPortrait) {
         updatePlacement();
         updateHover();
-      } else if (state.phase === 'paused' || (state.phase === 'playing' && ui.shopOpen)) {
+      } else if (state.phase === 'paused' || (state.phase === 'playing' && (ui.shopOpen || blockedByPortrait))) {
         ui.hover = null;
         world.setFocus(null);
         world.clearGhost();
@@ -5737,12 +5786,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   $('#decorBtn').addEventListener('click', () => {
     if (state.phase === 'playing' && !ui.shopOpen) openDecorShop();
   });
-  window.addEventListener('resize', () => { world.resize(); });
+  window.addEventListener('resize', () => { world.resize(); if (IS_MOBILE) syncOrientationGate(); });
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { clearKeys(); clearTouchState(); }
   });
-  if (IS_MOBILE) initMobileControls();
+  if (IS_MOBILE) { initMobileControls(); syncOrientationGate(); }
 
   // 初始化
   updateHudNow(true);
@@ -5762,7 +5811,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   const debugApi = {
-    state, player, ui, world, data: D, logic: Logic, physics: Physics,
+    state, player, ui, world, data: D, logic: Logic, physics: Physics, lookSensitivity: LOOK_SENSITIVITY,
     start() { startPlaying(); return state.phase; },
     teleport(x, z, opts) {
       opts = opts || {};

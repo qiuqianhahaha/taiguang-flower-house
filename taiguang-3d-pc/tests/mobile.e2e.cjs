@@ -198,8 +198,10 @@ step('触屏方向键：按住「▲」持续前进，按住「▶ ◀ ▼」分
   await sleep(80);
 });
 
-step('触屏滑动看四周：单指在画面上滑动会转动视角（右滑→向右看，上滑→抬头），不移动角色', async () => {
+step('触屏滑动看四周：单指滑动视角更灵敏（右滑→向右看，上滑→抬头），不移动角色', async () => {
   const before = await evaluate('window.__flowerHouse.snapshot().player');
+  const sens = await evaluate(`window.__flowerHouse.lookSensitivity.touch`);
+  assert.ok(Math.abs(sens - 0.0056) < 1e-9, `手机版灵敏度应提高至 0.0056，实际 ${sens}`);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 400, y: 190, id: 11, radiusX: 3, radiusY: 3, force: 1 }] });
   await sleep(35);
   for (let k = 1; k <= 6; k++) {
@@ -209,8 +211,10 @@ step('触屏滑动看四周：单指在画面上滑动会转动视角（右滑�
   await touchEnd();
   await sleep(120);
   const after = await evaluate('window.__flowerHouse.snapshot().player');
-  assert.ok(after.yaw < before.yaw - 0.15, `右滑应向右转，yaw ${before.yaw} → ${after.yaw}`);
-  assert.ok(after.pitch > before.pitch + 0.03, `上滑应抬头，pitch ${before.pitch} → ${after.pitch}`);
+  assert.ok(after.yaw < before.yaw - 0.30, `右滑应更灵敏地向右转，yaw ${before.yaw} → ${after.yaw}`);
+  assert.ok(after.pitch > before.pitch + 0.07, `上滑应更灵敏地抬头，pitch ${before.pitch} → ${after.pitch}`);
+  assert.ok(Math.abs((before.yaw - after.yaw) - 66 * sens) < 0.035, `右滑 66px 的 yaw 变化应符合新灵敏度，实际 ${(before.yaw - after.yaw).toFixed(3)}`);
+  assert.ok(Math.abs((after.pitch - before.pitch) - 18 * sens) < 0.02, `上滑 18px 的 pitch 变化应符合新灵敏度，实际 ${(after.pitch - before.pitch).toFixed(3)}`);
   assert.ok(Math.abs(after.x - before.x) < 1e-6 && Math.abs(after.z - before.z) < 1e-6, '滑动视角不应让角色位移');
   await evaluate(`window.__flowerHouse.teleport(0, 14, {y:0, yaw:0, pitch:-0.025})`);
   await sleep(80);
@@ -348,46 +352,63 @@ step('手机版暂停：触摸右上角暂停按钮 → 花店暂停中 → 触�
   assert.equal(await evaluate(`document.querySelector('#pauseScreen').classList.contains('hidden')`), true);
 });
 
-step('竖屏手机适配：390×844 下界面仍简洁、方向键/花种栏/互动键互不重叠；触屏 ▲ 在竖屏仍可移动', async () => {
+step('仅横屏游玩：390×844 竖屏显示旋转提示并自动暂停，触屏不再移动；转回横屏后自动继续', async () => {
+  await evaluate(`(() => { const d=window.__flowerHouse; d.teleport(0, 14, {y:0, yaw:0, pitch:-0.025}); d.setTimeScale(1); })()`);
+  await sleep(120);
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await sleep(400);
   const info = await evaluate(`(() => {
     const cs = s => getComputedStyle(document.querySelector(s));
     const rect = s => { const e=document.querySelector(s); const r=e.getBoundingClientRect(); return {x:r.left,y:r.top,w:r.width,h:r.height,right:r.right,bottom:r.bottom}; };
+    const g = document.querySelector('#rotateGate');
     return { w:innerWidth, h:innerHeight, overflowX:document.documentElement.scrollWidth-innerWidth, overflowY:document.documentElement.scrollHeight-innerHeight,
-      fov:window.__flowerHouse.world.camera.fov, guide:cs('.guide-card').display, dpad:cs('#touchDpad').display, interact:cs('#interactBtn').display,
-      dpadR:rect('#touchDpad'), seedR:rect('#seedBar'), interactR:rect('#interactBtn'), decorR:rect('#decorBtn'), ordersR:rect('#mobileOrdersBtn'), pauseR:rect('#mobilePauseBtn') };
+      gateDisplay:cs('#rotateGate').display, gateAria:g.getAttribute('aria-hidden'), gateTitle:document.querySelector('#rotateTitle').textContent,
+      gateText:g.innerText, gateRect:rect('#rotateGate'), awaiting:document.documentElement.classList.contains('awaiting-landscape'),
+      phase:window.__flowerHouse.state.phase, time:window.__flowerHouse.state.time, z:window.__flowerHouse.player.z,
+      ordersOpen:window.__flowerHouse.ui.mobileOrdersOpen };
   })()`);
   assert.equal(info.w, 390); assert.equal(info.h, 844);
-  assert.ok(info.overflowX <= 0 && info.overflowY <= 0, '竖屏不应出现页面滚动条');
-  assert.equal(info.guide, 'none'); assert.equal(info.dpad, 'grid'); assert.equal(info.interact, 'flex');
-  assert.ok(info.fov > 70, '竖屏相机 FOV 会放宽一些，方便看到花圃');
-  const inView = r => r.x >= 0 && r.y >= 0 && r.right <= 390 && r.bottom <= 844;
-  for (const k of ['dpadR','seedR','interactR','decorR','ordersR','pauseR']) assert.ok(inView(info[k]), k + ' 应在竖屏视口内');
-  assert.ok(info.dpadR.right < info.interactR.x, '竖屏方向键和互动键分居左右');
-  assert.ok(info.seedR.bottom <= info.decorR.y, '竖屏花种栏位于右侧按钮上方，不重叠');
-  assert.ok(info.decorR.bottom <= info.interactR.y, '竖屏装饰按钮在互动键上方');
-  await evaluate(`window.__flowerHouse.teleport(0, 14, {y:0, yaw:0, pitch:-0.025})`);
-  await sleep(100);
+  assert.ok(info.overflowX <= 0 && info.overflowY <= 0, '竖屏旋转提示页不应出现滚动条');
+  assert.equal(info.gateDisplay, 'flex', '竖屏时旋转提示遮罩应显示');
+  assert.equal(info.gateAria, 'false', '旋转提示应对辅助技术可见');
+  assert.equal(info.gateTitle, '请把手机横过来');
+  assert.match(info.gateText, /仅横屏游玩/); assert.match(info.gateText, /自动暂停/);
+  assert.equal(info.awaiting, true);
+  assert.ok(info.gateRect.x <= 0 && info.gateRect.y <= 0 && info.gateRect.right >= 390 && info.gateRect.bottom >= 844, '旋转提示应铺满竖屏视口');
+  assert.equal(info.phase, 'playing', '竖屏提示不是手动暂停，不应出现暂停界面');
+  assert.equal(info.ordersOpen, false);
+  // 游戏时间冻结
+  await sleep(450);
+  const frozenTime = await evaluate('window.__flowerHouse.state.time');
+  assert.equal(frozenTime, info.time, '竖屏旋转提示期间游戏时间应自动冻结');
+  // 遮罩挡住触屏方向键：按住旧 ▲ 的位置不应移动，也不应点亮按钮
   const up = await centerOf('.dpad-btn[data-dir="up"]');
   await holdTouchAt(up.x, up.y, 350);
-  const p = await evaluate('window.__flowerHouse.snapshot().player');
-  assert.ok(p.z < 13.3, `竖屏触屏 ▲ 仍可前进，z=${p.z}`);
+  const blocked = await evaluate(`(() => ({ z:window.__flowerHouse.player.z, active:document.querySelector('.dpad-btn[data-dir="up"]').classList.contains('active'), time:window.__flowerHouse.state.time }))()`);
+  assert.equal(blocked.z, info.z, '竖屏时触屏方向键不应移动玩家');
+  assert.equal(blocked.active, false, '竖屏时被遮罩挡住的方向键不应出现按下反馈');
+  assert.equal(blocked.time, info.time, '竖屏时触屏输入不应推进游戏时间');
   await sleep(180);
-  await shot('11-portrait-gameplay');
-  // 竖屏展示一次委托浮层与装饰小铺的布局
-  await tap('#mobileOrdersBtn');
-  await sleep(220);
-  const om = await evaluate(`(() => { const r=document.querySelector('#ordersPanel').getBoundingClientRect(); return {display:getComputedStyle(document.querySelector('#ordersPanel')).display, top:r.top, bottom:r.bottom, h:r.height, cards:document.querySelectorAll('.order-card').length}; })()`);
-  assert.equal(om.display, 'block'); assert.equal(om.cards, 3);
-  assert.ok(om.top >= 85 && om.bottom <= 844);
-  await shot('12-portrait-orders');
-  await tap('#mobileOrdersBtn');
-  await sleep(120);
-  await tap('#mobilePauseBtn');
-  await waitFor(() => evaluate(`window.__flowerHouse.state.phase === 'paused'`), 1500, 30, '竖屏暂停');
-  await tap('#resumeBtn');
-  await waitFor(() => evaluate(`window.__flowerHouse.state.phase === 'playing'`), 1500, 30, '竖屏继续');
+  await shot('11-portrait-rotate-prompt');
+  // 转回 844×390 横屏：提示消失，自动继续计时，触屏恢复
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true });
+  await sleep(400);
+  const back = await evaluate(`(() => ({ w:innerWidth, h:innerHeight, gate:getComputedStyle(document.querySelector('#rotateGate')).display, aria:document.querySelector('#rotateGate').getAttribute('aria-hidden'), awaiting:document.documentElement.classList.contains('awaiting-landscape'), phase:window.__flowerHouse.state.phase }))()`);
+  assert.equal(back.w, 844); assert.equal(back.h, 390);
+  assert.equal(back.gate, 'none', '转回横屏后旋转提示应隐藏');
+  assert.equal(back.aria, 'true'); assert.equal(back.awaiting, false);
+  assert.equal(back.phase, 'playing');
+  const resumedAt = await evaluate('window.__flowerHouse.state.time');
+  await sleep(350);
+  const resumedTime = await evaluate('window.__flowerHouse.state.time');
+  assert.ok(resumedTime > resumedAt + 0.08, '转回横屏后应自动继续游戏计时');
+  const up2 = await centerOf('.dpad-btn[data-dir="up"]');
+  const zBefore = await evaluate('window.__flowerHouse.player.z');
+  await holdTouchAt(up2.x, up2.y, 320);
+  const zAfter = await evaluate('window.__flowerHouse.player.z');
+  assert.ok(zAfter < zBefore - 0.35, '转回横屏后触屏方向键应恢复');
+  await sleep(160);
+  await shot('12-landscape-auto-resumed');
 });
 
 step('最终检查：页面无脚本异常 / console error；移动版专属控件都已真实响应触屏输入', async () => {

@@ -50,6 +50,8 @@
     mobileOrdersOpen: false
   };
   const touchState = { up: false, down: false, left: false, right: false };
+  // 视角灵敏度（弧度 / 像素）：在上一版 0.0022 / 0.0040 的基础提高约四成。
+  const LOOK_SENSITIVITY = Object.freeze({ desktop: 0.0031, touch: 0.0056 });
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function setText(el, text) {
@@ -609,6 +611,7 @@
   function updatePromptUI() {
     const p = $('#prompt');
     const mainEl = $('#promptMain'), subEl = $('#promptSub'), cross = $('#crosshair');
+    if (isPortraitViewport()) { hidePrompt(); return; }
     let main = '', sub = '', cls = '', hide = true;
     let crossHas = false, crossGood = false, crossBad = false;
 
@@ -806,6 +809,26 @@
   }
 
   /* ============================== 手机版：触屏方向键 / 互动键 / 自动辅助瞄准 ============================== */
+  /* 手机版仅横屏游玩：竖屏时显示旋转提示，并在 frame() 中冻结全部模拟与输入；转回横屏自动继续。 */
+  function isPortraitViewport() {
+    return IS_MOBILE && window.innerHeight > window.innerWidth;
+  }
+  function syncOrientationGate() {
+    if (!IS_MOBILE) return false;
+    const blocked = window.innerHeight > window.innerWidth;
+    toggleClass(document.documentElement, 'awaiting-landscape', blocked);
+    const gate = $('#rotateGate');
+    if (gate) gate.setAttribute('aria-hidden', blocked ? 'false' : 'true');
+    if (blocked) {
+      clearTouchState();
+      clearKeys();
+      ui.dragging = false;
+      setMobileOrdersOpen(false);
+      world.setFocus(null);
+    }
+    return blocked;
+  }
+
   function clearTouchState() {
     touchState.up = false; touchState.down = false; touchState.left = false; touchState.right = false;
     document.querySelectorAll('.dpad-btn.active').forEach(b => b.classList.remove('active'));
@@ -872,7 +895,7 @@
     if (!IS_MOBILE) return;
     const interactBtn = $('#interactBtn');
     if (!interactBtn) return;
-    const auto = (state.phase === 'playing' && !ui.shopOpen)
+    const auto = (state.phase === 'playing' && !ui.shopOpen && !isPortraitViewport())
       ? ((ui.hover && ui.hover.inReach) ? ui.hover : getMobileAutoTarget())
       : null;
     toggleClass(interactBtn, 'ready', !!(ui.placementType || auto));
@@ -896,7 +919,7 @@
       if (!dir || !(dir in touchState)) return;
       const press = (e) => {
         e.preventDefault();
-        if (state.phase !== 'playing' || ui.shopOpen) return;
+        if (state.phase !== 'playing' || ui.shopOpen || isPortraitViewport()) return;
         touchState[dir] = true;
         btn.classList.add('active');
         try { btn.setPointerCapture(e.pointerId); } catch (err) {}
@@ -917,7 +940,7 @@
     if (interactBtn) {
       interactBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
-        if (state.phase !== 'playing' || ui.shopOpen) return;
+        if (state.phase !== 'playing' || ui.shopOpen || isPortraitViewport()) return;
         interactBtn.classList.add('pressed');
         mobileInteract();
       });
@@ -942,7 +965,7 @@
     // 手机版：在 3D 画布上滑动看四周；摆放模式下轻点画布也可放下（平时请用右下互动键）
     let lookPointer = null, lastX = 0, lastY = 0, moved = 0, downAt = 0;
     canvas.addEventListener('pointerdown', (e) => {
-      if (state.phase !== 'playing' || ui.shopOpen) return;
+      if (state.phase !== 'playing' || ui.shopOpen || isPortraitViewport()) return;
       if (lookPointer !== null) return;
       e.preventDefault();
       lookPointer = e.pointerId; lastX = e.clientX; lastY = e.clientY; moved = 0; downAt = performance.now();
@@ -950,11 +973,12 @@
     });
     canvas.addEventListener('pointermove', (e) => {
       if (e.pointerId !== lookPointer) return;
+      if (isPortraitViewport()) { lookPointer = null; return; }
       e.preventDefault();
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
       moved += Math.abs(dx) + Math.abs(dy);
-      const sens = 0.0040;
+      const sens = LOOK_SENSITIVITY.touch;
       player.yaw -= dx * sens;
       player.pitch = clamp(player.pitch - dy * sens, -1.25, 1.25);
     });
@@ -1009,7 +1033,7 @@
 
   /* ============================== 鼠标视角 / 互动 ============================== */
   function lookByMouse(dx, dy) {
-    const sens = 0.0022;
+    const sens = LOOK_SENSITIVITY.desktop;
     player.yaw -= dx * sens;
     player.pitch = clamp(player.pitch - dy * sens, -1.25, 1.25);
   }
@@ -1157,8 +1181,9 @@
     lastFrame = now;
     const dt = Math.min(Math.max(rawDt, 0), 0.1);
     worldTime += dt;
+    const blockedByPortrait = isPortraitViewport();
 
-    if (state.phase === 'playing' && !ui.shopOpen) {
+    if (state.phase === 'playing' && !ui.shopOpen && !blockedByPortrait) {
       let remaining = dt * ui.timeScale;
       while (remaining > 1e-6) {
         const step = Math.min(remaining, 0.05);
@@ -1174,15 +1199,15 @@
       world.clearGhost();
       ui.hover = null;
     } else {
-      if (state.phase === 'playing' && !ui.shopOpen) {
+      if (state.phase === 'playing' && !ui.shopOpen && !blockedByPortrait) {
         updateMovement(dt);
         syncMirror();
       }
       world.applyCamera(player, dt);
-      if (state.phase === 'playing' && !ui.shopOpen) {
+      if (state.phase === 'playing' && !ui.shopOpen && !blockedByPortrait) {
         updatePlacement();
         updateHover();
-      } else if (state.phase === 'paused' || (state.phase === 'playing' && ui.shopOpen)) {
+      } else if (state.phase === 'paused' || (state.phase === 'playing' && (ui.shopOpen || blockedByPortrait))) {
         ui.hover = null;
         world.setFocus(null);
         world.clearGhost();
@@ -1215,12 +1240,12 @@
   $('#decorBtn').addEventListener('click', () => {
     if (state.phase === 'playing' && !ui.shopOpen) openDecorShop();
   });
-  window.addEventListener('resize', () => { world.resize(); });
+  window.addEventListener('resize', () => { world.resize(); if (IS_MOBILE) syncOrientationGate(); });
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { clearKeys(); clearTouchState(); }
   });
-  if (IS_MOBILE) initMobileControls();
+  if (IS_MOBILE) { initMobileControls(); syncOrientationGate(); }
 
   // 初始化
   updateHudNow(true);
@@ -1240,7 +1265,7 @@
   }
 
   const debugApi = {
-    state, player, ui, world, data: D, logic: Logic, physics: Physics,
+    state, player, ui, world, data: D, logic: Logic, physics: Physics, lookSensitivity: LOOK_SENSITIVITY,
     start() { startPlaying(); return state.phase; },
     teleport(x, z, opts) {
       opts = opts || {};
