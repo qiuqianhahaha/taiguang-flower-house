@@ -41,6 +41,13 @@
           </div>
         </div>
 
+        <div class="level-badge" id="levelBadge" title="完成有效订单获得经验；升级后永久解锁新花种、新装饰与新订单">
+          <span class="level-star" aria-hidden="true">⭐</span>
+          <b id="levelValue">Lv.1</b>
+          <span class="level-track" aria-hidden="true"><i id="expFill"></i></span>
+          <span class="level-exp" id="expValue">0 / 4</span>
+        </div>
+
         <div class="stats" aria-label="经营数据">
           <div class="stat coin-stat" title="金币：用来买花种、装饰和扩建">
             <span class="stat-icon" aria-hidden="true">🪙</span>
@@ -149,7 +156,12 @@
           <span>🎀 10 件装饰</span>
           <span>🏡 二层阳光花房</span>
         </div>
-        <button id="startBtn" class="btn-primary start-btn" type="button" autofocus>开始经营</button>
+        <div class="start-actions">
+          <button id="continueBtn" class="btn-primary start-btn continue-btn hidden" type="button">继续经营</button>
+          <button id="startBtn" class="btn-primary start-btn" type="button" autofocus>开始经营</button>
+        </div>
+        <p id="saveSummary" class="start-save-summary hidden"></p>
+        <p id="saveNotice" class="start-save-notice hidden" role="status"></p>
         <div class="start-controls">
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
           <span><kbd>鼠标</kbd> 第一人称视角</span>
@@ -221,6 +233,7 @@
   <script src="vendor/three.min.js"></script>
   <script src="src/data.js"></script>
   <script src="src/logic.js"></script>
+  <script src="src/save.js"></script>
   <script src="src/physics.js"></script>
   <script src="src/models.js"></script>
   <script src="src/decor-models.js"></script>

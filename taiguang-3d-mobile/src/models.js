@@ -343,10 +343,22 @@
     ellipsoid(parent, color || '#ffa8bd', w || 0.075, (w || 0.075) * 0.55, 0.025, x, y, z, { transparent: true, opacity: 0.72, cast: false, roughness: 0.9 });
   }
 
-  function createRabbitPainter() {
+  const DEFAULT_CUSTOMER_PALETTE = {
+    id: 'mintCream', name: '薄荷奶油',
+    top: '#74bfb6', topDark: '#549e96', apron: '#fff5e6', apronDetail: '#ffe0b5',
+    hat: '#ec8ca3', hatDark: '#c96880', accent: '#ffd374'
+  };
+  function paletteColor(palette, key) {
+    return palette && /^#[0-9a-fA-F]{6}$/.test(palette[key] || '') ? palette[key] : DEFAULT_CUSTOMER_PALETTE[key];
+  }
+
+  function createRabbitPainter(palette) {
     const g = group('customer-rabbit-painter');
     const fur = '#fff4e8', furShade = '#efdcc8', inner = '#ffb8cb';
-    const cloth = '#74bfb6', clothDark = '#5aa69e';
+    const cloth = paletteColor(palette, 'top'), clothDark = paletteColor(palette, 'topDark');
+    const apron = paletteColor(palette, 'apron'), apronDetail = paletteColor(palette, 'apronDetail');
+    const hat = paletteColor(palette, 'hat'), hatDark = paletteColor(palette, 'hatDark');
+    const accent = paletteColor(palette, 'accent');
 
     // 脚与身体
     ellipsoid(g, '#9b765e', 0.17, 0.085, 0.25, -0.105, 0.058, 0.055);
@@ -355,33 +367,33 @@
     ellipsoid(g, fur, 0.17, 0.065, 0.23, 0.105, 0.085, 0.04, { cast: false });
     ellipsoid(g, cloth, 0.40, 0.47, 0.32, 0, 0.43, 0);
     // 奶白色围裙与小纽扣
-    ellipsoid(g, '#fff5e6', 0.265, 0.32, 0.075, 0, 0.395, 0.15);
-    ellipsoid(g, '#fff5e6', 0.19, 0.08, 0.11, 0, 0.62, 0.075);
-    [[0, 0.49], [0, 0.42], [0, 0.35]].forEach(p => ellipsoid(g, '#ffd374', 0.034, 0.034, 0.022, p[0], p[1], 0.185, { cast: false, low: true }));
+    ellipsoid(g, apron, 0.265, 0.32, 0.075, 0, 0.395, 0.15);
+    ellipsoid(g, apron, 0.19, 0.08, 0.11, 0, 0.62, 0.075);
+    [[0, 0.49], [0, 0.42], [0, 0.35]].forEach(p => ellipsoid(g, accent, 0.034, 0.034, 0.022, p[0], p[1], 0.185, { cast: false, low: true }));
     // 围裙上的小口袋
-    boxMesh(g, '#ffe1b8', 0.15, 0.11, 0.028, 0.04, 0.012, 0, 0.315, 0.186, { cast: false });
+    boxMesh(g, apronDetail, 0.15, 0.11, 0.028, 0.04, 0.012, 0, 0.315, 0.186, { cast: false });
 
     // 手臂
-    const armL = ellipsoid(g, cloth, 0.135, 0.30, 0.145, -0.225, 0.445, 0.055);
+    const armL = ellipsoid(g, clothDark, 0.135, 0.30, 0.145, -0.225, 0.445, 0.055);
     armL.rotation.z = 0.58;
     const handL = ellipsoid(g, fur, 0.095, 0.095, 0.095, -0.31, 0.36, 0.075);
-    const armR = ellipsoid(g, cloth, 0.135, 0.30, 0.145, 0.24, 0.47, 0.10);
+    const armR = ellipsoid(g, clothDark, 0.135, 0.30, 0.145, 0.24, 0.47, 0.10);
     armR.rotation.z = -0.82;
     const handR = ellipsoid(g, fur, 0.10, 0.095, 0.095, 0.318, 0.425, 0.17);
 
     // 画家调色板
-    const palette = group('painter-palette');
-    palette.position.set(0.325, 0.455, 0.225);
-    palette.rotation.z = -0.16;
-    palette.rotation.x = 0.08;
-    cyl(palette, '#e2b181', 0.14, 0.14, 0.03, 0, 0, 0, { rx: Math.PI / 2, seg: 20 });
-    cyl(palette, '#f1cba2', 0.115, 0.115, 0.032, 0, 0, 0.002, { rx: Math.PI / 2, seg: 20, cast: false });
+    const paintPalette = group('painter-palette');
+    paintPalette.position.set(0.325, 0.455, 0.225);
+    paintPalette.rotation.z = -0.16;
+    paintPalette.rotation.x = 0.08;
+    cyl(paintPalette, '#e2b181', 0.14, 0.14, 0.03, 0, 0, 0, { rx: Math.PI / 2, seg: 20 });
+    cyl(paintPalette, '#f1cba2', 0.115, 0.115, 0.032, 0, 0, 0.002, { rx: Math.PI / 2, seg: 20, cast: false });
     const paintCols = ['#ff7e9d', '#ffd04e', '#83d7df', '#86c98e', '#b59beb'];
     paintCols.forEach((c, i) => {
       const a = i * 1.256 + 0.4;
-      ellipsoid(palette, c, 0.048, 0.048, 0.028, Math.cos(a) * 0.072, Math.sin(a) * 0.072, 0.024, { cast: false, roughness: 0.4, low: true });
+      ellipsoid(paintPalette, c, 0.048, 0.048, 0.028, Math.cos(a) * 0.072, Math.sin(a) * 0.072, 0.024, { cast: false, roughness: 0.4, low: true });
     });
-    g.add(palette);
+    g.add(paintPalette);
 
     // 画笔：木杆 + 金属圈 + 粉色笔尖，从调色板后探出来
     const brush = group('painter-brush');
@@ -431,17 +443,21 @@
     const beret = group('rabbit-beret');
     beret.position.set(0.035, 0.205, -0.01);
     beret.rotation.z = -0.13;
-    ellipsoid(beret, '#ec8ca3', 0.40, 0.13, 0.35, 0, 0, 0);
-    ellipsoid(beret, '#d87690', 0.15, 0.075, 0.14, 0, 0.04, 0.03, { cast: false });
-    ellipsoid(beret, '#c6657c', 0.04, 0.06, 0.04, 0.02, 0.08, 0, { cast: false, low: true });
+    ellipsoid(beret, hat, 0.40, 0.13, 0.35, 0, 0, 0);
+    ellipsoid(beret, hatDark, 0.15, 0.075, 0.14, 0, 0.04, 0.03, { cast: false });
+    ellipsoid(beret, hatDark, 0.04, 0.06, 0.04, 0.02, 0.08, 0, { cast: false, low: true });
     head.add(beret);
 
     return g;
   }
 
-  function createDogBaker() {
+  function createDogBaker(palette) {
     const g = group('customer-dog-baker');
-    const fur = '#e8a55e', furLight = '#fff2d8', furDark = '#ce8948', cloth = '#fff3db';
+    const fur = '#e8a55e', furLight = '#fff2d8', furDark = '#ce8948';
+    const cloth = paletteColor(palette, 'top'), clothDark = paletteColor(palette, 'topDark');
+    const apronDetail = paletteColor(palette, 'apronDetail');
+    const hatColor = paletteColor(palette, 'hat'), hatDark = paletteColor(palette, 'hatDark');
+    const accent = paletteColor(palette, 'accent');
 
     ellipsoid(g, '#8a664d', 0.17, 0.085, 0.25, -0.11, 0.058, 0.055);
     ellipsoid(g, '#8a664d', 0.17, 0.085, 0.25, 0.11, 0.058, 0.055);
@@ -450,11 +466,11 @@
     ellipsoid(g, fur, 0.42, 0.455, 0.33, 0, 0.43, 0);
     // 奶白色面包师围裙
     ellipsoid(g, cloth, 0.285, 0.325, 0.075, 0, 0.395, 0.153);
-    boxMesh(g, '#ffe6bb', 0.15, 0.105, 0.028, 0.035, 0.012, 0, 0.345, 0.188, { cast: false });
+    boxMesh(g, apronDetail, 0.15, 0.105, 0.028, 0.035, 0.012, 0, 0.345, 0.188, { cast: false });
     // 围裙肩带
-    boxMesh(g, cloth, 0.045, 0.28, 0.035, 0.015, 0.009, -0.115, 0.56, 0.105, { rz: 0.22, cast: false });
-    boxMesh(g, cloth, 0.045, 0.28, 0.035, 0.015, 0.009, 0.115, 0.56, 0.105, { rz: -0.22, cast: false });
-    ellipsoid(g, '#ffd374', 0.034, 0.034, 0.022, 0, 0.30, 0.188, { cast: false, low: true });
+    boxMesh(g, clothDark, 0.045, 0.28, 0.035, 0.015, 0.009, -0.115, 0.56, 0.105, { rz: 0.22, cast: false });
+    boxMesh(g, clothDark, 0.045, 0.28, 0.035, 0.015, 0.009, 0.115, 0.56, 0.105, { rz: -0.22, cast: false });
+    ellipsoid(g, accent, 0.034, 0.034, 0.022, 0, 0.30, 0.188, { cast: false, low: true });
 
     // 手臂
     const armL = ellipsoid(g, fur, 0.14, 0.31, 0.145, -0.225, 0.45, 0.075);
@@ -510,20 +526,23 @@
     // 蓬松的厨师帽
     const hat = group('chef-hat');
     hat.position.set(0, 0.185, 0.0);
-    cyl(hat, '#fffaf0', 0.19, 0.195, 0.092, 0, 0.03, 0, { seg: 20 });
-    ellipsoid(hat, '#fffaf0', 0.25, 0.21, 0.25, 0, 0.155, 0);
-    ellipsoid(hat, '#fffaf0', 0.19, 0.18, 0.19, -0.105, 0.14, 0.01);
-    ellipsoid(hat, '#fffaf0', 0.19, 0.18, 0.19, 0.105, 0.14, 0.01);
-    ellipsoid(hat, '#fffaf0', 0.19, 0.16, 0.19, 0, 0.15, 0.085);
-    boxMesh(hat, '#ffd5aa', 0.13, 0.025, 0.022, 0.01, 0.006, 0, 0.034, 0.192, { cast: false });
+    cyl(hat, hatColor, 0.19, 0.195, 0.092, 0, 0.03, 0, { seg: 20 });
+    ellipsoid(hat, hatColor, 0.25, 0.21, 0.25, 0, 0.155, 0);
+    ellipsoid(hat, hatColor, 0.19, 0.18, 0.19, -0.105, 0.14, 0.01);
+    ellipsoid(hat, hatColor, 0.19, 0.18, 0.19, 0.105, 0.14, 0.01);
+    ellipsoid(hat, hatColor, 0.19, 0.16, 0.19, 0, 0.15, 0.085);
+    boxMesh(hat, hatDark, 0.13, 0.025, 0.022, 0.01, 0.006, 0, 0.034, 0.192, { cast: false });
     head.add(hat);
 
     return g;
   }
 
-  function createCatTeaMaster() {
+  function createCatTeaMaster(palette) {
     const g = group('customer-cat-tea-master');
-    const fur = '#f8e6cb', furShade = '#efd3ad', pink = '#ffabb9', cloth = '#98cfb3', clothDark = '#7fbea0';
+    const fur = '#f8e6cb', furShade = '#efd3ad', pink = '#ffabb9';
+    const cloth = paletteColor(palette, 'top'), clothDark = paletteColor(palette, 'topDark');
+    const apron = paletteColor(palette, 'apron'), apronDetail = paletteColor(palette, 'apronDetail');
+    const bowColor = paletteColor(palette, 'accent'), bowKnot = paletteColor(palette, 'hatDark');
 
     ellipsoid(g, '#a98971', 0.155, 0.08, 0.235, -0.10, 0.057, 0.055);
     ellipsoid(g, '#a98971', 0.155, 0.08, 0.235, 0.10, 0.057, 0.055);
@@ -531,19 +550,20 @@
     ellipsoid(g, fur, 0.16, 0.06, 0.21, 0.10, 0.083, 0.04, { cast: false });
     // 薄荷茶绿色的围裙裙装
     ellipsoid(g, cloth, 0.39, 0.45, 0.32, 0, 0.425, 0);
-    ellipsoid(g, '#fff4de', 0.26, 0.31, 0.075, 0, 0.395, 0.152);
+    ellipsoid(g, apron, 0.26, 0.31, 0.075, 0, 0.395, 0.152);
+    boxMesh(g, apronDetail, 0.15, 0.105, 0.028, 0.035, 0.012, 0, 0.315, 0.186, { cast: false });
     // 领口的粉色蝴蝶结
-    const bowL = ellipsoid(g, '#ffa3b8', 0.105, 0.07, 0.05, -0.067, 0.605, 0.153, { cast: false });
+    const bowL = ellipsoid(g, bowColor, 0.105, 0.07, 0.05, -0.067, 0.605, 0.153, { cast: false });
     bowL.rotation.z = 0.38;
-    const bowR = ellipsoid(g, '#ffa3b8', 0.105, 0.07, 0.05, 0.067, 0.605, 0.153, { cast: false });
+    const bowR = ellipsoid(g, bowColor, 0.105, 0.07, 0.05, 0.067, 0.605, 0.153, { cast: false });
     bowR.rotation.z = -0.38;
-    ellipsoid(g, '#ffd36e', 0.052, 0.052, 0.045, 0, 0.605, 0.175, { cast: false, low: true });
+    ellipsoid(g, bowKnot, 0.052, 0.052, 0.045, 0, 0.605, 0.175, { cast: false, low: true });
 
     // 手臂和袖子
-    const armL = ellipsoid(g, cloth, 0.13, 0.27, 0.14, -0.215, 0.45, 0.065);
+    const armL = ellipsoid(g, clothDark, 0.13, 0.27, 0.14, -0.215, 0.45, 0.065);
     armL.rotation.z = 0.68;
     ellipsoid(g, fur, 0.095, 0.09, 0.095, -0.285, 0.40, 0.17);
-    const armR = ellipsoid(g, cloth, 0.13, 0.27, 0.14, 0.215, 0.45, 0.065);
+    const armR = ellipsoid(g, clothDark, 0.13, 0.27, 0.14, 0.215, 0.45, 0.065);
     armR.rotation.z = -0.68;
     ellipsoid(g, fur, 0.095, 0.09, 0.095, 0.285, 0.40, 0.17);
 
@@ -608,7 +628,7 @@
       }
     });
     // 耳边的小雏菊发夹
-    const clip = miniDaisy(0.52, '#fffdf4', '#ffd44d', 8);
+    const clip = miniDaisy(0.52, paletteColor(palette, 'hat'), bowColor, 8);
     clip.position.set(0.195, 0.155, 0.145);
     clip.rotation.z = 0.25;
     clip.rotation.x = -0.25;
@@ -617,12 +637,15 @@
     return g;
   }
 
-  function createCustomer(id) {
+  function createCustomer(id, palette) {
+    const chosenPalette = palette && typeof palette === 'object' ? palette : DEFAULT_CUSTOMER_PALETTE;
     let g;
-    if (id === 'painter') g = createRabbitPainter();
-    else if (id === 'baker') g = createDogBaker();
-    else g = createCatTeaMaster();
+    if (id === 'painter') g = createRabbitPainter(chosenPalette);
+    else if (id === 'baker') g = createDogBaker(chosenPalette);
+    else g = createCatTeaMaster(chosenPalette);
     g.userData.customerId = id;
+    g.userData.paletteId = chosenPalette.id || null;
+    g.userData.palette = Object.assign({}, chosenPalette);
     return g;
   }
 

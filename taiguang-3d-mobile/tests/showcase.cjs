@@ -37,6 +37,8 @@ const CROPS = [
 ];
 
 async function setup(page) {
+  // 这是截图用调试状态：关闭自动存档，绝不污染玩家的正式进度。
+  await page.cdp.evaluate(`window.__flowerHouse.setPersistenceEnabled(false)`);
   await page.cdp.evaluate(`document.querySelector('#startBtn').click()`);
   await sleep(700);
   const report = await page.cdp.evaluate(`(() => {
@@ -50,6 +52,14 @@ async function setup(page) {
       return { id, meshes, children: g.children.length };
     });
     const s = d.state;
+    s.level = 10; s.exp = 0; s.totalExp = 166; L.syncUnlocks(s, false);
+    // 给高级图鉴一个合理的展示：当前三位客人的订单改用中后期经典模板。
+    L.applyOrderTemplate(s, 'painter', D.ORDER_TEMPLATES.painter_dawn);
+    L.applyOrderTemplate(s, 'baker', D.ORDER_TEMPLATES.baker_classic_basket);
+    L.applyOrderTemplate(s, 'tea', D.ORDER_TEMPLATES.tea_classic_afternoon);
+    s.orders.painter.rarity = D.ORDER_TEMPLATES.painter_dawn.rarity;
+    s.orders.baker.rarity = D.ORDER_TEMPLATES.baker_classic_basket.rarity;
+    s.orders.tea.rarity = D.ORDER_TEMPLATES.tea_classic_afternoon.rarity;
     s.expanded = true;
     s.coins = 99999;
     s.player.x = 0; s.player.z = 14; s.player.floor = 0;
@@ -73,13 +83,14 @@ async function setup(page) {
     s.orders.painter.timer = 0; s.orders.baker.timer = 0; s.orders.tea.timer = 0;
     s.orders.painter.outcome = null; s.orders.baker.outcome = null; s.orders.tea.outcome = null;
     // 用与真实游戏一致的逻辑再走一遍检查，确保展示状态里的花圃全部合法
-    return JSON.stringify({ modelCheck, placed, decorCount: s.placedDecor.length, species: D.PLANT_ORDER.length });
+    return JSON.stringify({ modelCheck, placed, decorCount: s.placedDecor.length, species: D.PLANT_ORDER.length, saved: localStorage.getItem('taiguang_flower_house_save') });
   })()`);
   const info = JSON.parse(report);
   console.log('decor model meshes:', info.modelCheck.map(m => `${m.id}:${m.meshes}`).join(' '));
   console.log('showcase placements:', info.placed.map(p => `${p.type}:${p.ok ? 'ok' : p.reason}`).join(' '));
   if (info.modelCheck.some(m => m.meshes < 3)) throw new Error('某个装饰模型没有生成网格');
   if (info.placed.some(p => !p.ok)) throw new Error('展示装饰存在非法摆放位置');
+  if (info.saved !== null) throw new Error('截图调试状态不得写入正式存档');
 }
 
 async function settle(page, ms = 2400) {

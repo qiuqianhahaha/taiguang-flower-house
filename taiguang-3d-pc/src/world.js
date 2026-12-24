@@ -10,7 +10,7 @@
   const Logic = root.GameLogic;
   if (!THREE || !D || !M || !DM || !Logic) throw new Error('3D 世界依赖的脚本尚未加载');
 
-  const { COLORS: C, SHOP, LAYOUT, WORLD, PLANTS, CUSTOMERS, DECOR, CUSTOMER_ORDER, DECOR_ORDER, PLOT_SPOTS, CUSTOMER_SPOTS, CUSTOMER_JOURNEY } = D;
+  const { COLORS: C, SHOP, LAYOUT, WORLD, PLANTS, CUSTOMERS, DECOR, CUSTOMER_ORDER, DECOR_ORDER, PLOT_SPOTS, CUSTOMER_SPOTS, CUSTOMER_JOURNEY, CUSTOMER_PALETTES, DEFAULT_CUSTOMER_PALETTE_ID } = D;
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
@@ -32,7 +32,7 @@
     return { x: p.x, z: p.z, dx: 0, dz: -1 };
   }
 
-  function createWorld(canvas) {
+  function createWorld(canvas, initialState) {
     const H = SHOP.floorHeight;
     const ROOF = SHOP.sunroomHeight;
     const scene = new THREE.Scene();
@@ -1067,19 +1067,31 @@
 
     /* ============================== 客人模型 ============================== */
     const customerVisuals = {};
-    CUSTOMER_ORDER.forEach((id, i) => {
+    const fallbackPalette = CUSTOMER_PALETTES.find(p => p.id === DEFAULT_CUSTOMER_PALETTE_ID) || CUSTOMER_PALETTES[0];
+    function buildCustomerVisual(id, identity, orderTitle, index) {
       const def = CUSTOMERS[id];
       const spot = CUSTOMER_SPOTS[id];
-      const g = M.createCustomer(id);
+      const palette = identity && identity.palette ? identity.palette : fallbackPalette;
+      const displayName = identity && identity.displayName ? identity.displayName : def.role;
+      const g = M.createCustomer(id, palette);
       g.position.set(spot.x, 0, spot.z);
-      g.rotation.y = 0.02 * (i - 1);
+      g.rotation.y = 0.02 * (index - 1);
       g.userData.kind = 'customer';
       g.userData.customerId = id;
       scene.add(g);
-      const label = M.createNameLabel(def.name, def.role + ' · ' + def.title, def.color);
-      label.position.set(spot.x, id === 'baker' ? 1.76 : id === 'painter' ? 1.6 : 1.55, spot.z + 0.02);
+      const label = M.createNameLabel(displayName, def.role + ' · ' + (orderTitle || '正在来店'), palette.topDark || def.color);
+      const labelY = id === 'baker' ? 1.76 : id === 'painter' ? 1.6 : 1.55;
+      label.position.set(spot.x, labelY, spot.z + 0.02);
       scene.add(label);
-      customerVisuals[id] = { root: g, label, baseY: 0, labelBaseY: label.position.y, phase: i * 2.1 };
+      return {
+        root: g, label, baseY: 0, labelBaseY: labelY, phase: index * 2.1,
+        identityKey: identity ? `${identity.visitNo}|${identity.displayName}|${identity.paletteId}|${orderTitle || ''}` : null
+      };
+    }
+    CUSTOMER_ORDER.forEach((id, i) => {
+      const identity = initialState && initialState.customerIdentities ? initialState.customerIdentities[id] : null;
+      const order = initialState && initialState.orders ? initialState.orders[id] : null;
+      customerVisuals[id] = buildCustomerVisual(id, identity, order && order.title, i);
     });
 
     /* ============================== 焦点光环 / 摆放幽灵 / 粒子 ============================== */
@@ -1256,8 +1268,24 @@
       // 客人：从铃兰街入口走进来 → 找到苔光花屋 → 进店站到自己的位置 → 被交付后离开 → 从出口走出铃兰街
       for (let i = 0; i < CUSTOMER_ORDER.length; i++) {
         const id = CUSTOMER_ORDER[i];
-        const v = customerVisuals[id];
+        let v = customerVisuals[id];
         const o = state.orders[id];
+        // 客人身份（姓名 / 配色）或本次订单标题变化时，重建这一只客人的模型与名牌。
+        // 只在“新来访”时实例会变；平时等待、交付、离开、读档都不会换脸换名。
+        const identity = state.customerIdentities && state.customerIdentities[id];
+        const key = identity ? `${identity.visitNo}|${identity.displayName}|${identity.paletteId}|${o ? o.title || '' : ''}` : null;
+        if (v.identityKey !== key) {
+          if (v.label) {
+            scene.remove(v.label);
+            if (v.label.material && v.label.material.map) v.label.material.map.dispose();
+            if (v.label.material) v.label.material.dispose();
+          }
+          if (v.root) scene.remove(v.root);
+          const phase = v.phase;
+          v = buildCustomerVisual(id, identity, o && o.title, i);
+          v.phase = phase;
+          customerVisuals[id] = v;
+        }
         const status = o ? o.status : 'away';
         const hidden = !o || status === 'away' || (status === 'coming' && o.timer > 0);
         if (hidden) {

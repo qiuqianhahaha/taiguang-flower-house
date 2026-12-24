@@ -11,6 +11,7 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const { launch, sleep, waitFor, ROOT } = require('./cdp-lib.cjs');
 const D = require('../src/data.js');
+const L = require('../src/logic.js');
 const H = D.SHOP.floorHeight;
 const SHOTS = path.join(ROOT, 'screenshots', 'mobile');
 
@@ -87,6 +88,125 @@ async function waitRipe(indices, timeout = 20000) {
     await evaluate('window.__flowerHouse.setTimeScale(1)');
   }
   await sleep(80);
+}
+
+async function getState() { return JSON.parse(await evaluate('JSON.stringify(window.__flowerHouse.state)')); }
+async function debugAimCustomer(id) {
+  const s = D.CUSTOMER_SPOTS[id];
+  await evaluate(`(() => { const d=window.__flowerHouse; d.teleport(${s.x}, -1.12, {y:0}); d.aimAt('customer', '${id}'); })()`);
+  await sleep(140);
+  await waitFor(async () => { const h = await evaluate('window.__flowerHouse.ui.hover'); return h && h.kind === 'customer' && h.id === id && h.inReach; }, 3000, 30, '手机版准星悬停客人 ' + id);
+}
+async function ensureActiveCustomer(id, timeout = 22000) {
+  let st = await evaluate(`window.__flowerHouse.state.orders.${id}.status`);
+  if (st === 'active') return;
+  await evaluate('window.__flowerHouse.setTimeScale(4)');
+  try { await waitFor(() => evaluate(`window.__flowerHouse.state.orders.${id}.status === 'active'`), timeout, 70, '手机版客人恢复 ' + id); }
+  finally { await evaluate('window.__flowerHouse.setTimeScale(1)'); }
+  await sleep(50);
+}
+async function reloadAndWaitMobile() {
+  await cdp.send('Page.reload', { ignoreCache: true });
+  await waitFor(async () => {
+    try { return await evaluate(`document.readyState === 'complete' && !!window.__flowerHouse`); } catch (e) { return false; }
+  }, 25000, 120, '手机版刷新初始化');
+  await sleep(450);
+}
+async function savedStateMobile() {
+  return evaluate(`(() => { const raw=localStorage.getItem('taiguang_flower_house_save'); return raw ? JSON.parse(raw).state : null; })()`);
+}
+
+/* ---------- 手机版动态订单求解：只用真实触摸种子卡、互动键 ---------- */
+function pickTarget(state, mode) {
+  // 手机版只使用第一排三格：目标在第二排时会被前排作物挡住射线；一单 <=3 朵已足够走完 Lv.1→2。
+  const emptyPlots = state.plots.filter((p, i) => i < 3 && p.unlocked && !p.crop).length;
+  const candidates = [];
+  for (const id of D.CUSTOMER_ORDER) {
+    const o = state.orders[id];
+    if (o.status !== 'active') continue;
+    const missing = {};
+    let missingCount = 0, cost = 0, maxGrowTime = 0;
+    for (const [type, need] of Object.entries(o.need)) {
+      const amount = Math.max(0, need - (state.inventory[type] || 0));
+      if (amount > 0) {
+        missing[type] = amount; missingCount += amount;
+        cost += amount * D.PLANTS[type].cost;
+        maxGrowTime = Math.max(maxGrowTime, D.PLANTS[type].growTime);
+      }
+    }
+    if (missingCount > emptyPlots || cost > state.coins) continue;
+    const remaining = L.getPatienceMax(state, id) - o.elapsed;
+    if (remaining < maxGrowTime + 50) continue;
+    candidates.push({ id, missing, missingCount, cost, maxGrowTime, exp: o.exp, reward: L.getReward(state, id), net: L.getReward(state, id) - cost, remaining });
+  }
+  if (!candidates.length) return null;
+  if (mode === 'level') candidates.sort((a, b) => b.exp - a.exp || a.cost - b.cost || b.remaining - a.remaining);
+  else candidates.sort((a, b) => b.net - a.net || b.exp - a.exp || a.cost - b.cost);
+  return candidates[0];
+}
+async function waitForGoodTarget(mode) {
+  const deadline = Date.now() + 42000;
+  let fast = false;
+  try {
+    while (Date.now() < deadline) {
+      const s = await getState();
+      const target = pickTarget(s, mode);
+      if (target) return target;
+      if (!fast) { await evaluate('window.__flowerHouse.setTimeScale(4)'); fast = true; }
+      await sleep(100);
+    }
+  } finally { await evaluate('window.__flowerHouse.setTimeScale(1)'); }
+  throw new Error('手机版等待可完成随机订单超时');
+}
+async function completeOneTouch(mode) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const target = await waitForGoodTarget(mode);
+    const before = await getState();
+    if (before.orders[target.id].status !== 'active') continue;
+    const free = before.plots.map((p, i) => ({ p, i })).filter(x => x.i < 3 && x.p.unlocked && !x.p.crop).map(x => x.i);
+    let cursor = 0;
+    const planted = [];
+    for (const [type, count] of Object.entries(target.missing)) {
+      await tap(`.seed-card[data-plant="${type}"]`);
+      await sleep(100);
+      assert.equal(await evaluate('window.__flowerHouse.state.selectedSeed'), type);
+      for (let n = 0; n < count; n++) {
+        const index = free[cursor++];
+        assert.ok(index !== undefined, '手机版空花圃不够种下 ' + target.id);
+        await debugAimPlot(index);
+        await tap('#interactBtn');
+        await sleep(120);
+        const cur = await getState();
+        assert.equal(cur.plots[index].crop && cur.plots[index].crop.type, type, `手机版花圃 ${index} 应种下 ${type}`);
+        planted.push(index);
+      }
+    }
+    if (planted.length) {
+      await waitRipe(planted);
+      for (const index of planted) { await debugAimPlot(index); await tap('#interactBtn'); await sleep(120); }
+    }
+    const afterHarvest = await getState();
+    if (afterHarvest.orders[target.id].status !== 'active') {
+      console.log(`    · ${target.id} 操作期间过期，保留收获的花，改选下一张合法订单`);
+      continue;
+    }
+    await ensureActiveCustomer(target.id);
+    await debugAimCustomer(target.id);
+    await tap('#interactBtn');
+    await sleep(180);
+    const after = await getState();
+    if (after.orders[target.id].status === 'happy') {
+      console.log(`    · 手机版完成 ${target.id}「${after.orders[target.id].title}」 +${after.orders[target.id].reward} 金 +${after.orders[target.id].exp} 经验 → Lv.${after.level}`);
+      return after;
+    }
+  }
+  throw new Error('手机版连续三次未完成订单');
+}
+async function completeUntilTouch(predicate, mode, maxOrders = 8) {
+  let s = await getState();
+  for (let i = 0; i < maxOrders && !predicate(s); i++) s = await completeOneTouch(mode);
+  assert.ok(predicate(s), `手机版完成订单后仍未达标（completed=${s.stats.completed}, coins=${s.coins}, Lv.${s.level}）`);
+  return s;
 }
 
 /* ============================== 测试步骤 ============================== */
@@ -220,122 +340,170 @@ step('触屏滑动看四周：单指滑动视角更灵敏（右滑→向右看�
   await sleep(80);
 });
 
-step('触屏花种与互动键：点选小雏菊/薄荷种子卡；靠近花圃点右下「互动」种植（使用移动端就近辅助选取）', async () => {
-  await tap('.seed-card[data-plant="mint"]');
-  await sleep(100);
-  assert.equal(await evaluate('window.__flowerHouse.state.selectedSeed'), 'mint');
-  assert.equal(await evaluate(`document.querySelector('.seed-card[data-plant="mint"]').classList.contains('selected')`), true);
-  // 不把准星精确对准花圃，而是大致朝向它：互动键会用移动端的就近辅助选取目标
-  await evaluate(`(() => { const d=window.__flowerHouse; d.teleport(5.58, 0.15, {y:0}); d.lookAt(5.58, 0.95, 1.22); })()`);
-  await sleep(180);
-  const hoverBefore = await evaluate('window.__flowerHouse.ui.hover');
-  const readyBefore = await evaluate(`document.querySelector('#interactBtn').classList.contains('ready')`);
-  assert.equal(readyBefore, true, '有可互动目标时互动键应有 ready 呼吸光圈');
-  await tap('#interactBtn');
-  await sleep(180);
-  let s = await snap();
-  assert.equal(s.plots[0].crop && s.plots[0].crop.type, 'mint');
-  assert.equal(s.coins, 36);
-  console.log('    · 互动键种植前准星 hover：', JSON.stringify(hoverBefore || null));
-});
-
-step('手机版完整一份订单：种 2 薄荷 + 1 雏菊 → 等成熟 → 点互动键逐一收获 → 交给小猫茶师 +46 金', async () => {
-  // 第二朵薄荷：用互动键点在 1 号花圃
-  await debugAimPlot(1);
-  await tap('#interactBtn');
-  await sleep(150);
-  // 选雏菊：点小花种卡，再种在 2 号花圃
-  await tap('.seed-card[data-plant="daisy"]');
-  await sleep(100);
-  assert.equal(await evaluate('window.__flowerHouse.state.selectedSeed'), 'daisy');
-  await debugAimPlot(2);
-  await tap('#interactBtn');
-  await sleep(150);
-  let s = await snap();
-  assert.equal(s.plots[0].crop.type, 'mint'); assert.equal(s.plots[1].crop.type, 'mint'); assert.equal(s.plots[2].crop.type, 'daisy');
-  assert.equal(s.coins, 29);
-  await shot('05-landscape-planted');
-  await waitRipe([0, 1, 2]);
-  // 等三位客人走到花店（真实步行到店后才可交付）
-  await waitFor(async () => {
-    const active = await evaluate(`window.__flowerHouse.state.orders.tea.status === 'active'`);
-    return active;
-  }, 22000, 100, '茶师走进花店').catch(async () => {
-    await evaluate('window.__flowerHouse.setTimeScale(4)');
-    await waitFor(() => evaluate(`window.__flowerHouse.state.orders.tea.status === 'active'`), 15000, 80, '茶师到店');
-    await evaluate('window.__flowerHouse.setTimeScale(1)');
-  });
-  for (const i of [0, 1, 2]) {
-    await debugAimPlot(i);
-    await tap('#interactBtn');
-    await sleep(120);
-  }
-  s = await snap();
-  assert.equal(s.inventory.mint, 2); assert.equal(s.inventory.daisy, 1);
-  assert.equal(s.stats.harvested, 3);
-  await debugAimTea();
-  await tap('#interactBtn');
-  await sleep(180);
-  s = await snap();
-  assert.equal(s.orders.tea.status, 'happy');
-  assert.equal(s.coins, 75);
-  assert.equal(s.stats.completed, 1);
-  assert.equal(s.inventory.mint, 0); assert.equal(s.inventory.daisy, 0);
+step('手机版触屏种子卡与互动键：只用真实触摸完成随机订单到 Lv.2，经验升级与新花种解锁同步到 HUD', async () => {
+  const before = await getState();
+  const s = await completeUntilTouch(st => st.level >= 2, 'level', 5);
+  assert.ok(s.stats.completed >= 1);
+  assert.ok(s.coins > before.coins);
+  assert.ok(s.level >= 2 && s.unlocked.plants.includes('sunflower'));
+  assert.ok(s.unlocked.orders.every(id => D.ORDER_TEMPLATES[id].unlock.level <= s.level));
+  const info = await evaluate(`(() => ({
+    level:document.querySelector('#levelValue').textContent, exp:document.querySelector('#expValue').textContent,
+    badge:getComputedStyle(document.querySelector('#levelBadge')).display,
+    rect:(() => { const r=document.querySelector('#levelBadge').getBoundingClientRect(); return {t:r.top,b:r.bottom,l:r.left,r:r.right}; })(),
+    brand:(() => { const r=document.querySelector('.brand').getBoundingClientRect(); return {r:r.right}; })(),
+    stats:(() => { const r=document.querySelector('.stats').getBoundingClientRect(); return {l:r.left,r:r.right}; })(),
+    sunflowerLocked:document.querySelector('.seed-card[data-plant="sunflower"]').classList.contains('is-locked'),
+    roseLocked:document.querySelector('.seed-card[data-plant="rose"]').classList.contains('is-locked'),
+    roseLock:document.querySelector('.seed-card[data-plant="rose"] .seed-lock').textContent,
+    overflowX:document.documentElement.scrollWidth-innerWidth
+  }))()`);
+  assert.equal(info.badge, 'flex');
+  assert.equal(info.level, 'Lv.' + s.level);
+  assert.equal(info.exp, `${s.exp} / ${L.getExpNeeded(s)}`);
+  assert.ok(info.rect.t >= 0 && info.rect.b <= 390 && info.rect.r <= info.stats.l + 1, '等级条应在品牌与右侧统计之间');
+  assert.ok(info.rect.l >= info.brand.r - 1, '等级条不应压到品牌');
+  assert.equal(info.sunflowerLocked, false);
+  assert.equal(info.roseLocked, true);
+  assert.match(info.roseLock, /Lv\.7 解锁/);
+  assert.ok(info.overflowX <= 0, '手机版 HUD 加入等级条后仍不应横向溢出');
   await sleep(200);
-  await shot('06-landscape-delivered');
+  await shot('05-landscape-level2');
 });
 
-step('手机版装饰小铺：触摸「装饰小铺」→ 触碰青石小径 → 自动进入摆放（互动键变为「放下」、出现取消按钮）', async () => {
+step('手机版装饰小铺：触摸锁定商品只提示不扣款；触摸青石小径后进入摆放模式并触摸互动键放下 −12 金', async () => {
   await tap('#decorBtn');
-  await waitFor(() => evaluate('window.__flowerHouse.ui.shopOpen === true'), 1500, 40, '手机版装饰小铺打开');
+  await waitFor(() => evaluate('window.__flowerHouse.ui.shopOpen === true'), 2000, 40, '手机版装饰小铺打开');
   await sleep(220);
-  const info = await evaluate(`(() => { const p=document.querySelector('.shop-panel').getBoundingClientRect(); const cross=document.querySelector('#touchDpad').getBoundingClientRect(); return {display:getComputedStyle(document.querySelector('#decorShop')).display, w:p.width, h:p.height, top:p.top, bottom:p.bottom, cards:document.querySelectorAll('.decor-card').length, gridCols:getComputedStyle(document.querySelector('.decor-grid')).gridTemplateColumns.split(' ').length, shopCoins:document.querySelector('#shopCoins').textContent}; })()`);
+  const info = await evaluate(`(() => { const p=document.querySelector('.shop-panel').getBoundingClientRect(); const d=window.__flowerHouse, s=d.state;
+    return { display:getComputedStyle(document.querySelector('#decorShop')).display, w:p.width, h:p.height, top:p.top, bottom:p.bottom,
+      cards:document.querySelectorAll('.decor-card').length, gridCols:getComputedStyle(document.querySelector('.decor-grid')).gridTemplateColumns.split(' ').length,
+      rarities:[...document.querySelectorAll('.decor-rarity')].map(e=>e.textContent), shopCoins:document.querySelector('#shopCoins').textContent, coins:s.coins,
+      stoneLocked:document.querySelector('.decor-card[data-decor="steppingStone"]').classList.contains('is-locked'),
+      chimeLocked:document.querySelector('.decor-card[data-decor="windChime"]').classList.contains('is-locked'),
+      chimeBuy:document.querySelector('.decor-card[data-decor="windChime"] .decor-buy').textContent }; })()`);
   assert.equal(info.display, 'flex'); assert.equal(info.cards, 10); assert.equal(info.gridCols, 5);
-  assert.ok(info.top >= 0 && info.bottom <= 390); assert.equal(info.shopCoins, '75');
+  assert.ok(info.top >= 0 && info.bottom <= 390);
+  assert.equal(info.shopCoins, String(info.coins));
+  assert.deepEqual(info.rarities, D.DECOR_ORDER.map(id => D.RARITY[D.DECOR[id].rarity].name));
+  assert.equal(info.stoneLocked, false); assert.equal(info.chimeLocked, true); assert.equal(info.chimeBuy, 'Lv.10 解锁');
   await shot('07-landscape-decor-shop');
+  const beforeLocked = await getState();
+  await tap('.decor-card[data-decor="windChime"]');
+  await sleep(180);
+  assert.equal(await evaluate('window.__flowerHouse.ui.shopOpen'), true);
+  assert.equal(await evaluate('window.__flowerHouse.ui.placementType'), null);
+  assert.match(await evaluate(`document.querySelector('#toasts').innerText`), /尚未解锁/);
+  assert.equal((await getState()).coins, beforeLocked.coins);
+  const coinsBefore = beforeLocked.coins;
   await tap('.decor-card[data-decor="steppingStone"]');
-  await waitFor(() => evaluate(`window.__flowerHouse.ui.placementType === 'steppingStone' && window.__flowerHouse.ui.shopOpen === false`), 2000, 40, '手机版进入摆放模式');
-  const mode = await evaluate(`(() => ({ label:document.querySelector('#interactBtn .m-interact-label').textContent, cancelHidden:document.querySelector('#mobileCancelPlacementBtn').classList.contains('hidden'), cancelDisplay:getComputedStyle(document.querySelector('#mobileCancelPlacementBtn')).display, isPlacing:document.querySelector('#hud').classList.contains('is-placing'), sideActionsDisplay:getComputedStyle(document.querySelector('.side-actions')).display }))()`);
-  assert.equal(mode.label, '放下'); assert.equal(mode.cancelHidden, false); assert.equal(mode.cancelDisplay, 'flex'); assert.equal(mode.isPlacing, true); assert.equal(mode.sideActionsDisplay, 'none');
-  // 对准地面合法位置，出现绿色幽灵预览后，点互动键（此时为「放下」）
+  await waitFor(() => evaluate(`window.__flowerHouse.ui.placementType === 'steppingStone' && window.__flowerHouse.ui.shopOpen === false`), 2500, 40, '手机版进入摆放模式');
+  const mode = await evaluate(`(() => ({ label:document.querySelector('#interactBtn .m-interact-label').textContent, cancelHidden:document.querySelector('#mobileCancelPlacementBtn').classList.contains('hidden'), isPlacing:document.querySelector('#hud').classList.contains('is-placing') }))()`);
+  assert.equal(mode.label, '放下'); assert.equal(mode.cancelHidden, false); assert.equal(mode.isPlacing, true);
   await evaluate(`(() => { const d=window.__flowerHouse; d.teleport(8.7, 0.2, {y:0}); d.lookAt(8.75, 0.012, 1.5); })()`);
   await waitFor(async () => { const g = await evaluate('window.__flowerHouse.ui.ghost'); return g && g.hasPos && g.valid === true && g.x === 8.75 && g.z === 1.5; }, 2500, 40, '手机版绿色幽灵');
   await shot('08-landscape-placement');
   await tap('#interactBtn');
-  await waitFor(async () => (await snap()).placedDecor.length === 1, 2500, 50, '手机版放下青石小径');
-  const s = await snap();
-  assert.equal(s.coins, 63);
-  assert.equal(s.placedDecor[0].type, 'steppingStone'); assert.equal(s.placedDecor[0].x, 8.75); assert.equal(s.placedDecor[0].z, 1.5);
-  assert.equal(s.ui.placementType, null);
+  await waitFor(async () => (await getState()).placedDecor.length === 1, 2500, 50, '手机版放下青石小径');
+  const s = await getState();
+  assert.equal(s.coins, coinsBefore - 12);
+  assert.deepEqual(s.placedDecor[0], { type:'steppingStone', x:8.75, z:1.5, floor:0, uid:1 });
+  assert.equal(await evaluate('window.__flowerHouse.ui.placementType'), null);
   assert.equal(await evaluate(`document.querySelector('#interactBtn .m-interact-label').textContent`), '互动');
-  assert.equal(await evaluate(`document.querySelector('#mobileCancelPlacementBtn').classList.contains('hidden')`), true);
 });
 
-step('手机版取消摆放与收回装饰：触摸取消按钮退出摆放不扣钱；触摸「收回装饰」返还半价', async () => {
-  // 再开小铺选一个雏菊盆栽，只预览不放下，然后点「取消摆放」
+step('手机版取消摆放不扣钱；触摸收回装饰返还半价；重新购买并摆回青石小径', async () => {
   await tap('#decorBtn');
-  await waitFor(() => evaluate('window.__flowerHouse.ui.shopOpen === true'), 1500, 40, '手机版小铺再次打开');
+  await waitFor(() => evaluate('window.__flowerHouse.ui.shopOpen === true'), 2000, 40, '手机版小铺再次打开');
   await sleep(150);
   await tap('.decor-card[data-decor="daisyPot"]');
-  await waitFor(() => evaluate(`window.__flowerHouse.ui.placementType === 'daisyPot'`), 2000, 40, '进入雏菊盆栽摆放模式');
+  await waitFor(() => evaluate(`window.__flowerHouse.ui.placementType === 'daisyPot'`), 2500, 40, '进入雏菊盆栽摆放模式');
   await evaluate(`(() => { const d=window.__flowerHouse; d.teleport(8.7, 0.2, {y:0}); d.lookAt(8.75, 0.012, 1.5); })()`);
   await sleep(240);
-  const coinsBeforeCancel = (await snap()).coins;
+  const beforeCancel = await getState();
   await tap('#mobileCancelPlacementBtn');
-  await sleep(120);
-  let s = await snap();
-  assert.equal(s.ui.placementType, null); assert.equal(s.ui.ghost, null); assert.equal(s.placedDecor.length, 1);
-  assert.equal(s.coins, coinsBeforeCancel, '取消摆放不应扣款');
-  // 收回前面放下的青石小径：走到它面前，用中心准星看着它，点「收回装饰」
+  await sleep(130);
+  let s = await getState();
+  assert.equal(await evaluate('window.__flowerHouse.ui.placementType'), null); assert.equal(s.placedDecor.length, 1);
+  assert.equal(s.coins, beforeCancel.coins, '取消摆放不应扣款');
+  const coinsBeforeReclaim = s.coins;
   await evaluate(`(() => { const d=window.__flowerHouse; d.teleport(8.75, 0.45, {y:0}); d.lookAt(8.75, 0.04, 1.5); })()`);
   await sleep(250);
   await tap('#mobileReclaimBtn');
-  await waitFor(async () => (await snap()).placedDecor.length === 0, 2500, 50, '手机版收回青石小径');
-  s = await snap();
-  assert.equal(s.coins, 69);
-  const toast = await evaluate(`document.querySelector('#toasts').innerText`);
-  assert.match(toast, /收回「青石小径」/);
+  await waitFor(async () => (await getState()).placedDecor.length === 0, 2500, 50, '手机版收回青石小径');
+  s = await getState();
+  assert.equal(s.coins, coinsBeforeReclaim + 6);
+  assert.match(await evaluate(`document.querySelector('#toasts').innerText`), /收回「青石小径」/);
+  // 重新购买并摆回：扩建目标需要至少一件装饰。
+  const beforeRebuyCoins = s.coins;
+  await tap('#decorBtn');
+  await waitFor(() => evaluate('window.__flowerHouse.ui.shopOpen === true'), 2000, 40, '手机版小铺重开');
+  await sleep(140);
+  await tap('.decor-card[data-decor="steppingStone"]');
+  await waitFor(() => evaluate(`window.__flowerHouse.ui.placementType === 'steppingStone'`), 2500, 40, '手机版再次摆放');
+  await evaluate(`(() => { const d=window.__flowerHouse; d.teleport(8.7, 0.2, {y:0}); d.lookAt(8.75, 0.012, 1.5); })()`);
+  await waitFor(async () => { const g = await evaluate('window.__flowerHouse.ui.ghost'); return g && g.hasPos && g.valid === true && g.x === 8.75 && g.z === 1.5; }, 2500, 40, '手机版再次绿色幽灵');
+  await tap('#interactBtn');
+  await waitFor(async () => (await getState()).placedDecor.length === 1, 2500, 50, '手机版第二次放下青石小径');
+  s = await getState();
+  assert.equal(s.coins, beforeRebuyCoins - 12);
+  assert.equal(s.placedDecor[0].uid, 2);
   await shot('09-landscape-after-reclaim');
+});
+
+step('手机版自动存档与继续经营：暂停时落盘，刷新不在关闭期间生长/耗耐心，触屏继续恢复等级/身份/订单/装饰', async () => {
+  await tap('#mobilePauseBtn');
+  await waitFor(() => evaluate(`window.__flowerHouse.state.phase === 'paused'`), 2000, 30, '手机版保存前暂停');
+  const paused = await getState();
+  await sleep(250);
+  const frozen = await getState();
+  assert.equal(frozen.time, paused.time, '暂停时游戏时间冻结');
+  const saved = await savedStateMobile();
+  assert.ok(saved && saved.phase === 'paused');
+  assert.equal(saved.level, paused.level); assert.equal(saved.coins, paused.coins);
+  assert.deepEqual(saved.customerIdentities, paused.customerIdentities);
+  assert.equal(saved.placedDecor.length, 1);
+  assert.ok(saved.orders && saved.orders.painter.need, '当前订单快照随存档保存');
+  await reloadAndWaitMobile();
+  const startInfo = await evaluate(`(() => {
+    const c=document.querySelector('.start-card').getBoundingClientRect();
+    return { phase:window.__flowerHouse.state.phase,
+      startVisible:!document.querySelector('#startScreen').classList.contains('hidden'),
+      continueHidden:document.querySelector('#continueBtn').classList.contains('hidden'),
+      startText:document.querySelector('#startBtn').textContent,
+      summary:document.querySelector('#saveSummary').textContent,
+      noticeHidden:document.querySelector('#saveNotice').classList.contains('hidden'),
+      card:{l:c.left,t:c.top,r:c.right,b:c.bottom}, w:innerWidth, h:innerHeight,
+      overflowX:document.documentElement.scrollWidth-innerWidth, overflowY:document.documentElement.scrollHeight-innerHeight };
+  })()`);
+  assert.equal(startInfo.phase, 'start');
+  assert.equal(startInfo.startVisible, true); assert.equal(startInfo.continueHidden, false);
+  assert.equal(startInfo.startText, '重新开始');
+  assert.match(startInfo.summary, new RegExp(`Lv\\.${saved.level}`));
+  assert.ok(startInfo.summary.includes(`${saved.coins} 金`));
+  assert.equal(startInfo.noticeHidden, true);
+  assert.ok(startInfo.card.l >= 0 && startInfo.card.t >= 0 && startInfo.card.r <= startInfo.w && startInfo.card.b <= startInfo.h, '带存档按钮/摘要的手机开始卡应完整落在 844×390 视口内');
+  assert.ok(startInfo.overflowX <= 0 && startInfo.overflowY <= 0, '手机开始界面不应滚动溢出');
+  await shot('14-landscape-continue');
+  await sleep(600);
+  const whileAway = await savedStateMobile();
+  assert.equal(whileAway.time, saved.time);
+  assert.equal(whileAway.placedDecor.length, saved.placedDecor.length);
+  assert.deepEqual(whileAway.customerIdentities, saved.customerIdentities);
+  assert.equal((await getState()).phase, 'start');
+  await tap('#continueBtn');
+  await waitFor(() => evaluate(`window.__flowerHouse.state.phase === 'playing'`), 4000, 40, '手机版继续经营进入 playing');
+  const restored = await getState();
+  for (const key of ['coins', 'level', 'exp', 'totalExp', 'unlocked', 'inventory', 'placedDecor', 'expanded', 'stats', 'customerIdentities']) {
+    assert.deepEqual(restored[key], saved[key], '手机版读档恢复 ' + key);
+  }
+  for (const id of D.CUSTOMER_ORDER) {
+    for (const k of ['templateId', 'title', 'need', 'reward', 'patience', 'exp', 'rarity', 'status']) assert.deepEqual(restored.orders[id][k], saved.orders[id][k], `手机版 ${id}.${k}`);
+    assert.ok(Math.abs(restored.orders[id].timer - saved.orders[id].timer) < 0.8, id + ' 剩余耐心连续恢复');
+  }
+  assert.equal(await evaluate(`document.querySelector('#startScreen').classList.contains('hidden')`), true);
+  assert.equal(await evaluate(`document.querySelector('#hud').classList.contains('hidden')`), false);
+  assert.equal(restored.placedDecor[0].type, 'steppingStone');
 });
 
 step('手机版暂停：触摸右上角暂停按钮 → 花店暂停中 → 触摸「继续经营」恢复', async () => {

@@ -793,3 +793,78 @@ html.mobile-build.force-landscape .decor-card { min-height: 0; }
 html.mobile-build.force-landscape .prompt { max-width: min(440px, 86vh); }
 html.mobile-build.force-landscape .toasts { top: 94px; max-width: 70vh; }
 html.mobile-build.force-landscape .pause-card { width: min(340px, 88vh); }
+
+/* ============================== 等级 / 经验 / 稀有度 / 解锁态 ============================== */
+.level-badge {
+  flex: none; display: flex; align-items: center; gap: 5px; height: 42px; padding: 0 11px;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(160deg, #fffbe9, #edfbef);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 #fff;
+  color: #5b4035; white-space: nowrap;
+}
+.level-star { font-size: 15px; line-height: 1; }
+.level-badge b { font-size: 13px; font-weight: 900; color: #76542f; }
+.level-track { display: block; width: 38px; height: 6px; border-radius: 999px; overflow: hidden; background: #eadfca; }
+.level-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffc46b, #ff9eb6); transition: width 0.35s ease; }
+.level-exp { font-size: 9.5px; font-weight: 800; color: #93735c; font-variant-numeric: tabular-nums; }
+.level-badge.max-level { background: linear-gradient(160deg, #fff3bf, #ffe5a0); }
+.level-badge.max-level .level-exp { color: #9b6223; }
+
+.rarity-common { background: #e7f0e9; color: #527669; }
+.rarity-rare { background: #e2eff8; color: #3f7099; }
+.rarity-epic { background: #eee5fa; color: #7a54ae; }
+.rarity-treasure { background: #fff0c9; color: #9f6418; }
+
+.seed-card .seed-rarity { position: absolute; left: 24px; top: 4px; padding: 1px 4px; border-radius: 5px; font-size: 8px; line-height: 1.25; font-weight: 900; letter-spacing: 0; }
+.seed-card .seed-lock { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; color: #8a7565; }
+.seed-card .seed-lock b { font-size: 18px; line-height: 1; }
+.seed-card .seed-lock em { font-style: normal; font-size: 8px; font-weight: 800; line-height: 1.2; padding: 0 2px; }
+.seed-card.is-locked { filter: saturate(0.45); background: linear-gradient(165deg, #f7efe6, #eddfd1); border-color: rgba(160, 139, 120, 0.3); cursor: not-allowed; }
+.seed-card.is-locked:hover { transform: none; }
+.seed-card.is-locked .seed-key, .seed-card.is-locked .seed-emoji, .seed-card.is-locked .seed-name,
+.seed-card.is-locked .seed-cost, .seed-card.is-locked .seed-rarity { display: none; }
+.seed-card.is-locked .seed-lock { display: flex; }
+
+.decor-rarity { margin-left: auto; flex: none; padding: 1px 5px; border-radius: 6px; font-size: 8px; line-height: 1.4; font-weight: 900; white-space: nowrap; }
+.decor-card.is-locked { opacity: 0.72; filter: saturate(0.55); cursor: not-allowed; background: linear-gradient(180deg, #fbf1e6, #f4e7d9); }
+.decor-card.is-locked:hover { transform: none; border-color: #f0dcc8; box-shadow: 0 5px 11px rgba(103, 71, 50, 0.08), inset 0 1px 0 #fff; }
+.decor-card.is-locked .decor-name::before { content: "🔒 "; }
+.decor-card.is-locked .decor-buy { background: #c8b7a8; box-shadow: 0 2px 0 #b09c8c; color: #fffaf2; }
+
+.order-title { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 4px; }
+.order-rarity { padding: 0 4px; border-radius: 5px; font-size: 8px; line-height: 1.55; font-weight: 800; }
+.prompt.customer.good, .prompt.customer.warn { border-color: var(--customer-accent, #ffd6e0); }
+
+.start-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 18px 0 13px; }
+.start-actions .start-btn { margin: 0; }
+.start-btn.is-restart {
+  min-width: 202px; padding: 11px 30px 12px; font-size: 20px; color: #765240;
+  background: linear-gradient(180deg, #fff7e8 0%, #ffe4bd 100%);
+  text-shadow: none;
+  box-shadow: 0 6px 0 #d8ad85, 0 10px 20px rgba(136, 95, 65, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+.start-btn.is-restart:hover { filter: brightness(1.02); }
+.start-btn.is-restart:active { box-shadow: 0 2px 0 #d8ad85, 0 5px 12px rgba(136, 95, 65, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.start-save-summary { margin: 6px 0 0; font-size: 12px; line-height: 1.55; font-weight: 700; color: #7d6151; }
+.start-save-notice { max-width: 480px; margin: 8px auto 0; padding: 7px 14px; border-radius: 12px; background: rgba(255, 229, 190, 0.68); border: 1px solid #ffdca8; color: #956038; font-size: 11px; line-height: 1.6; font-weight: 600; }
+.start-btn.needs-confirm { background: linear-gradient(180deg, #ffd4bd, #ffb18f 55%, #ff9d79); box-shadow: 0 6px 0 #d27a5d, 0 10px 20px rgba(136, 75, 48, 0.23), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+
+.mobile-build .level-badge { height: 34px; padding: 0 7px; gap: 3px; border-radius: 12px; box-shadow: 0 5px 12px rgba(80, 50, 38, 0.15), inset 0 1px 0 #fff; }
+.mobile-build .level-star { font-size: 12px; }
+.mobile-build .level-badge b { font-size: 12px; }
+.mobile-build .level-track { width: 24px; height: 5px; }
+.mobile-build .level-exp { font-size: 9px; }
+.mobile-build .seed-card .seed-rarity { left: 3px; top: 2px; padding: 0 2px; border-radius: 4px; font-size: 6.5px; }
+.mobile-build .seed-card .seed-lock b { font-size: 16px; }
+.mobile-build .seed-card .seed-lock em { max-width: 48px; font-size: 7px; }
+.mobile-build .decor-top { gap: 3px; }
+.mobile-build .decor-rarity { padding: 0 3px; border-radius: 4px; font-size: 7px; }
+.mobile-build .decor-card.is-locked .decor-name::before { content: ""; }
+.mobile-build .decor-buy { padding-left: 6px; padding-right: 6px; }
+.mobile-build .order-reward em { white-space: normal; height: auto; min-height: 8px; line-height: 1.15; max-width: 74px; }
+.mobile-build .start-actions { margin: 12px 0 5px; gap: 7px; }
+.mobile-build .start-actions .start-btn { margin: 0; }
+.mobile-build .start-btn.is-restart { min-width: 170px; padding: 8px 24px 9px; font-size: 16px; box-shadow: 0 4px 0 #d8ad85, 0 7px 14px rgba(136, 95, 65, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.55); }
+.mobile-build .start-save-summary { margin-top: 4px; font-size: 10px; }
+.mobile-build .start-save-notice { max-width: 310px; margin-top: 4px; padding: 5px 10px; font-size: 9.5px; }
+html.mobile-build.force-landscape .start-actions .start-btn { margin: 0; }

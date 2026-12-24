@@ -811,6 +811,81 @@ html.mobile-build.force-landscape .prompt { max-width: min(440px, 86vh); }
 html.mobile-build.force-landscape .toasts { top: 94px; max-width: 70vh; }
 html.mobile-build.force-landscape .pause-card { width: min(340px, 88vh); }
 
+/* ============================== 等级 / 经验 / 稀有度 / 解锁态 ============================== */
+.level-badge {
+  flex: none; display: flex; align-items: center; gap: 5px; height: 42px; padding: 0 11px;
+  border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(160deg, #fffbe9, #edfbef);
+  box-shadow: var(--shadow-soft), inset 0 1px 0 #fff;
+  color: #5b4035; white-space: nowrap;
+}
+.level-star { font-size: 15px; line-height: 1; }
+.level-badge b { font-size: 13px; font-weight: 900; color: #76542f; }
+.level-track { display: block; width: 38px; height: 6px; border-radius: 999px; overflow: hidden; background: #eadfca; }
+.level-track i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ffc46b, #ff9eb6); transition: width 0.35s ease; }
+.level-exp { font-size: 9.5px; font-weight: 800; color: #93735c; font-variant-numeric: tabular-nums; }
+.level-badge.max-level { background: linear-gradient(160deg, #fff3bf, #ffe5a0); }
+.level-badge.max-level .level-exp { color: #9b6223; }
+
+.rarity-common { background: #e7f0e9; color: #527669; }
+.rarity-rare { background: #e2eff8; color: #3f7099; }
+.rarity-epic { background: #eee5fa; color: #7a54ae; }
+.rarity-treasure { background: #fff0c9; color: #9f6418; }
+
+.seed-card .seed-rarity { position: absolute; left: 24px; top: 4px; padding: 1px 4px; border-radius: 5px; font-size: 8px; line-height: 1.25; font-weight: 900; letter-spacing: 0; }
+.seed-card .seed-lock { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: 1px; text-align: center; color: #8a7565; }
+.seed-card .seed-lock b { font-size: 18px; line-height: 1; }
+.seed-card .seed-lock em { font-style: normal; font-size: 8px; font-weight: 800; line-height: 1.2; padding: 0 2px; }
+.seed-card.is-locked { filter: saturate(0.45); background: linear-gradient(165deg, #f7efe6, #eddfd1); border-color: rgba(160, 139, 120, 0.3); cursor: not-allowed; }
+.seed-card.is-locked:hover { transform: none; }
+.seed-card.is-locked .seed-key, .seed-card.is-locked .seed-emoji, .seed-card.is-locked .seed-name,
+.seed-card.is-locked .seed-cost, .seed-card.is-locked .seed-rarity { display: none; }
+.seed-card.is-locked .seed-lock { display: flex; }
+
+.decor-rarity { margin-left: auto; flex: none; padding: 1px 5px; border-radius: 6px; font-size: 8px; line-height: 1.4; font-weight: 900; white-space: nowrap; }
+.decor-card.is-locked { opacity: 0.72; filter: saturate(0.55); cursor: not-allowed; background: linear-gradient(180deg, #fbf1e6, #f4e7d9); }
+.decor-card.is-locked:hover { transform: none; border-color: #f0dcc8; box-shadow: 0 5px 11px rgba(103, 71, 50, 0.08), inset 0 1px 0 #fff; }
+.decor-card.is-locked .decor-name::before { content: "🔒 "; }
+.decor-card.is-locked .decor-buy { background: #c8b7a8; box-shadow: 0 2px 0 #b09c8c; color: #fffaf2; }
+
+.order-title { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 4px; }
+.order-rarity { padding: 0 4px; border-radius: 5px; font-size: 8px; line-height: 1.55; font-weight: 800; }
+.prompt.customer.good, .prompt.customer.warn { border-color: var(--customer-accent, #ffd6e0); }
+
+.start-actions { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 18px 0 13px; }
+.start-actions .start-btn { margin: 0; }
+.start-btn.is-restart {
+  min-width: 202px; padding: 11px 30px 12px; font-size: 20px; color: #765240;
+  background: linear-gradient(180deg, #fff7e8 0%, #ffe4bd 100%);
+  text-shadow: none;
+  box-shadow: 0 6px 0 #d8ad85, 0 10px 20px rgba(136, 95, 65, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.55);
+}
+.start-btn.is-restart:hover { filter: brightness(1.02); }
+.start-btn.is-restart:active { box-shadow: 0 2px 0 #d8ad85, 0 5px 12px rgba(136, 95, 65, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.start-save-summary { margin: 6px 0 0; font-size: 12px; line-height: 1.55; font-weight: 700; color: #7d6151; }
+.start-save-notice { max-width: 480px; margin: 8px auto 0; padding: 7px 14px; border-radius: 12px; background: rgba(255, 229, 190, 0.68); border: 1px solid #ffdca8; color: #956038; font-size: 11px; line-height: 1.6; font-weight: 600; }
+.start-btn.needs-confirm { background: linear-gradient(180deg, #ffd4bd, #ffb18f 55%, #ff9d79); box-shadow: 0 6px 0 #d27a5d, 0 10px 20px rgba(136, 75, 48, 0.23), inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+
+.mobile-build .level-badge { height: 34px; padding: 0 7px; gap: 3px; border-radius: 12px; box-shadow: 0 5px 12px rgba(80, 50, 38, 0.15), inset 0 1px 0 #fff; }
+.mobile-build .level-star { font-size: 12px; }
+.mobile-build .level-badge b { font-size: 12px; }
+.mobile-build .level-track { width: 24px; height: 5px; }
+.mobile-build .level-exp { font-size: 9px; }
+.mobile-build .seed-card .seed-rarity { left: 3px; top: 2px; padding: 0 2px; border-radius: 4px; font-size: 6.5px; }
+.mobile-build .seed-card .seed-lock b { font-size: 16px; }
+.mobile-build .seed-card .seed-lock em { max-width: 48px; font-size: 7px; }
+.mobile-build .decor-top { gap: 3px; }
+.mobile-build .decor-rarity { padding: 0 3px; border-radius: 4px; font-size: 7px; }
+.mobile-build .decor-card.is-locked .decor-name::before { content: ""; }
+.mobile-build .decor-buy { padding-left: 6px; padding-right: 6px; }
+.mobile-build .order-reward em { white-space: normal; height: auto; min-height: 8px; line-height: 1.15; max-width: 74px; }
+.mobile-build .start-actions { margin: 12px 0 5px; gap: 7px; }
+.mobile-build .start-actions .start-btn { margin: 0; }
+.mobile-build .start-btn.is-restart { min-width: 170px; padding: 8px 24px 9px; font-size: 16px; box-shadow: 0 4px 0 #d8ad85, 0 7px 14px rgba(136, 95, 65, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.55); }
+.mobile-build .start-save-summary { margin-top: 4px; font-size: 10px; }
+.mobile-build .start-save-notice { max-width: 310px; margin-top: 4px; padding: 5px 10px; font-size: 9.5px; }
+html.mobile-build.force-landscape .start-actions .start-btn { margin: 0; }
+
 </style>
 </head>
 <body>
@@ -840,6 +915,13 @@ html.mobile-build.force-landscape .pause-card { width: min(340px, 88vh); }
             <span class="goal-dot">2</span>
             <span>扩建二层阳光花房</span>
           </div>
+        </div>
+
+        <div class="level-badge" id="levelBadge" title="完成有效订单获得经验；升级后永久解锁新花种、新装饰与新订单">
+          <span class="level-star" aria-hidden="true">⭐</span>
+          <b id="levelValue">Lv.1</b>
+          <span class="level-track" aria-hidden="true"><i id="expFill"></i></span>
+          <span class="level-exp" id="expValue">0 / 4</span>
         </div>
 
         <div class="stats" aria-label="经营数据">
@@ -950,7 +1032,12 @@ html.mobile-build.force-landscape .pause-card { width: min(340px, 88vh); }
           <span>🎀 10 件装饰</span>
           <span>🏡 二层阳光花房</span>
         </div>
-        <button id="startBtn" class="btn-primary start-btn" type="button" autofocus>开始经营</button>
+        <div class="start-actions">
+          <button id="continueBtn" class="btn-primary start-btn continue-btn hidden" type="button">继续经营</button>
+          <button id="startBtn" class="btn-primary start-btn" type="button" autofocus>开始经营</button>
+        </div>
+        <p id="saveSummary" class="start-save-summary hidden"></p>
+        <p id="saveNotice" class="start-save-notice hidden" role="status"></p>
         <div class="start-controls">
           <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
           <span><kbd>鼠标</kbd> 第一人称视角</span>
@@ -1039,6 +1126,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 (function (root) {
   'use strict';
 
+  const LEVEL_THRESHOLDS = [4, 6, 10, 12, 16, 20, 26, 32, 40];
+  const MAX_LEVEL = LEVEL_THRESHOLDS.length + 1;
+  const RARITY_ORDER = ['common', 'rare', 'epic', 'treasure'];
+  // 累计经验：每个需求单位按它所属花种的稀有度累加（数量 × 该花种经验）。
+  const RARITY = {
+    common: { id: 'common', name: '普通', exp: 1, color: '#7fa298' },
+    rare: { id: 'rare', name: '稀有', exp: 2, color: '#5b91bd' },
+    epic: { id: 'epic', name: '罕见', exp: 3, color: '#9a72c9' },
+    treasure: { id: 'treasure', name: '珍藏', exp: 6, color: '#d79a37' }
+  };
+  const ORDER_BALANCE = {
+    reward: { materialCost: 3.4, maxGrowTime: 0.9, quantity: 4 },
+    patience: { base: 35, materialCost: 1.2, maxGrowTime: 2.5, quantity: 16 }
+  };
   const GAME = {
     title: '苔光花屋',
     streetName: '铃兰街',
@@ -1049,8 +1150,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     orderHappyTime: 1.9,
     orderAfterHappyAway: 1.3,
     emergencyCoins: 5,
-    refundRate: 0.5
+    refundRate: 0.5,
+    maxLevel: MAX_LEVEL,
+    levelThresholds: LEVEL_THRESHOLDS
   };
+  // 所有解锁条件都在数据配置里；逻辑层只读取 condition.type / level。
+  function unlockAt(level) {
+    return { type: 'level', level, text: level <= 1 ? 'Lv.1 初始开放' : `Lv.${level} 解锁` };
+  }
 
   /* ---------------------------- 5 种花 ---------------------------- */
   const PLANT_ORDER = ['daisy', 'mint', 'sunflower', 'tulip', 'rose'];
@@ -1058,55 +1165,156 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     daisy: {
       id: 'daisy', name: '小雏菊', cost: 3, growTime: 6, emoji: '🌼',
       color: '#fff6dc', accent: '#ffd15c', stem: '#7bbf73',
+      rarity: 'common', unlock: unlockAt(1),
       desc: '圆乎乎的小雏菊，新手也能轻松养好'
     },
     mint: {
       id: 'mint', name: '薄荷', cost: 4, growTime: 9, emoji: '🌿',
       color: '#8bd6a5', accent: '#c7b2ff', stem: '#5baf7e',
-      desc: '清凉的香气，茶师茯苓的挚爱'
+      rarity: 'common', unlock: unlockAt(1),
+      desc: '清凉的香气，是茶师们的心头好'
     },
     sunflower: {
       id: 'sunflower', name: '向日葵', cost: 5, growTime: 12, emoji: '🌻',
       color: '#ffd54f', accent: '#8d5a3c', stem: '#6cb35f',
+      rarity: 'rare', unlock: unlockAt(2),
       desc: '金灿灿的大花盘，像把太阳搬进花房'
     },
     tulip: {
       id: 'tulip', name: '郁金香', cost: 8, growTime: 16, emoji: '🌷',
       color: '#ff9ab5', accent: '#ff6f91', stem: '#72b86c',
+      rarity: 'epic', unlock: unlockAt(4),
       desc: '娇艳的杯状花，画家的灵感来源'
     },
     rose: {
       id: 'rose', name: '玫瑰', cost: 11, growTime: 24, emoji: '🌹',
       color: '#ff7796', accent: '#d94d77', stem: '#5ba56a',
+      rarity: 'treasure', unlock: unlockAt(7),
       desc: '层层叠叠的玫瑰，要耐心等它慢慢盛开'
     }
   };
 
-  /* --------------------------- 3 位客人 --------------------------- */
+  /* --------------------------- 3 类客人职业模板 --------------------------- */
   const CUSTOMER_ORDER = ['painter', 'baker', 'tea'];
   const CUSTOMERS = {
     painter: {
-      id: 'painter', name: '阿蕨', role: '小兔画家', species: 'rabbit', emoji: '🐰',
-      title: '晨光写生', need: { daisy: 2, tulip: 1 },
-      baseReward: 56, basePatience: 135,
+      id: 'painter', role: '小兔画家', species: 'rabbit', emoji: '🐰',
       color: '#8ed8cf', accent: '#ffd9a0',
-      quote: '想把铃兰街的晨光，画进带着花香的水彩里。'
+      colorSlots: ['top', 'topDark', 'apron', 'apronDetail', 'hat', 'hatDark', 'accent'],
+      quote: '想把铃兰街的好风景，画进带着花香的水彩里。'
     },
     baker: {
-      id: 'baker', name: '麦穗', role: '柴犬面包师', species: 'dog', emoji: '🐶',
-      title: '田园花篮', need: { sunflower: 2, rose: 1 },
-      baseReward: 96, basePatience: 170,
+      id: 'baker', role: '柴犬面包师', species: 'dog', emoji: '🐶',
       color: '#ffd18a', accent: '#e8a35e',
+      colorSlots: ['top', 'topDark', 'hat', 'hatDark', 'accent'],
       quote: '刚出炉的田园面包，想配一篮暖洋洋的花。'
     },
     tea: {
-      id: 'tea', name: '茯苓', role: '小猫茶师', species: 'cat', emoji: '🐱',
-      title: '薄荷下午茶', need: { mint: 2, daisy: 1 },
-      baseReward: 46, basePatience: 120,
+      id: 'tea', role: '小猫茶师', species: 'cat', emoji: '🐱',
       color: '#b8e3c7', accent: '#8dbb9c',
+      colorSlots: ['top', 'topDark', 'apron', 'apronDetail', 'hat', 'hatDark', 'accent'],
       quote: '一壶薄荷茶，再配一朵小雏菊，就是完美的下午。'
     }
   };
+
+  /* --------------------- 客人随机身份：姓名库 / 配色库 --------------------- */
+  const CUSTOMER_SURNAMES = [
+    '林', '桃', '苏', '云', '茶', '栗', '糖', '白', '叶', '禾',
+    '星', '杏', '桂', '松', '梅', '鹿', '花', '月', '竹', '柳',
+    '橘', '蓝', '麦', '莓', '柿', '樱', '柚', '枫', '榆', '荷'
+  ];
+  const CUSTOMER_GIVEN_NAMES = [
+    '小满', '团子', '栗子', '豆包', '米糕', '茶茶', '包子', '桃酥',
+    '奶糖', '云朵', '布丁', '米粒', '小葵', '阿福', '麻薯', '汤圆',
+    '杏仁', '小豆', '豆沙', '芋泥', '青团', '花卷', '麦芽', '芽芽',
+    '小柚', '糯米', '豆乳', '小橘', '蜂蜜', '饼干', '果酱', '小铃'
+  ];
+  // 只替换这些协调色板里的指定色块，不随机动物本身的毛色、眼睛与五官颜色。
+  const CUSTOMER_PALETTES = [
+    { id: 'mintCream', name: '薄荷奶油', top: '#74bfb6', topDark: '#549e96', apron: '#fff5e6', apronDetail: '#ffe0b5', hat: '#ec8ca3', hatDark: '#c96880', accent: '#ffd374' },
+    { id: 'peachMilk', name: '蜜桃牛奶', top: '#f2a487', topDark: '#d98266', apron: '#fff4e5', apronDetail: '#ffd8b8', hat: '#f6b3c8', hatDark: '#da7f9b', accent: '#ffe08a' },
+    { id: 'lavenderHoney', name: '薰衣草蜂蜜', top: '#a997df', topDark: '#8773c2', apron: '#fff6e8', apronDetail: '#f3dcc2', hat: '#ffd06b', hatDark: '#dbaa4e', accent: '#ffe58d' },
+    { id: 'skyButter', name: '晴空黄油', top: '#75b7d5', topDark: '#5595b2', apron: '#fff7e7', apronDetail: '#ffe1ad', hat: '#f6c35a', hatDark: '#cfa348', accent: '#ffb1c4' },
+    { id: 'sageRose', name: '鼠尾草玫瑰', top: '#8fc8a0', topDark: '#6aa17c', apron: '#fff3e3', apronDetail: '#efd9be', hat: '#f2a6b7', hatDark: '#d47f96', accent: '#f4d873' },
+    { id: 'berryCream', name: '莓果奶油', top: '#d686a7', topDark: '#ac5f81', apron: '#fff8f0', apronDetail: '#f3dccd', hat: '#8fd8c7', hatDark: '#64b2a2', accent: '#ffe494' },
+    { id: 'cocoaButter', name: '可可黄油', top: '#bd8d69', topDark: '#986d4e', apron: '#fff4de', apronDetail: '#f2d9ad', hat: '#ffd16e', hatDark: '#daa74a', accent: '#84caba' },
+    { id: 'cloudBlue', name: '云朵蓝', top: '#8cadd8', topDark: '#6e8bb9', apron: '#fff7ef', apronDetail: '#dfe7f4', hat: '#f4bfd0', hatDark: '#d58ea4', accent: '#f8d975' },
+    { id: 'cherrySoda', name: '樱桃汽水', top: '#e28192', topDark: '#bb5d70', apron: '#fff3e4', apronDetail: '#ffd1b7', hat: '#9ed8cc', hatDark: '#70afa5', accent: '#ffe27f' },
+    { id: 'matchaApricot', name: '抹茶杏子', top: '#98bd76', topDark: '#749758', apron: '#fff6e6', apronDetail: '#f0d9b0', hat: '#f3b486', hatDark: '#d68a5c', accent: '#ffd86b' },
+    { id: 'lemonLilac', name: '柠檬丁香', top: '#e3c55f', topDark: '#b99d45', apron: '#fff9ee', apronDetail: '#f1dfc3', hat: '#c5a8e8', hatDark: '#9f82c4', accent: '#ffa0b7' },
+    { id: 'rosewoodMint', name: '玫瑰木薄荷', top: '#b98b9e', topDark: '#936a7f', apron: '#f9f5e7', apronDetail: '#ead9c3', hat: '#92d3bd', hatDark: '#69ad98', accent: '#ffd676' }
+  ];
+  const DEFAULT_CUSTOMER_PALETTE_ID = CUSTOMER_PALETTES[0].id;
+
+  /* --------------------------- 随机订单模板 ---------------------------
+   * 每张模板包含：适用客人、标题、所需花种及数量、奖励/耐心（由材料 / 最大生长时间 /
+   * 数量算出的基础值，少数旧版经典订单保留原值）、等级解锁条件、权重与稀有度。
+   * 点单经验不按整单稀有度给，而是把每个需求单位的花种稀有度经验累加：
+   *   小雏菊/薄荷（普通）1、向日葵（稀有）2、郁金香（罕见）3、玫瑰（珍藏）6。
+   */
+  const ORDER_SOURCE = [
+    { id: 'painter_dew_daisy', customerId: 'painter', title: '露珠小雏菊', need: { daisy: 2 }, unlockLevel: 1, weight: 50, fallback: true },
+    { id: 'painter_mint_sketch', customerId: 'painter', title: '薄荷色线稿', need: { mint: 2, daisy: 1 }, unlockLevel: 1, weight: 42 },
+    { id: 'painter_sunny_sketch', customerId: 'painter', title: '向日葵速写', need: { sunflower: 1, daisy: 1 }, unlockLevel: 2, weight: 38 },
+    { id: 'painter_sunflower_field', customerId: 'painter', title: '阳光花田', need: { sunflower: 2, mint: 1 }, unlockLevel: 3, weight: 30 },
+    { id: 'painter_dawn', customerId: 'painter', title: '晨光写生', need: { daisy: 2, tulip: 1 }, unlockLevel: 4, weight: 36, reward: 56, patience: 135, classic: true },
+    { id: 'painter_gold_table', customerId: 'painter', title: '金色桌布', need: { sunflower: 1, tulip: 1, daisy: 1 }, unlockLevel: 6, weight: 26 },
+    { id: 'painter_rose_study', customerId: 'painter', title: '玫瑰写生', need: { rose: 1, daisy: 2 }, unlockLevel: 7, weight: 28 },
+    { id: 'painter_sunset_bouquet', customerId: 'painter', title: '晚霞花束', need: { tulip: 1, rose: 1 }, unlockLevel: 8, weight: 22 },
+    { id: 'painter_masterpiece', customerId: 'painter', title: '春日大作', need: { rose: 1, tulip: 1, sunflower: 1, mint: 1 }, unlockLevel: 10, weight: 16 },
+
+    { id: 'baker_butter_daisy', customerId: 'baker', title: '黄油雏菊饼', need: { daisy: 2 }, unlockLevel: 1, weight: 50, fallback: true },
+    { id: 'baker_mint_scone', customerId: 'baker', title: '薄荷司康', need: { mint: 2, daisy: 1 }, unlockLevel: 1, weight: 40 },
+    { id: 'baker_sunflower_bread', customerId: 'baker', title: '葵花籽面包', need: { sunflower: 2, daisy: 1 }, unlockLevel: 2, weight: 34 },
+    { id: 'baker_tulip_tart', customerId: 'baker', title: '郁金香果挞', need: { tulip: 1, daisy: 1, mint: 1 }, unlockLevel: 4, weight: 32 },
+    { id: 'baker_tea_bread', customerId: 'baker', title: '花茶面包篮', need: { sunflower: 1, tulip: 1, mint: 1 }, unlockLevel: 5, weight: 26 },
+    { id: 'baker_honey_braid', customerId: 'baker', title: '蜂蜜麦香环', need: { sunflower: 2, tulip: 1 }, unlockLevel: 6, weight: 24 },
+    { id: 'baker_classic_basket', customerId: 'baker', title: '田园花篮', need: { sunflower: 2, rose: 1 }, unlockLevel: 7, weight: 34, reward: 96, patience: 170, classic: true },
+    { id: 'baker_rose_bun', customerId: 'baker', title: '玫瑰果酱卷', need: { rose: 1, daisy: 1 }, unlockLevel: 8, weight: 24 },
+    { id: 'baker_grand_feast', customerId: 'baker', title: '铃兰街大餐篮', need: { rose: 2, sunflower: 2 }, unlockLevel: 9, weight: 16 },
+
+    { id: 'tea_classic_afternoon', customerId: 'tea', title: '薄荷下午茶', need: { mint: 2, daisy: 1 }, unlockLevel: 1, weight: 50, reward: 46, patience: 120, fallback: true, classic: true },
+    { id: 'tea_daisy_brew', customerId: 'tea', title: '雏菊蜜茶', need: { daisy: 2, mint: 1 }, unlockLevel: 1, weight: 42 },
+    { id: 'tea_mint_brew', customerId: 'tea', title: '清露薄荷茶', need: { mint: 4 }, unlockLevel: 1, weight: 34 },
+    { id: 'tea_sunflower_nectar', customerId: 'tea', title: '向日葵蜜露', need: { sunflower: 1, mint: 1 }, unlockLevel: 2, weight: 36 },
+    { id: 'tea_sun_sugar', customerId: 'tea', title: '葵花糖茶', need: { sunflower: 2, tulip: 1 }, unlockLevel: 4, weight: 28 },
+    { id: 'tea_tulip_blend', customerId: 'tea', title: '郁金香花信茶', need: { tulip: 1, daisy: 1 }, unlockLevel: 5, weight: 30 },
+    { id: 'tea_rose_brew', customerId: 'tea', title: '玫瑰蜜酿', need: { rose: 1, mint: 1 }, unlockLevel: 7, weight: 30 },
+    { id: 'tea_full_bloom', customerId: 'tea', title: '花朝茶席', need: { rose: 1, tulip: 1, sunflower: 1, daisy: 1 }, unlockLevel: 8, weight: 22 },
+    { id: 'tea_grand_blend', customerId: 'tea', title: '珍藏花茶典藏', need: { rose: 2, tulip: 1, mint: 1 }, unlockLevel: 10, weight: 16 }
+  ];
+  const ORDER_FALLBACKS = {
+    painter: 'painter_dew_daisy',
+    baker: 'baker_butter_daisy',
+    tea: 'tea_classic_afternoon'
+  };
+  function makeOrderTemplate(def) {
+    const need = Object.assign({}, def.need);
+    const entries = Object.keys(need).map(type => [type, need[type]]);
+    const totalNeed = entries.reduce((sum, item) => sum + item[1], 0);
+    const materialCost = entries.reduce((sum, item) => sum + PLANTS[item[0]].cost * item[1], 0);
+    const maxGrowTime = Math.max.apply(null, entries.map(item => PLANTS[item[0]].growTime));
+    const exp = entries.reduce((sum, item) => sum + item[1] * RARITY[PLANTS[item[0]].rarity].exp, 0);
+    let rarity = 'common';
+    for (let i = RARITY_ORDER.length - 1; i >= 0; i--) {
+      const rid = RARITY_ORDER[i];
+      if (entries.some(item => PLANTS[item[0]].rarity === rid)) { rarity = rid; break; }
+    }
+    const reward = def.reward != null ? def.reward
+      : Math.round(materialCost * ORDER_BALANCE.reward.materialCost + maxGrowTime * ORDER_BALANCE.reward.maxGrowTime + totalNeed * ORDER_BALANCE.reward.quantity);
+    const patience = def.patience != null ? def.patience
+      : Math.round(ORDER_BALANCE.patience.base + materialCost * ORDER_BALANCE.patience.materialCost + maxGrowTime * ORDER_BALANCE.patience.maxGrowTime + totalNeed * ORDER_BALANCE.patience.quantity);
+    return {
+      id: def.id, customerId: def.customerId, title: def.title, need,
+      reward, patience, unlock: unlockAt(def.unlockLevel), weight: def.weight,
+      rarity, exp, totalNeed, materialCost, maxGrowTime,
+      fallback: !!def.fallback, classic: !!def.classic
+    };
+  }
+  const ORDER_TEMPLATES = {};
+  for (const def of ORDER_SOURCE) ORDER_TEMPLATES[def.id] = makeOrderTemplate(def);
+  const ORDER_POOLS = {};
+  for (const id of CUSTOMER_ORDER) ORDER_POOLS[id] = ORDER_SOURCE.filter(def => def.customerId === id).map(def => ORDER_TEMPLATES[def.id]);
 
   /* ------------------------ 10 件可摆放装饰 ------------------------ */
   const DECOR_ORDER = [
@@ -1162,6 +1370,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       desc: '风一吹就叮当作响的贝壳风铃'
     }
   };
+  const DECOR_PROGRESSION = {
+    steppingStone: { rarity: 'common', unlockLevel: 1 },
+    daisyPot: { rarity: 'common', unlockLevel: 1 },
+    fence: { rarity: 'common', unlockLevel: 2 },
+    stool: { rarity: 'rare', unlockLevel: 3 },
+    beePatch: { rarity: 'rare', unlockLevel: 4 },
+    canShelf: { rarity: 'rare', unlockLevel: 5 },
+    scarecrow: { rarity: 'epic', unlockLevel: 6 },
+    fireflyLamp: { rarity: 'epic', unlockLevel: 7 },
+    birdBath: { rarity: 'epic', unlockLevel: 8 },
+    windChime: { rarity: 'treasure', unlockLevel: 10 }
+  };
+  for (const id of DECOR_ORDER) {
+    DECOR[id].rarity = DECOR_PROGRESSION[id].rarity;
+    DECOR[id].unlock = unlockAt(DECOR_PROGRESSION[id].unlockLevel);
+  }
 
   /* ------------------------ 3D 世界与花店布局 ------------------------ */
   const WORLD = {
@@ -1302,6 +1526,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     CUSTOMER_JOURNEY,
     PLANT_ORDER, PLANTS,
     CUSTOMER_ORDER, CUSTOMERS,
+    LEVEL_THRESHOLDS, MAX_LEVEL, RARITY_ORDER, RARITY, ORDER_BALANCE,
+    CUSTOMER_SURNAMES, CUSTOMER_GIVEN_NAMES, CUSTOMER_PALETTES, DEFAULT_CUSTOMER_PALETTE_ID,
+    ORDER_TEMPLATES, ORDER_POOLS, ORDER_FALLBACKS,
     DECOR_ORDER, DECOR,
     PLOT_SPOTS, CUSTOMER_SPOTS
   };
@@ -1321,7 +1548,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   if (!Data) throw new Error('GameData 未加载');
   const {
     PLANTS, PLANT_ORDER, CUSTOMERS, CUSTOMER_ORDER, DECOR, DECOR_ORDER,
-    LAYOUT, GAME, PLOT_SPOTS, CUSTOMER_SPOTS, INTERACTION, WORLD, CUSTOMER_JOURNEY
+    LAYOUT, GAME, PLOT_SPOTS, CUSTOMER_SPOTS, INTERACTION, WORLD, CUSTOMER_JOURNEY,
+    LEVEL_THRESHOLDS, MAX_LEVEL, RARITY, ORDER_POOLS, ORDER_TEMPLATES, ORDER_FALLBACKS,
+    CUSTOMER_SURNAMES, CUSTOMER_GIVEN_NAMES, CUSTOMER_PALETTES
   } = Data;
 
   const ORDER_INDEX = CUSTOMER_ORDER;
@@ -1343,50 +1572,255 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   /* ------------------------------------------------------------------ *
-   *  状态
+   *  可存档的随机数 / 等级 / 解锁 / 客人实例 / 订单模板
    * ------------------------------------------------------------------ */
-  function createState() {
+  function nextRandom(state) {
+    // mulberry32：随机状态是一个 32 位整数，随存档一起保存。
+    let t = state.rngState = (state.rngState + 0x6D2B79F5) >>> 0;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+
+  function conditionMet(state, condition) {
+    if (!condition) return true;
+    if (condition.type === 'level') return state.level >= condition.level;
+    return false;
+  }
+
+  const UNLOCK_KIND = { plant: 'plants', decor: 'decor', order: 'orders' };
+  function isPlantUnlocked(state, id) { return state.unlocked.plants.includes(id); }
+  function isDecorUnlocked(state, id) { return state.unlocked.decor.includes(id); }
+  function isOrderTemplateUnlocked(state, id) { return state.unlocked.orders.includes(id); }
+
+  /** 根据等级与配置的解锁条件，把新达到条件的物品加入永久解锁集合。 */
+  function syncUnlocks(state, announce) {
+    const add = (kind, id, def) => {
+      const key = UNLOCK_KIND[kind];
+      if (state.unlocked[key].includes(id)) return false;
+      state.unlocked[key].push(id);
+      if (announce) state.events.push({
+        type: 'unlocked', kind, id,
+        name: def.name || def.title || id,
+        condition: def.unlock ? def.unlock.text : ''
+      });
+      return true;
+    };
+    for (const id of PLANT_ORDER) if (conditionMet(state, PLANTS[id].unlock)) add('plant', id, PLANTS[id]);
+    for (const id of DECOR_ORDER) if (conditionMet(state, DECOR[id].unlock)) add('decor', id, DECOR[id]);
+    for (const id of Object.keys(ORDER_TEMPLATES)) if (conditionMet(state, ORDER_TEMPLATES[id].unlock)) add('order', id, ORDER_TEMPLATES[id]);
+  }
+
+  function getExpNeeded(state) {
+    if (state.level >= MAX_LEVEL) return 0;
+    return LEVEL_THRESHOLDS[state.level - 1];
+  }
+  function getTotalExpToMax() {
+    return LEVEL_THRESHOLDS.reduce((sum, n) => sum + n, 0);
+  }
+
+  /** 完成有效订单给经验；多余经验保留到下一级，满级后不再增长。 */
+  function grantExperience(state, amount) {
+    let remaining = Math.max(0, Math.floor(Number(amount) || 0));
+    let gained = 0;
+    let levelsGained = 0;
+    while (remaining > 0 && state.level < MAX_LEVEL) {
+      const need = LEVEL_THRESHOLDS[state.level - 1];
+      const take = Math.min(remaining, need - state.exp);
+      state.exp += take;
+      state.totalExp += take;
+      gained += take;
+      remaining -= take;
+      if (state.exp >= need) {
+        state.exp -= need;
+        state.level++;
+        levelsGained++;
+        state.stats.levelUps++;
+        state.events.push({ type: 'levelUp', level: state.level });
+      }
+    }
+    if (state.level >= MAX_LEVEL) state.exp = 0;
+    if (gained > 0) {
+      state.stats.expEarned += gained;
+      syncUnlocks(state, true);
+    }
+    return { gained, levelsGained, level: state.level, exp: state.exp, totalExp: state.totalExp, nextExp: getExpNeeded(state) };
+  }
+
+  function pickWeighted(list, roll) {
+    let total = 0;
+    for (const item of list) total += item.weight;
+    let r = roll * total;
+    for (const item of list) {
+      r -= item.weight;
+      if (r < 0) return item;
+    }
+    return list[list.length - 1];
+  }
+
+  function getUnlockedPlotCount(state) {
+    let n = 0;
+    for (const plot of state.plots) if (plot.unlocked) n++;
+    return n;
+  }
+
+  /** 该客人当前等级下合法且真的可完成的模板（等级 / 永久解锁 / 花种 / 6 格基础花圃容量）。 */
+  function getEligibleOrderTemplates(state, customerId) {
+    const pool = ORDER_POOLS[customerId] || [];
+    const capacity = getUnlockedPlotCount(state);
+    return pool.filter(t => {
+      if (!conditionMet(state, t.unlock) || !isOrderTemplateUnlocked(state, t.id)) return false;
+      if (t.totalNeed > capacity) return false;
+      return Object.keys(t.need).every(type => PLANTS[type] && isPlantUnlocked(state, type));
+    });
+  }
+
+  function getFallbackOrderTemplate(state, customerId) {
+    const configured = ORDER_TEMPLATES[ORDER_FALLBACKS[customerId]];
+    const onlyInitial = t => t && t.fallback && Object.keys(t.need).every(type => PLANTS[type] && isPlantUnlocked(state, type));
+    if (onlyInitial(configured)) return configured;
+    const pool = ORDER_POOLS[customerId] || [];
+    return pool.find(onlyInitial) || pool.find(t => Object.keys(t.need).every(type => PLANTS[type] && isPlantUnlocked(state, type)) && t.totalNeed <= getUnlockedPlotCount(state)) || null;
+  }
+
+  function chooseOrderTemplate(state, customerId, excludeId) {
+    let eligible = getEligibleOrderTemplates(state, customerId);
+    if (!eligible.length) {
+      // 合法池为空时的保底：仍必须是花种已解锁、数量可完成的初始花订单。
+      const fallback = getFallbackOrderTemplate(state, customerId);
+      if (fallback) eligible = [fallback];
+    }
+    if (!eligible.length) return null;
+    if (excludeId && eligible.length > 1) {
+      const alternatives = eligible.filter(t => t.id !== excludeId);
+      if (alternatives.length) eligible = alternatives;
+    }
+    return pickWeighted(eligible, nextRandom(state));
+  }
+
+  function applyOrderTemplate(state, customerId, template) {
+    if (!template) return null;
+    const order = state.orders[customerId];
+    if (!order) return null;
+    // 把本次来访的订单整张拍成快照；等级变化、解锁新花或提升装饰都不会改写它。
+    order.templateId = template.id;
+    order.title = template.title;
+    order.need = Object.assign({}, template.need);
+    order.reward = template.reward;           // 基础奖励（仍会乘当前装饰加成）
+    order.patience = template.patience;       // 基础耐心（仍会乘当前装饰加成）
+    order.rarity = template.rarity;
+    order.exp = template.exp;
+    return template;
+  }
+
+  function rollOrderForCustomer(state, customerId) {
+    if (!state.orders[customerId]) return null;
+    const previousId = state.orders[customerId].templateId || null;
+    const template = chooseOrderTemplate(state, customerId, previousId);
+    return applyOrderTemplate(state, customerId, template);
+  }
+
+  function clonePalette(palette) {
+    return Object.assign({}, palette);
+  }
+
+  /** 每次新来访调用：从词库随机抽姓氏 + 名字，再从协调色板中抽一套只替换指定色块的配色。 */
+  function createCustomerIdentity(state, customerId) {
+    const previous = state.customerIdentities[customerId] || null;
+    const usedNames = new Set();
+    for (const id of CUSTOMER_ORDER) {
+      if (id !== customerId && state.customerIdentities[id]) usedNames.add(state.customerIdentities[id].displayName);
+    }
+    if (previous) usedNames.add(previous.displayName);
+    let surname = '', givenName = '', displayName = '';
+    for (let tries = 0; tries < 200; tries++) {
+      surname = CUSTOMER_SURNAMES[Math.floor(nextRandom(state) * CUSTOMER_SURNAMES.length)] || '';
+      givenName = CUSTOMER_GIVEN_NAMES[Math.floor(nextRandom(state) * CUSTOMER_GIVEN_NAMES.length)] || '';
+      displayName = (surname + givenName).trim();
+      if (displayName && !usedNames.has(displayName)) break;
+    }
+    if (!displayName) {
+      // 库存词条异常少时的安全兜底：仍然非空，并尽量不是重名。
+      surname = (CUSTOMER_SURNAMES[0] || '苔');
+      givenName = (CUSTOMER_GIVEN_NAMES[0] || '团子');
+      displayName = surname + givenName;
+    }
+    const otherPaletteIds = new Set();
+    for (const id of CUSTOMER_ORDER) {
+      if (id !== customerId && state.customerIdentities[id]) otherPaletteIds.add(state.customerIdentities[id].paletteId);
+    }
+    let choices = CUSTOMER_PALETTES.filter(p => !otherPaletteIds.has(p.id) && (!previous || p.id !== previous.paletteId));
+    if (!choices.length) choices = CUSTOMER_PALETTES.filter(p => !previous || p.id !== previous.paletteId);
+    if (!choices.length) choices = CUSTOMER_PALETTES.slice();
+    const palette = choices[Math.floor(nextRandom(state) * choices.length)];
+    const identity = {
+      customerId,
+      surname,
+      givenName,
+      displayName,
+      paletteId: palette.id,
+      palette: clonePalette(palette),
+      visitNo: (previous && previous.visitNo ? previous.visitNo : 0) + 1
+    };
+    state.customerIdentities[customerId] = identity;
+    return identity;
+  }
+
+  function createBaseState(options) {
+    const opts = typeof options === 'number' ? { seed: options } : (options || {});
     const inventory = {};
     for (const id of PLANT_ORDER) inventory[id] = 0;
-
     const plots = PLOT_SPOTS.map(spot => ({
-      index: spot.index,
-      floor: spot.floor,
+      index: spot.index, floor: spot.floor,
       unlocked: spot.floor === 0,
       crop: null
     }));
-
     const orders = {};
+    for (const id of ORDER_INDEX) orders[id] = null;
+    const seed = Number.isFinite(opts.seed)
+      ? (opts.seed >>> 0)
+      : ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
+    return {
+      phase: 'start', time: 0,
+      coins: GAME.startingCoins,
+      selectedSeed: PLANT_ORDER[0],
+      inventory, plots, orders,
+      placedDecor: [], uid: 0, expanded: false,
+      player: { x: WORLD.spawn.x, z: WORLD.spawn.z, y: 0, yaw: WORLD.spawn.yaw, pitch: WORLD.spawn.pitch, floor: 0 },
+      stats: {
+        completed: 0, expired: 0, planted: 0, harvested: 0,
+        earned: 0, decorBought: 0, emergencyGrants: 0,
+        expEarned: 0, levelUps: 0
+      },
+      level: 1, exp: 0, totalExp: 0,
+      unlocked: { plants: [], decor: [], orders: [] },
+      customerIdentities: {},
+      assistant: { id: null, hired: false, unlocked: false, level: 0, exp: 0, skill: null },
+      rngState: seed,
+      events: []
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   *  状态
+   * ------------------------------------------------------------------ */
+  function createState(options) {
+    const state = createBaseState(options);
+    syncUnlocks(state, false);
     for (const id of ORDER_INDEX) {
+      createCustomerIdentity(state, id);
       // 客人从铃兰街入口进来、走到花店、进店站定后才开始计算耐心。
-      orders[id] = {
+      state.orders[id] = {
         status: 'coming',
         elapsed: 0,
         timer: CUSTOMER_JOURNEY.startDelays[id] || 0,
         outcome: null,
-        walk: 0
+        walk: 0,
+        templateId: null, title: '', need: {}, reward: 0, patience: 0, rarity: 'common', exp: 0
       };
+      rollOrderForCustomer(state, id);
     }
-
-    return {
-      phase: 'start',
-      time: 0,
-      coins: GAME.startingCoins,
-      selectedSeed: PLANT_ORDER[0],
-      inventory,
-      plots,
-      orders,
-      placedDecor: [],
-      uid: 0,
-      expanded: false,
-      // 仅用于装饰摆放与“不要摆在玩家脚下”的校验，主程序每帧同步
-      player: { x: WORLD.spawn.x, z: WORLD.spawn.z, floor: 0 },
-      stats: {
-        completed: 0, expired: 0, planted: 0, harvested: 0,
-        earned: 0, decorBought: 0, emergencyGrants: 0
-      },
-      events: []
-    };
+    return state;
   }
 
   function startGame(state) {
@@ -1437,10 +1871,14 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function getHarvestBonus(state) { return Math.round(effectTotal(state, 'harvest')); }
 
   function getReward(state, customerId) {
-    return Math.round(CUSTOMERS[customerId].baseReward * getRewardMultiplier(state));
+    const o = state.orders[customerId];
+    if (!o || !Number.isFinite(o.reward)) return 0;
+    return Math.round(o.reward * getRewardMultiplier(state));
   }
   function getPatienceMax(state, customerId) {
-    return Math.round(CUSTOMERS[customerId].basePatience * getPatienceMultiplier(state));
+    const o = state.orders[customerId];
+    if (!o || !Number.isFinite(o.patience)) return 0;
+    return Math.round(o.patience * getPatienceMultiplier(state));
   }
   function getOrderRemaining(state, customerId) {
     const o = state.orders[customerId];
@@ -1455,6 +1893,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     let type = typeOrIndex;
     if (typeof typeOrIndex === 'number') type = PLANT_ORDER[typeOrIndex];
     if (!PLANTS[type]) return false;
+    if (!isPlantUnlocked(state, type)) return false;
     state.selectedSeed = type;
     return true;
   }
@@ -1475,6 +1914,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (plot.crop) return { ok: false, reason: isRipe(plot) ? 'ripe' : 'occupied' };
     const def = PLANTS[state.selectedSeed];
     if (!def) return { ok: false, reason: 'no_seed' };
+    if (!isPlantUnlocked(state, def.id)) return { ok: false, reason: 'locked_seed' };
     if (state.coins < def.cost) return { ok: false, reason: 'coins', need: def.cost - state.coins };
     state.coins -= def.cost;
     plot.crop = { type: def.id, growth: 0 };
@@ -1513,7 +1953,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
    *  客人订单
    * ------------------------------------------------------------------ */
   function getMissing(state, customerId) {
-    const need = CUSTOMERS[customerId].need;
+    const order = state.orders[customerId];
+    if (!order || !order.need) return {};
+    const need = order.need;
     const missing = {};
     for (const type of Object.keys(need)) {
       const lack = need[type] - state.inventory[type];
@@ -1528,22 +1970,27 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   function deliverOrder(state, customerId) {
     const o = state.orders[customerId];
-    const def = CUSTOMERS[customerId];
-    if (!o || !def) return { ok: false, reason: 'unknown' };
+    if (!o || !CUSTOMERS[customerId]) return { ok: false, reason: 'unknown' };
     if (o.status !== 'active') return { ok: false, reason: 'not_active' };
     const missing = getMissing(state, customerId);
     if (Object.keys(missing).length) return { ok: false, reason: 'missing', missing };
-    for (const type of Object.keys(def.need)) state.inventory[type] -= def.need[type];
+    for (const type of Object.keys(o.need)) state.inventory[type] -= o.need[type];
     const reward = getReward(state, customerId);
     state.coins += reward;
     state.stats.completed++;
     state.stats.earned += reward;
+    const expResult = grantExperience(state, o.exp);
     o.status = 'happy';
     o.timer = GAME.orderHappyTime;
     o.elapsed = 0;
     o.outcome = 'completed';
     o.walk = 0;
-    return { ok: true, action: 'deliver', reward, customerId };
+    return {
+      ok: true, action: 'deliver', reward, customerId,
+      templateId: o.templateId, title: o.title,
+      expRequested: o.exp, exp: expResult.gained,
+      level: expResult.level, levelsGained: expResult.levelsGained, nextExp: expResult.nextExp
+    };
   }
 
   /* ------------------------------------------------------------------ *
@@ -1594,6 +2041,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function isDecorPositionValid(state, typeId, x, z, floor) {
     const def = DECOR[typeId];
     if (!def) return { ok: false, reason: 'unknown' };
+    if (!isDecorUnlocked(state, typeId)) return { ok: false, reason: 'locked_item' };
     if (!Number.isFinite(x) || !Number.isFinite(z)) return { ok: false, reason: 'invalid' };
     floor = floor === 1 ? 1 : 0;
     if (floor === 1 && !state.expanded) return { ok: false, reason: 'locked_floor' };
@@ -1772,13 +2220,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
           o.walk = 0;
           o.elapsed = 0;
           o.outcome = null;
-          state.events.push({ type: 'orderReturned', customer: id, previous });
+          // 新的一次来访：身份（姓名 + 配色）与随机订单都在此刻重新生成；
+          // 之前在路上 / 等待中 / 离开中的旧订单快照保持不动直到这一刻。
+          createCustomerIdentity(state, id);
+          rollOrderForCustomer(state, id);
+          state.events.push({ type: 'orderReturned', customer: id, previous, templateId: o.templateId, title: o.title });
         }
       }
     }
 
     // 防卡死：没有金币买种子、篮子里没有花、花圃里也没有正在长的花时，街坊送来应急零钱。
-    const cheapest = Math.min(...PLANT_ORDER.map(id => PLANTS[id].cost));
+    const unlockedPlants = PLANT_ORDER.filter(id => isPlantUnlocked(state, id));
+    const cheapest = Math.min(...unlockedPlants.map(id => PLANTS[id].cost));
     if (state.coins < cheapest) {
       const hasCrop = state.plots.some(p => p.crop && p.crop.type != null);
       const hasProduce = PLANT_ORDER.some(id => state.inventory[id] > 0);
@@ -1793,6 +2246,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const Logic = {
     createState, startGame, pauseGame, resumeGame, togglePause, drainEvents,
+    nextRandom, conditionMet, syncUnlocks, isPlantUnlocked, isDecorUnlocked, isOrderTemplateUnlocked,
+    getExpNeeded, grantExperience, getUnlockedPlotCount,
+    getEligibleOrderTemplates, getFallbackOrderTemplate, chooseOrderTemplate, applyOrderTemplate, rollOrderForCustomer,
+    createCustomerIdentity,
     getPlotProgress, isRipe,
     effectTotal, hasDecor, getGrowthMultiplier, getPatienceMultiplier, getRewardMultiplier,
     getHarvestBonus, getReward, getPatienceMax, getOrderRemaining,
@@ -1807,6 +2264,238 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   root.GameLogic = Logic;
   if (typeof module !== 'undefined' && module.exports) module.exports = Logic;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+  <script>
+/* src/save.js */
+/* 苔光花屋 · 版本化本地存档（浏览器 localStorage；Node 里也可单独测试）
+ * 只保存玩家正式进度；events / 悬停 / 摆放幽灵 / 展示截图状态都不进入存档。
+ */
+(function (root) {
+  'use strict';
+  const Data = root.GameData || (typeof require === 'function' ? require('./data.js') : null);
+  const Logic = root.GameLogic || (typeof require === 'function' ? require('./logic.js') : null);
+  if (!Data || !Logic) throw new Error('存档模块需要 GameData 与 GameLogic');
+  const {
+    PLANTS, PLANT_ORDER, CUSTOMERS, CUSTOMER_ORDER, DECOR, DECOR_ORDER,
+    PLOT_SPOTS, CUSTOMER_JOURNEY, GAME, ORDER_TEMPLATES, MAX_LEVEL, LEVEL_THRESHOLDS,
+    WORLD, RARITY_ORDER
+  } = Data;
+
+  const SAVE_VERSION = 1; // v1：等级/经验/永久解锁/随机客人身份/随机订单与助手占位字段
+  const STORAGE_KEY = 'taiguang_flower_house_save';
+  const STATUSES = ['coming', 'active', 'happy', 'leaving', 'away'];
+  const OUTCOMES = [null, 'completed', 'expired'];
+  const STAT_KEYS = [
+    'completed', 'expired', 'planted', 'harvested', 'earned', 'decorBought',
+    'emergencyGrants', 'expEarned', 'levelUps'
+  ];
+  const MESSAGES = {
+    missing: '还没有存档',
+    invalid: '存档已损坏，无法读取。已为你准备好新游戏。',
+    outdated: '存档版本不兼容，已忽略旧存档并准备好新游戏。',
+    storage: '浏览器本地存储暂不可用；仍然可以游玩，但关闭后无法恢复进度。'
+  };
+  function fail(reason, detail) { return { ok: false, reason, message: MESSAGES[reason] || '存档无法读取', detail: detail || '' }; }
+  function isObject(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
+  function isNonNegNumber(v) { return typeof v === 'number' && Number.isFinite(v) && v >= 0; }
+  function isPositiveInt(v) { return Number.isInteger(v) && v > 0; }
+  function isNonNegInt(v) { return Number.isInteger(v) && v >= 0; }
+  function validColor(v) { return typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v); }
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+  function failIf(cond, detail) { if (cond) { const e = new Error(detail); e.saveInvalid = true; throw e; } }
+
+  function serializeState(state) {
+    return clone({
+      phase: state.phase,
+      time: state.time,
+      coins: state.coins,
+      selectedSeed: state.selectedSeed,
+      inventory: state.inventory,
+      plots: state.plots,
+      orders: state.orders,
+      placedDecor: state.placedDecor,
+      uid: state.uid,
+      expanded: state.expanded,
+      player: state.player,
+      stats: state.stats,
+      level: state.level,
+      exp: state.exp,
+      totalExp: state.totalExp,
+      unlocked: state.unlocked,
+      customerIdentities: state.customerIdentities,
+      assistant: state.assistant,
+      rngState: state.rngState
+    });
+  }
+
+  function encode(state) {
+    return { version: SAVE_VERSION, savedAt: Date.now(), state: serializeState(state) };
+  }
+
+  /** 把已校验过的快照合并进基础状态；任何异常都会抛出 saveInvalid，由上层回退到新游戏。 */
+  function restoreSnapshot(snap) {
+    failIf(!isObject(snap), 'state');
+    failIf(snap.phase !== 'playing' && snap.phase !== 'paused', 'phase');
+    failIf(!isNonNegNumber(snap.time), 'time');
+    failIf(!isNonNegNumber(snap.coins), 'coins');
+    failIf(!Number.isInteger(snap.level) || snap.level < 1 || snap.level > MAX_LEVEL, 'level');
+    failIf(!isNonNegNumber(snap.exp) || !isNonNegInt(snap.totalExp), 'exp');
+    failIf(snap.level >= MAX_LEVEL && snap.exp !== 0, 'exp at max level');
+    const expectedTotalExp = LEVEL_THRESHOLDS.slice(0, snap.level - 1).reduce((s, n) => s + n, 0) + snap.exp;
+    failIf(snap.totalExp !== expectedTotalExp, 'totalExp inconsistent');
+
+    failIf(!Array.isArray(snap.plots) || snap.plots.length !== PLOT_SPOTS.length, 'plots length');
+    for (let i = 0; i < PLOT_SPOTS.length; i++) {
+      const p = snap.plots[i], spot = PLOT_SPOTS[i];
+      failIf(!isObject(p) || p.index !== i || p.floor !== spot.floor || typeof p.unlocked !== 'boolean', 'plot ' + i);
+      if (p.crop !== null) {
+        failIf(!isObject(p.crop) || !PLANTS[p.crop.type] || !isNonNegNumber(p.crop.growth), 'crop ' + i);
+        failIf(p.crop.growth > PLANTS[p.crop.type].growTime + 0.01, 'crop growth ' + i);
+      }
+      failIf(!p.unlocked && p.crop !== null, 'crop in locked plot ' + i);
+    }
+
+    failIf(!isObject(snap.inventory), 'inventory');
+    for (const id of PLANT_ORDER) failIf(!isNonNegInt(snap.inventory[id]), 'inventory ' + id);
+
+    failIf(!isObject(snap.unlocked), 'unlocked');
+    for (const [kind, ids, pool] of [
+      ['plants', PLANT_ORDER, PLANTS], ['decor', DECOR_ORDER, DECOR], ['orders', Object.keys(ORDER_TEMPLATES), ORDER_TEMPLATES]
+    ]) {
+      const arr = snap.unlocked[kind];
+      failIf(!Array.isArray(arr) || arr.some(id => !pool[id]), 'unlocked ' + kind);
+    }
+
+    failIf(!Array.isArray(snap.placedDecor), 'placedDecor');
+    const uids = new Set();
+    for (const item of snap.placedDecor) {
+      failIf(!isObject(item) || !DECOR[item.type] || !Number.isFinite(item.x) || !Number.isFinite(item.z), 'decor');
+      failIf(!Number.isInteger(item.uid) || item.uid <= 0 || uids.has(item.uid), 'decor uid');
+      failIf(item.floor !== 0 && item.floor !== 1, 'decor floor');
+      failIf(item.floor === 1 && !snap.expanded, 'upper decor before expansion');
+      uids.add(item.uid);
+    }
+    failIf(!isNonNegInt(snap.uid) || snap.uid < Math.max(0, ...uids), 'uid');
+    failIf(typeof snap.expanded !== 'boolean', 'expanded');
+
+    failIf(!isObject(snap.player), 'player');
+    failIf(!Number.isFinite(snap.player.x) || !Number.isFinite(snap.player.z) || !isNonNegNumber(snap.player.y), 'player position');
+    failIf(snap.player.x < -6 || snap.player.x > 15 || snap.player.z < -20 || snap.player.z > 22 || snap.player.y > 7, 'player out of world');
+    failIf(!Number.isFinite(snap.player.yaw) || !Number.isFinite(snap.player.pitch), 'player view');
+    failIf(snap.player.floor !== 0 && snap.player.floor !== 1, 'player floor');
+
+    failIf(!isObject(snap.stats), 'stats');
+    for (const k of STAT_KEYS) failIf(!isNonNegInt(snap.stats[k]), 'stats ' + k);
+
+    failIf(!isObject(snap.orders), 'orders');
+    for (const id of CUSTOMER_ORDER) {
+      const o = snap.orders[id];
+      failIf(!isObject(o) || !STATUSES.includes(o.status), 'order status ' + id);
+      failIf(!isNonNegNumber(o.elapsed) || !isNonNegNumber(o.timer) || !isNonNegNumber(o.walk), 'order timer ' + id);
+      failIf(!OUTCOMES.includes(o.outcome), 'order outcome ' + id);
+      const def = ORDER_TEMPLATES[o.templateId];
+      failIf(!def || def.customerId !== id, 'order template ' + id);
+      failIf(o.title !== def.title || o.reward !== def.reward || o.patience !== def.patience || o.exp !== def.exp || o.rarity !== def.rarity, 'order snapshot fields ' + id);
+      failIf(!isObject(o.need), 'order need ' + id);
+      const keys = Object.keys(def.need);
+      failIf(Object.keys(o.need).length !== keys.length || keys.some(k => o.need[k] !== def.need[k]), 'order need snapshot ' + id);
+      failIf(!RARITY_ORDER.includes(o.rarity), 'order rarity ' + id);
+    }
+
+    failIf(!isObject(snap.customerIdentities), 'customerIdentities');
+    for (const id of CUSTOMER_ORDER) {
+      const identity = snap.customerIdentities[id];
+      failIf(!isObject(identity), 'identity ' + id);
+      failIf(typeof identity.surname !== 'string' || !identity.surname.trim() || typeof identity.givenName !== 'string' || !identity.givenName.trim(), 'identity name parts ' + id);
+      failIf(typeof identity.displayName !== 'string' || identity.displayName !== identity.surname + identity.givenName, 'identity displayName ' + id);
+      failIf(typeof identity.paletteId !== 'string' || !identity.paletteId, 'identity paletteId ' + id);
+      failIf(!isObject(identity.palette), 'identity palette ' + id);
+      for (const c of ['top', 'topDark', 'apron', 'apronDetail', 'hat', 'hatDark', 'accent']) failIf(!validColor(identity.palette[c]), 'palette color ' + id + ' ' + c);
+      failIf(!isNonNegInt(identity.visitNo) || identity.visitNo < 1, 'identity visitNo ' + id);
+    }
+
+    failIf(!isObject(snap.assistant), 'assistant');
+    failIf(typeof snap.assistant.hired !== 'boolean' || typeof snap.assistant.unlocked !== 'boolean', 'assistant flags');
+    failIf(!isNonNegInt(snap.assistant.level) || !isNonNegNumber(snap.assistant.exp), 'assistant progression');
+    failIf(typeof snap.rngState !== 'number' || !Number.isInteger(snap.rngState) || snap.rngState < 0 || snap.rngState > 0xffffffff, 'rngState');
+
+    let restored;
+    try {
+      restored = Logic.createState({ seed: snap.rngState });
+      // 覆盖全部玩家进度；events 始终是新的空数组。
+      const fields = [
+        'phase', 'time', 'coins', 'inventory', 'plots', 'orders', 'placedDecor', 'uid', 'expanded',
+        'player', 'stats', 'level', 'exp', 'totalExp', 'unlocked', 'customerIdentities', 'assistant', 'rngState'
+      ];
+      for (const key of fields) restored[key] = clone(snap[key]);
+      restored.selectedSeed = snap.selectedSeed;
+      restored.events = [];
+      Logic.syncUnlocks(restored, false);
+      failIf(!PLANTS[restored.selectedSeed], 'selectedSeed');
+      if (!Logic.isPlantUnlocked(restored, restored.selectedSeed)) {
+        restored.selectedSeed = PLANT_ORDER.find(id => Logic.isPlantUnlocked(restored, id)) || PLANT_ORDER[0];
+      }
+      // 若配置补充了当前等级已达成但存档没有的项目，永久解锁状态补齐（不写回玩家事件）。
+      for (const kind of ['plants', 'decor', 'orders']) {
+        if (!snap.unlocked[kind].every(id => restored.unlocked[kind].includes(id))) throw new Error('unlocked not persisted');
+      }
+      return { ok: true, state: restored, savedAt: null };
+    } catch (err) {
+      if (err && err.saveInvalid) throw err;
+      const e = new Error('restore failed: ' + (err && err.message || err)); e.saveInvalid = true; throw e;
+    }
+  }
+
+  function loadRaw(raw) {
+    if (raw == null || raw === '') return fail('missing');
+    let parsed;
+    try { parsed = JSON.parse(raw); } catch (err) { return fail('invalid', 'json'); }
+    if (!isObject(parsed)) return fail('invalid', 'not object');
+    if (parsed.version !== SAVE_VERSION) return fail('outdated', 'version ' + parsed.version);
+    try {
+      const result = restoreSnapshot(parsed.state);
+      result.savedAt = Number.isFinite(parsed.savedAt) ? parsed.savedAt : null;
+      return result;
+    } catch (err) {
+      return fail('invalid', err && err.message || String(err));
+    }
+  }
+
+  function getStorage(storage) {
+    if (storage) return storage;
+    try { return root.localStorage; } catch (err) { return null; }
+  }
+  function loadLocal(storage) {
+    const st = getStorage(storage);
+    if (!st) return fail('storage');
+    try { return loadRaw(st.getItem(STORAGE_KEY)); }
+    catch (err) { return fail('storage', err && err.message || String(err)); }
+  }
+  function saveLocal(storage, state) {
+    const st = getStorage(storage);
+    if (!st) return fail('storage');
+    try {
+      const payload = encode(state);
+      st.setItem(STORAGE_KEY, JSON.stringify(payload));
+      return { ok: true, savedAt: payload.savedAt, version: SAVE_VERSION };
+    } catch (err) { return fail('storage', err && err.message || String(err)); }
+  }
+  function clearLocal(storage) {
+    const st = getStorage(storage);
+    if (!st) return;
+    try { st.removeItem(STORAGE_KEY); } catch (err) {}
+  }
+
+  const Save = {
+    SAVE_VERSION, STORAGE_KEY, MESSAGES,
+    serializeState, encode, restoreSnapshot, loadRaw, loadLocal, saveLocal, clearLocal,
+    // 方便 UI 读取：只识别到“有效存档”才返回 ok
+    inspectLocal(storage) { return loadLocal(storage); }
+  };
+  root.GameSave = Save;
+  if (typeof module !== 'undefined' && module.exports) module.exports = Save;
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -2319,10 +3008,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ellipsoid(parent, color || '#ffa8bd', w || 0.075, (w || 0.075) * 0.55, 0.025, x, y, z, { transparent: true, opacity: 0.72, cast: false, roughness: 0.9 });
   }
 
-  function createRabbitPainter() {
+  const DEFAULT_CUSTOMER_PALETTE = {
+    id: 'mintCream', name: '薄荷奶油',
+    top: '#74bfb6', topDark: '#549e96', apron: '#fff5e6', apronDetail: '#ffe0b5',
+    hat: '#ec8ca3', hatDark: '#c96880', accent: '#ffd374'
+  };
+  function paletteColor(palette, key) {
+    return palette && /^#[0-9a-fA-F]{6}$/.test(palette[key] || '') ? palette[key] : DEFAULT_CUSTOMER_PALETTE[key];
+  }
+
+  function createRabbitPainter(palette) {
     const g = group('customer-rabbit-painter');
     const fur = '#fff4e8', furShade = '#efdcc8', inner = '#ffb8cb';
-    const cloth = '#74bfb6', clothDark = '#5aa69e';
+    const cloth = paletteColor(palette, 'top'), clothDark = paletteColor(palette, 'topDark');
+    const apron = paletteColor(palette, 'apron'), apronDetail = paletteColor(palette, 'apronDetail');
+    const hat = paletteColor(palette, 'hat'), hatDark = paletteColor(palette, 'hatDark');
+    const accent = paletteColor(palette, 'accent');
 
     // 脚与身体
     ellipsoid(g, '#9b765e', 0.17, 0.085, 0.25, -0.105, 0.058, 0.055);
@@ -2331,33 +3032,33 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ellipsoid(g, fur, 0.17, 0.065, 0.23, 0.105, 0.085, 0.04, { cast: false });
     ellipsoid(g, cloth, 0.40, 0.47, 0.32, 0, 0.43, 0);
     // 奶白色围裙与小纽扣
-    ellipsoid(g, '#fff5e6', 0.265, 0.32, 0.075, 0, 0.395, 0.15);
-    ellipsoid(g, '#fff5e6', 0.19, 0.08, 0.11, 0, 0.62, 0.075);
-    [[0, 0.49], [0, 0.42], [0, 0.35]].forEach(p => ellipsoid(g, '#ffd374', 0.034, 0.034, 0.022, p[0], p[1], 0.185, { cast: false, low: true }));
+    ellipsoid(g, apron, 0.265, 0.32, 0.075, 0, 0.395, 0.15);
+    ellipsoid(g, apron, 0.19, 0.08, 0.11, 0, 0.62, 0.075);
+    [[0, 0.49], [0, 0.42], [0, 0.35]].forEach(p => ellipsoid(g, accent, 0.034, 0.034, 0.022, p[0], p[1], 0.185, { cast: false, low: true }));
     // 围裙上的小口袋
-    boxMesh(g, '#ffe1b8', 0.15, 0.11, 0.028, 0.04, 0.012, 0, 0.315, 0.186, { cast: false });
+    boxMesh(g, apronDetail, 0.15, 0.11, 0.028, 0.04, 0.012, 0, 0.315, 0.186, { cast: false });
 
     // 手臂
-    const armL = ellipsoid(g, cloth, 0.135, 0.30, 0.145, -0.225, 0.445, 0.055);
+    const armL = ellipsoid(g, clothDark, 0.135, 0.30, 0.145, -0.225, 0.445, 0.055);
     armL.rotation.z = 0.58;
     const handL = ellipsoid(g, fur, 0.095, 0.095, 0.095, -0.31, 0.36, 0.075);
-    const armR = ellipsoid(g, cloth, 0.135, 0.30, 0.145, 0.24, 0.47, 0.10);
+    const armR = ellipsoid(g, clothDark, 0.135, 0.30, 0.145, 0.24, 0.47, 0.10);
     armR.rotation.z = -0.82;
     const handR = ellipsoid(g, fur, 0.10, 0.095, 0.095, 0.318, 0.425, 0.17);
 
     // 画家调色板
-    const palette = group('painter-palette');
-    palette.position.set(0.325, 0.455, 0.225);
-    palette.rotation.z = -0.16;
-    palette.rotation.x = 0.08;
-    cyl(palette, '#e2b181', 0.14, 0.14, 0.03, 0, 0, 0, { rx: Math.PI / 2, seg: 20 });
-    cyl(palette, '#f1cba2', 0.115, 0.115, 0.032, 0, 0, 0.002, { rx: Math.PI / 2, seg: 20, cast: false });
+    const paintPalette = group('painter-palette');
+    paintPalette.position.set(0.325, 0.455, 0.225);
+    paintPalette.rotation.z = -0.16;
+    paintPalette.rotation.x = 0.08;
+    cyl(paintPalette, '#e2b181', 0.14, 0.14, 0.03, 0, 0, 0, { rx: Math.PI / 2, seg: 20 });
+    cyl(paintPalette, '#f1cba2', 0.115, 0.115, 0.032, 0, 0, 0.002, { rx: Math.PI / 2, seg: 20, cast: false });
     const paintCols = ['#ff7e9d', '#ffd04e', '#83d7df', '#86c98e', '#b59beb'];
     paintCols.forEach((c, i) => {
       const a = i * 1.256 + 0.4;
-      ellipsoid(palette, c, 0.048, 0.048, 0.028, Math.cos(a) * 0.072, Math.sin(a) * 0.072, 0.024, { cast: false, roughness: 0.4, low: true });
+      ellipsoid(paintPalette, c, 0.048, 0.048, 0.028, Math.cos(a) * 0.072, Math.sin(a) * 0.072, 0.024, { cast: false, roughness: 0.4, low: true });
     });
-    g.add(palette);
+    g.add(paintPalette);
 
     // 画笔：木杆 + 金属圈 + 粉色笔尖，从调色板后探出来
     const brush = group('painter-brush');
@@ -2407,17 +3108,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const beret = group('rabbit-beret');
     beret.position.set(0.035, 0.205, -0.01);
     beret.rotation.z = -0.13;
-    ellipsoid(beret, '#ec8ca3', 0.40, 0.13, 0.35, 0, 0, 0);
-    ellipsoid(beret, '#d87690', 0.15, 0.075, 0.14, 0, 0.04, 0.03, { cast: false });
-    ellipsoid(beret, '#c6657c', 0.04, 0.06, 0.04, 0.02, 0.08, 0, { cast: false, low: true });
+    ellipsoid(beret, hat, 0.40, 0.13, 0.35, 0, 0, 0);
+    ellipsoid(beret, hatDark, 0.15, 0.075, 0.14, 0, 0.04, 0.03, { cast: false });
+    ellipsoid(beret, hatDark, 0.04, 0.06, 0.04, 0.02, 0.08, 0, { cast: false, low: true });
     head.add(beret);
 
     return g;
   }
 
-  function createDogBaker() {
+  function createDogBaker(palette) {
     const g = group('customer-dog-baker');
-    const fur = '#e8a55e', furLight = '#fff2d8', furDark = '#ce8948', cloth = '#fff3db';
+    const fur = '#e8a55e', furLight = '#fff2d8', furDark = '#ce8948';
+    const cloth = paletteColor(palette, 'top'), clothDark = paletteColor(palette, 'topDark');
+    const apronDetail = paletteColor(palette, 'apronDetail');
+    const hatColor = paletteColor(palette, 'hat'), hatDark = paletteColor(palette, 'hatDark');
+    const accent = paletteColor(palette, 'accent');
 
     ellipsoid(g, '#8a664d', 0.17, 0.085, 0.25, -0.11, 0.058, 0.055);
     ellipsoid(g, '#8a664d', 0.17, 0.085, 0.25, 0.11, 0.058, 0.055);
@@ -2426,11 +3131,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ellipsoid(g, fur, 0.42, 0.455, 0.33, 0, 0.43, 0);
     // 奶白色面包师围裙
     ellipsoid(g, cloth, 0.285, 0.325, 0.075, 0, 0.395, 0.153);
-    boxMesh(g, '#ffe6bb', 0.15, 0.105, 0.028, 0.035, 0.012, 0, 0.345, 0.188, { cast: false });
+    boxMesh(g, apronDetail, 0.15, 0.105, 0.028, 0.035, 0.012, 0, 0.345, 0.188, { cast: false });
     // 围裙肩带
-    boxMesh(g, cloth, 0.045, 0.28, 0.035, 0.015, 0.009, -0.115, 0.56, 0.105, { rz: 0.22, cast: false });
-    boxMesh(g, cloth, 0.045, 0.28, 0.035, 0.015, 0.009, 0.115, 0.56, 0.105, { rz: -0.22, cast: false });
-    ellipsoid(g, '#ffd374', 0.034, 0.034, 0.022, 0, 0.30, 0.188, { cast: false, low: true });
+    boxMesh(g, clothDark, 0.045, 0.28, 0.035, 0.015, 0.009, -0.115, 0.56, 0.105, { rz: 0.22, cast: false });
+    boxMesh(g, clothDark, 0.045, 0.28, 0.035, 0.015, 0.009, 0.115, 0.56, 0.105, { rz: -0.22, cast: false });
+    ellipsoid(g, accent, 0.034, 0.034, 0.022, 0, 0.30, 0.188, { cast: false, low: true });
 
     // 手臂
     const armL = ellipsoid(g, fur, 0.14, 0.31, 0.145, -0.225, 0.45, 0.075);
@@ -2486,20 +3191,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     // 蓬松的厨师帽
     const hat = group('chef-hat');
     hat.position.set(0, 0.185, 0.0);
-    cyl(hat, '#fffaf0', 0.19, 0.195, 0.092, 0, 0.03, 0, { seg: 20 });
-    ellipsoid(hat, '#fffaf0', 0.25, 0.21, 0.25, 0, 0.155, 0);
-    ellipsoid(hat, '#fffaf0', 0.19, 0.18, 0.19, -0.105, 0.14, 0.01);
-    ellipsoid(hat, '#fffaf0', 0.19, 0.18, 0.19, 0.105, 0.14, 0.01);
-    ellipsoid(hat, '#fffaf0', 0.19, 0.16, 0.19, 0, 0.15, 0.085);
-    boxMesh(hat, '#ffd5aa', 0.13, 0.025, 0.022, 0.01, 0.006, 0, 0.034, 0.192, { cast: false });
+    cyl(hat, hatColor, 0.19, 0.195, 0.092, 0, 0.03, 0, { seg: 20 });
+    ellipsoid(hat, hatColor, 0.25, 0.21, 0.25, 0, 0.155, 0);
+    ellipsoid(hat, hatColor, 0.19, 0.18, 0.19, -0.105, 0.14, 0.01);
+    ellipsoid(hat, hatColor, 0.19, 0.18, 0.19, 0.105, 0.14, 0.01);
+    ellipsoid(hat, hatColor, 0.19, 0.16, 0.19, 0, 0.15, 0.085);
+    boxMesh(hat, hatDark, 0.13, 0.025, 0.022, 0.01, 0.006, 0, 0.034, 0.192, { cast: false });
     head.add(hat);
 
     return g;
   }
 
-  function createCatTeaMaster() {
+  function createCatTeaMaster(palette) {
     const g = group('customer-cat-tea-master');
-    const fur = '#f8e6cb', furShade = '#efd3ad', pink = '#ffabb9', cloth = '#98cfb3', clothDark = '#7fbea0';
+    const fur = '#f8e6cb', furShade = '#efd3ad', pink = '#ffabb9';
+    const cloth = paletteColor(palette, 'top'), clothDark = paletteColor(palette, 'topDark');
+    const apron = paletteColor(palette, 'apron'), apronDetail = paletteColor(palette, 'apronDetail');
+    const bowColor = paletteColor(palette, 'accent'), bowKnot = paletteColor(palette, 'hatDark');
 
     ellipsoid(g, '#a98971', 0.155, 0.08, 0.235, -0.10, 0.057, 0.055);
     ellipsoid(g, '#a98971', 0.155, 0.08, 0.235, 0.10, 0.057, 0.055);
@@ -2507,19 +3215,20 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ellipsoid(g, fur, 0.16, 0.06, 0.21, 0.10, 0.083, 0.04, { cast: false });
     // 薄荷茶绿色的围裙裙装
     ellipsoid(g, cloth, 0.39, 0.45, 0.32, 0, 0.425, 0);
-    ellipsoid(g, '#fff4de', 0.26, 0.31, 0.075, 0, 0.395, 0.152);
+    ellipsoid(g, apron, 0.26, 0.31, 0.075, 0, 0.395, 0.152);
+    boxMesh(g, apronDetail, 0.15, 0.105, 0.028, 0.035, 0.012, 0, 0.315, 0.186, { cast: false });
     // 领口的粉色蝴蝶结
-    const bowL = ellipsoid(g, '#ffa3b8', 0.105, 0.07, 0.05, -0.067, 0.605, 0.153, { cast: false });
+    const bowL = ellipsoid(g, bowColor, 0.105, 0.07, 0.05, -0.067, 0.605, 0.153, { cast: false });
     bowL.rotation.z = 0.38;
-    const bowR = ellipsoid(g, '#ffa3b8', 0.105, 0.07, 0.05, 0.067, 0.605, 0.153, { cast: false });
+    const bowR = ellipsoid(g, bowColor, 0.105, 0.07, 0.05, 0.067, 0.605, 0.153, { cast: false });
     bowR.rotation.z = -0.38;
-    ellipsoid(g, '#ffd36e', 0.052, 0.052, 0.045, 0, 0.605, 0.175, { cast: false, low: true });
+    ellipsoid(g, bowKnot, 0.052, 0.052, 0.045, 0, 0.605, 0.175, { cast: false, low: true });
 
     // 手臂和袖子
-    const armL = ellipsoid(g, cloth, 0.13, 0.27, 0.14, -0.215, 0.45, 0.065);
+    const armL = ellipsoid(g, clothDark, 0.13, 0.27, 0.14, -0.215, 0.45, 0.065);
     armL.rotation.z = 0.68;
     ellipsoid(g, fur, 0.095, 0.09, 0.095, -0.285, 0.40, 0.17);
-    const armR = ellipsoid(g, cloth, 0.13, 0.27, 0.14, 0.215, 0.45, 0.065);
+    const armR = ellipsoid(g, clothDark, 0.13, 0.27, 0.14, 0.215, 0.45, 0.065);
     armR.rotation.z = -0.68;
     ellipsoid(g, fur, 0.095, 0.09, 0.095, 0.285, 0.40, 0.17);
 
@@ -2584,7 +3293,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       }
     });
     // 耳边的小雏菊发夹
-    const clip = miniDaisy(0.52, '#fffdf4', '#ffd44d', 8);
+    const clip = miniDaisy(0.52, paletteColor(palette, 'hat'), bowColor, 8);
     clip.position.set(0.195, 0.155, 0.145);
     clip.rotation.z = 0.25;
     clip.rotation.x = -0.25;
@@ -2593,12 +3302,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return g;
   }
 
-  function createCustomer(id) {
+  function createCustomer(id, palette) {
+    const chosenPalette = palette && typeof palette === 'object' ? palette : DEFAULT_CUSTOMER_PALETTE;
     let g;
-    if (id === 'painter') g = createRabbitPainter();
-    else if (id === 'baker') g = createDogBaker();
-    else g = createCatTeaMaster();
+    if (id === 'painter') g = createRabbitPainter(chosenPalette);
+    else if (id === 'baker') g = createDogBaker(chosenPalette);
+    else g = createCatTeaMaster(chosenPalette);
     g.userData.customerId = id;
+    g.userData.paletteId = chosenPalette.id || null;
+    g.userData.palette = Object.assign({}, chosenPalette);
     return g;
   }
 
@@ -3145,7 +3857,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const Logic = root.GameLogic;
   if (!THREE || !D || !M || !DM || !Logic) throw new Error('3D 世界依赖的脚本尚未加载');
 
-  const { COLORS: C, SHOP, LAYOUT, WORLD, PLANTS, CUSTOMERS, DECOR, CUSTOMER_ORDER, DECOR_ORDER, PLOT_SPOTS, CUSTOMER_SPOTS, CUSTOMER_JOURNEY } = D;
+  const { COLORS: C, SHOP, LAYOUT, WORLD, PLANTS, CUSTOMERS, DECOR, CUSTOMER_ORDER, DECOR_ORDER, PLOT_SPOTS, CUSTOMER_SPOTS, CUSTOMER_JOURNEY, CUSTOMER_PALETTES, DEFAULT_CUSTOMER_PALETTE_ID } = D;
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
@@ -3167,7 +3879,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     return { x: p.x, z: p.z, dx: 0, dz: -1 };
   }
 
-  function createWorld(canvas) {
+  function createWorld(canvas, initialState) {
     const H = SHOP.floorHeight;
     const ROOF = SHOP.sunroomHeight;
     const scene = new THREE.Scene();
@@ -4202,19 +4914,31 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     /* ============================== 客人模型 ============================== */
     const customerVisuals = {};
-    CUSTOMER_ORDER.forEach((id, i) => {
+    const fallbackPalette = CUSTOMER_PALETTES.find(p => p.id === DEFAULT_CUSTOMER_PALETTE_ID) || CUSTOMER_PALETTES[0];
+    function buildCustomerVisual(id, identity, orderTitle, index) {
       const def = CUSTOMERS[id];
       const spot = CUSTOMER_SPOTS[id];
-      const g = M.createCustomer(id);
+      const palette = identity && identity.palette ? identity.palette : fallbackPalette;
+      const displayName = identity && identity.displayName ? identity.displayName : def.role;
+      const g = M.createCustomer(id, palette);
       g.position.set(spot.x, 0, spot.z);
-      g.rotation.y = 0.02 * (i - 1);
+      g.rotation.y = 0.02 * (index - 1);
       g.userData.kind = 'customer';
       g.userData.customerId = id;
       scene.add(g);
-      const label = M.createNameLabel(def.name, def.role + ' · ' + def.title, def.color);
-      label.position.set(spot.x, id === 'baker' ? 1.76 : id === 'painter' ? 1.6 : 1.55, spot.z + 0.02);
+      const label = M.createNameLabel(displayName, def.role + ' · ' + (orderTitle || '正在来店'), palette.topDark || def.color);
+      const labelY = id === 'baker' ? 1.76 : id === 'painter' ? 1.6 : 1.55;
+      label.position.set(spot.x, labelY, spot.z + 0.02);
       scene.add(label);
-      customerVisuals[id] = { root: g, label, baseY: 0, labelBaseY: label.position.y, phase: i * 2.1 };
+      return {
+        root: g, label, baseY: 0, labelBaseY: labelY, phase: index * 2.1,
+        identityKey: identity ? `${identity.visitNo}|${identity.displayName}|${identity.paletteId}|${orderTitle || ''}` : null
+      };
+    }
+    CUSTOMER_ORDER.forEach((id, i) => {
+      const identity = initialState && initialState.customerIdentities ? initialState.customerIdentities[id] : null;
+      const order = initialState && initialState.orders ? initialState.orders[id] : null;
+      customerVisuals[id] = buildCustomerVisual(id, identity, order && order.title, i);
     });
 
     /* ============================== 焦点光环 / 摆放幽灵 / 粒子 ============================== */
@@ -4391,8 +5115,24 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       // 客人：从铃兰街入口走进来 → 找到苔光花屋 → 进店站到自己的位置 → 被交付后离开 → 从出口走出铃兰街
       for (let i = 0; i < CUSTOMER_ORDER.length; i++) {
         const id = CUSTOMER_ORDER[i];
-        const v = customerVisuals[id];
+        let v = customerVisuals[id];
         const o = state.orders[id];
+        // 客人身份（姓名 / 配色）或本次订单标题变化时，重建这一只客人的模型与名牌。
+        // 只在“新来访”时实例会变；平时等待、交付、离开、读档都不会换脸换名。
+        const identity = state.customerIdentities && state.customerIdentities[id];
+        const key = identity ? `${identity.visitNo}|${identity.displayName}|${identity.paletteId}|${o ? o.title || '' : ''}` : null;
+        if (v.identityKey !== key) {
+          if (v.label) {
+            scene.remove(v.label);
+            if (v.label.material && v.label.material.map) v.label.material.map.dispose();
+            if (v.label.material) v.label.material.dispose();
+          }
+          if (v.root) scene.remove(v.root);
+          const phase = v.phase;
+          v = buildCustomerVisual(id, identity, o && o.title, i);
+          v.phase = phase;
+          customerVisuals[id] = v;
+        }
         const status = o ? o.status : 'away';
         const hidden = !o || status === 'away' || (status === 'coming' && o.timer > 0);
         if (hidden) {
@@ -4620,6 +5360,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   const D = window.GameData;
   const Logic = window.GameLogic;
+  const Save = window.GameSave;
   const Physics = window.GamePhysics;
   const M = window.FlowerModels;
   const DM = window.DecorModels;
@@ -4630,7 +5371,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent || '');
   const ROTATE_BUTTON_LABEL = IS_WECHAT ? '↻ 微信内强制横屏' : '↻ 一键切换横屏';
   const H = D.SHOP.floorHeight;
-  const { PLANTS, PLANT_ORDER, CUSTOMERS, CUSTOMER_ORDER, DECOR, DECOR_ORDER, LAYOUT, WORLD, PLOT_SPOTS, CUSTOMER_SPOTS, INTERACTION, GAME } = D;
+  const { PLANTS, PLANT_ORDER, CUSTOMERS, CUSTOMER_ORDER, DECOR, DECOR_ORDER, LAYOUT, WORLD, PLOT_SPOTS, CUSTOMER_SPOTS, INTERACTION, GAME, RARITY } = D;
 
   const canvas = $('#scene');
   const state = Logic.createState();
@@ -4640,7 +5381,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   let world = null;
   try {
-    world = window.createFlowerWorld(canvas);
+    world = window.createFlowerWorld(canvas, state);
   } catch (err) {
     console.error(err);
     $('#webglError').classList.remove('hidden');
@@ -4687,6 +5428,63 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (el.__lastHTML !== html) { el.innerHTML = html; el.__lastHTML = html; }
   }
 
+  /* ============================== 自动存档 / 读档 ============================== */
+  let persistenceEnabled = true;
+  let pendingLoadResult = null;
+  let saveWarningShown = false;
+  let lastAutoSaveAt = 0;
+  let restartConfirmUntil = 0;
+
+  /** 把一份状态对象的所有内容合并回同一个 state 引用（测试与所有闭包都持续读取这一份）。 */
+  function adoptState(nextState) {
+    for (const key of Object.keys(state)) delete state[key];
+    Object.assign(state, nextState);
+    ui.lastCoins = null;
+    ui.lastToastKey = '';
+    ui.lastToastAt = 0;
+    ui.hover = null;
+    ui.ghost = null;
+    ui.placementType = null;
+    ui.mobileOrdersOpen = false;
+    ui.shopOpen = false;
+    ui.dragging = false;
+    ui.guideMode = null;
+    lastAutoSaveAt = performance.now();
+  }
+
+  function persistNow(reason) {
+    if (!persistenceEnabled || !Save) return { ok: false, reason: 'disabled' };
+    if (state.phase === 'start') return { ok: false, reason: 'not_started' };
+    syncMirror();
+    const res = Save.saveLocal(window.localStorage, state);
+    if (!res.ok && !saveWarningShown) {
+      saveWarningShown = true;
+      toast('💾 ' + res.message, 'warn', 4200);
+    } else if (res.ok) {
+      saveWarningShown = false;
+    }
+    return res;
+  }
+
+  function resetPlayerFromState() {
+    const sp = state.player || {};
+    const spawn = WORLD.spawn;
+    player.x = Number.isFinite(sp.x) ? sp.x : spawn.x;
+    player.z = Number.isFinite(sp.z) ? sp.z : spawn.z;
+    player.y = Number.isFinite(sp.y) ? sp.y : 0;
+    player.yaw = Number.isFinite(sp.yaw) ? sp.yaw : spawn.yaw;
+    player.pitch = Number.isFinite(sp.pitch) ? sp.pitch : spawn.pitch;
+    player.walkPhase = 0;
+    player.bob = 0;
+    player.moving = false;
+    player.moveAmount = 0;
+    delete player.camY;
+    delete player.camBob;
+    world.applyCamera(player, 0, true);
+    world.camera.updateMatrixWorld();
+    syncMirror();
+  }
+
   /* ============================== 提示气泡 ============================== */
   const toastsEl = $('#toasts');
   function toast(text, type, duration) {
@@ -4705,24 +5503,32 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const ordersList = $('#ordersList');
   const orderRefs = {};
   CUSTOMER_ORDER.forEach(id => {
-    const def = CUSTOMERS[id];
     const el = document.createElement('article');
     el.className = 'order-card';
     el.dataset.customer = id;
-    el.style.setProperty('--accent', def.color);
-    el.style.setProperty('--avatar-bg', def.color);
-    const needsHTML = Object.keys(def.need).map(type => {
+    ordersList.appendChild(el);
+    orderRefs[id] = { el, contentKey: null, needRefs: {} };
+  });
+
+  function rebuildOrderCard(id) {
+    const def = CUSTOMERS[id], o = state.orders[id], identity = state.customerIdentities[id], ref = orderRefs[id];
+    if (!o || !identity) return;
+    const palette = identity.palette || {};
+    // 订单卡边框 / 头像底色跟随当前客人实例的随机配色，与 3D 模型、名牌一致。
+    ref.el.style.setProperty('--accent', palette.topDark || def.color);
+    ref.el.style.setProperty('--avatar-bg', palette.top || def.color);
+    const needsHTML = Object.keys(o.need).map(type => {
       const p = PLANTS[type];
-      return `<span class="need-chip" data-plant="${type}"><span class="need-emoji">${p.emoji}</span><span>${p.name}</span><b><span class="have">0</span>/${def.need[type]}</b></span>`;
+      return `<span class="need-chip" data-plant="${type}"><span class="need-emoji">${p.emoji}</span><span>${p.name}</span><b><span class="have">0</span>/${o.need[type]}</b></span>`;
     }).join('');
-    el.innerHTML =
+    ref.el.innerHTML =
       `<div class="order-top">
         <div class="customer-avatar" aria-hidden="true">${def.emoji}</div>
         <div class="order-who">
-          <div class="order-name">${def.name}<small>${def.role}</small></div>
-          <div class="order-title">「${def.title}」</div>
+          <div class="order-name"><span class="order-name-text"></span><small class="order-role"></small></div>
+          <div class="order-title"><span class="order-title-text"></span><span class="order-rarity"></span></div>
         </div>
-        <div class="order-reward"><span class="reward-num">+${def.baseReward}</span><small>金</small><em></em></div>
+        <div class="order-reward"><span class="reward-num">+0</span><small>金</small><em></em></div>
       </div>
       <div class="order-needs">${needsHTML}</div>
       <div class="patience">
@@ -4730,33 +5536,44 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         <span class="patience-text"></span>
       </div>
       <div class="order-cover"></div>`;
-    ordersList.appendChild(el);
     const needRefs = {};
-    Object.keys(def.need).forEach(type => {
-      const chip = el.querySelector(`.need-chip[data-plant="${type}"]`);
+    Object.keys(o.need).forEach(type => {
+      const chip = ref.el.querySelector(`.need-chip[data-plant="${type}"]`);
       needRefs[type] = { chip, have: chip.querySelector('.have') };
     });
-    orderRefs[id] = {
-      el, needRefs,
-      rewardNum: el.querySelector('.reward-num'),
-      rewardEm: el.querySelector('.order-reward em'),
-      fill: el.querySelector('.patience-fill'),
-      patience: el.querySelector('.patience-text'),
-      cover: el.querySelector('.order-cover')
-    };
-  });
+    ref.needRefs = needRefs;
+    ref.nameText = ref.el.querySelector('.order-name-text');
+    ref.role = ref.el.querySelector('.order-role');
+    ref.title = ref.el.querySelector('.order-title-text');
+    ref.rarity = ref.el.querySelector('.order-rarity');
+    ref.rewardNum = ref.el.querySelector('.reward-num');
+    ref.rewardEm = ref.el.querySelector('.order-reward em');
+    ref.fill = ref.el.querySelector('.patience-fill');
+    ref.patience = ref.el.querySelector('.patience-text');
+    ref.cover = ref.el.querySelector('.order-cover');
+    ref.identity = identity;
+    setText(ref.nameText, identity.displayName);
+    setText(ref.role, def.role);
+    setText(ref.title, `「${o.title}」`);
+    setText(ref.rarity, RARITY[o.rarity] ? RARITY[o.rarity].name : '');
+    ref.contentKey = `${identity.visitNo}|${identity.displayName}|${identity.paletteId}|${o.templateId}`;
+  }
 
   function updateOrdersUI() {
     for (const id of CUSTOMER_ORDER) {
       const def = CUSTOMERS[id], o = state.orders[id], ref = orderRefs[id];
+      const identity = state.customerIdentities[id];
+      if (!o || !identity) continue;
+      const contentKey = `${identity.visitNo}|${identity.displayName}|${identity.paletteId}|${o.templateId}`;
+      if (ref.contentKey !== contentKey) rebuildOrderCard(id);
       toggleClass(ref.el, 'is-away', o.status === 'away');
       toggleClass(ref.el, 'is-happy', o.status === 'happy');
       toggleClass(ref.el, 'is-coming', o.status === 'coming');
       toggleClass(ref.el, 'is-leaving', o.status === 'leaving');
       const isTarget = !!(ui.hover && ui.hover.kind === 'customer' && ui.hover.id === id && ui.hover.inReach);
       toggleClass(ref.el, 'is-target', isTarget);
-      for (const type of Object.keys(def.need)) {
-        const need = def.need[type];
+      for (const type of Object.keys(o.need)) {
+        const need = o.need[type];
         const inv = state.inventory[type] || 0;
         setText(ref.needRefs[type].have, String(Math.min(inv, need)));
         toggleClass(ref.needRefs[type].chip, 'complete', inv >= need);
@@ -4764,7 +5581,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const reward = Logic.getReward(state, id);
       setText(ref.rewardNum, '+' + reward);
       const mult = Logic.getRewardMultiplier(state);
-      setText(ref.rewardEm, reward > def.baseReward ? `装饰加成 ×${mult.toFixed(2)}` : '');
+      setText(ref.rewardEm, `+${o.exp} 经验${reward > o.reward ? ` · ×${mult.toFixed(2)}` : ''}`);
       if (o.status === 'active') {
         const max = Logic.getPatienceMax(state, id);
         const remain = Logic.getOrderRemaining(state, id);
@@ -4778,7 +5595,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         if (ref.fill.__lastWidth !== '100%') { ref.fill.style.width = '100%'; ref.fill.__lastWidth = '100%'; }
         toggleClass(ref.fill, 'low', false);
         setText(ref.patience, '交付成功');
-        setText(ref.cover, `💐 交付成功！\n${def.emoji} ${def.name}开心地抱着花，准备回家啦～`);
+        setText(ref.cover, `💐 交付成功！\n${def.emoji} ${identity.displayName}开心地抱着花，准备回家啦～`);
       } else if (o.status === 'coming') {
         if (ref.fill.__lastWidth !== '0%') { ref.fill.style.width = '0%'; ref.fill.__lastWidth = '0%'; }
         toggleClass(ref.fill, 'low', false);
@@ -4794,18 +5611,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         toggleClass(ref.fill, 'low', false);
         if (o.outcome === 'completed') {
           setText(ref.patience, '正在离开');
-          setText(ref.cover, `🌷 ${def.emoji} ${def.name}抱着花走出花店啦\n正从出口离开铃兰街～`);
+          setText(ref.cover, `🌷 ${def.emoji} ${identity.displayName}抱着花走出花店啦\n正从出口离开铃兰街～`);
         } else {
           setText(ref.patience, '正要离开');
-          setText(ref.cover, `🍃 ${def.emoji} ${def.name}等得太久，先离开花店了\n稍后还会再来的～`);
+          setText(ref.cover, `🍃 ${def.emoji} ${identity.displayName}等得太久，先离开花店了\n稍后还会再来的～`);
         }
       } else {
         if (ref.fill.__lastWidth !== '0%') { ref.fill.style.width = '0%'; ref.fill.__lastWidth = '0%'; }
         toggleClass(ref.fill, 'low', false);
         setText(ref.patience, '稍后再来');
         setText(ref.cover, o.outcome === 'expired'
-          ? `🍃 ${def.emoji} ${def.name}已经离开铃兰街了\n稍等一会儿还会再来～`
-          : `🏡 ${def.emoji} ${def.name}已经离开铃兰街了\n马上还会从入口再来的～`);
+          ? `🍃 ${def.emoji} ${identity.displayName}已经离开铃兰街了\n稍等一会儿还会再来～`
+          : `🏡 ${def.emoji} ${identity.displayName}已经离开铃兰街了\n马上还会从入口再来的～`);
       }
     }
   }
@@ -4820,7 +5637,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     btn.className = 'seed-card' + (id === state.selectedSeed ? ' selected' : '');
     btn.dataset.plant = id;
     btn.title = `${def.name}：${def.cost} 金，${def.growTime} 秒成熟 — ${def.desc}`;
-    btn.innerHTML = `<span class="seed-key">${i + 1}</span><span class="seed-emoji">${def.emoji}</span><span class="seed-name">${def.name}</span><span class="seed-cost"><b>${def.cost}</b> 金</span>`;
+    btn.innerHTML = `<span class="seed-key">${i + 1}</span><span class="seed-emoji">${def.emoji}</span><span class="seed-name">${def.name}</span><span class="seed-cost"><b>${def.cost}</b> 金</span><span class="seed-rarity rarity-${def.rarity}">${RARITY[def.rarity].name}</span><span class="seed-lock"><b aria-hidden="true">🔒</b><em>${def.unlock.text}</em></span>`;
     btn.addEventListener('click', () => {
       if (state.phase !== 'playing' || ui.shopOpen) return;
       selectSeed(id);
@@ -4830,12 +5647,31 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     seedRefs[id] = btn;
   });
 
-  function selectSeed(id) {
-    if (!Logic.selectSeed(state, id)) return;
+  function refreshSeedBarUI() {
     for (const pid of PLANT_ORDER) {
-      toggleClass(seedRefs[pid], 'selected', state.selectedSeed === pid);
-      toggleClass(seedRefs[pid], 'poor', state.coins < PLANTS[pid].cost);
+      const def = PLANTS[pid], btn = seedRefs[pid];
+      if (!btn) continue;
+      const unlocked = Logic.isPlantUnlocked(state, pid);
+      toggleClass(btn, 'selected', unlocked && state.selectedSeed === pid);
+      toggleClass(btn, 'poor', unlocked && state.coins < def.cost);
+      toggleClass(btn, 'is-locked', !unlocked);
+      btn.setAttribute('aria-disabled', unlocked ? 'false' : 'true');
+      btn.title = unlocked
+        ? `${def.name}（${RARITY[def.rarity].name}）：${def.cost} 金，${def.growTime} 秒成熟 — ${def.desc}`
+        : `🔒 ${def.name}（${RARITY[def.rarity].name}）— ${def.unlock.text}后可用`;
     }
+  }
+
+  function selectSeed(id) {
+    const def = PLANTS[id];
+    if (!def) return false;
+    if (!Logic.isPlantUnlocked(state, id)) {
+      toast(`🔒 ${def.name} 尚未解锁 · ${def.unlock.text}后可以购买`, 'warn', 1900);
+      return false;
+    }
+    if (!Logic.selectSeed(state, id)) return false;
+    refreshSeedBarUI();
+    return true;
   }
 
   /* ============================== 装饰小铺 ============================== */
@@ -4855,7 +5691,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     btn.style.setProperty('--tint', decorTints[id] || '#ffe7d1');
     btn.innerHTML =
       `<span class="owned-badge hidden"></span>
-       <div class="decor-top"><span class="decor-emoji" aria-hidden="true">${def.emoji}</span><span class="decor-name">${def.name}</span></div>
+       <div class="decor-top"><span class="decor-emoji" aria-hidden="true">${def.emoji}</span><span class="decor-name">${def.name}</span><span class="decor-rarity rarity-${def.rarity}">${RARITY[def.rarity].name}</span></div>
        <div class="decor-desc">${def.desc}</div>
        <div class="decor-effect">${def.effectText}</div>
        <div class="decor-bottom"><span class="decor-price"><b>${def.price}</b>金</span><span class="decor-buy">选购</span></div>`;
@@ -4870,10 +5706,15 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       const def = DECOR[id], ref = decorRefs[id];
       const owned = Logic.countDecor(state, id);
       const afford = state.coins >= def.price;
-      toggleClass(ref.el, 'cannot-afford', !afford);
+      const unlocked = Logic.isDecorUnlocked(state, id);
+      toggleClass(ref.el, 'is-locked', !unlocked);
+      toggleClass(ref.el, 'cannot-afford', unlocked && !afford);
       toggleClass(ref.badge, 'hidden', owned === 0);
       if (owned > 0) setText(ref.badge, `已布置 ×${owned}`);
-      setText(ref.buy, afford ? '选购' : '金币不足');
+      setText(ref.buy, !unlocked ? def.unlock.text : (afford ? '选购' : '金币不足'));
+      ref.el.title = unlocked
+        ? `${def.name}（${RARITY[def.rarity].name}）：${def.price} 金 — ${def.effectText}`
+        : `🔒 ${def.name}（${RARITY[def.rarity].name}）— ${def.unlock.text}后可用`;
     }
   }
 
@@ -4907,6 +5748,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (state.phase !== 'playing' || !ui.shopOpen) return;
     const def = DECOR[type];
     if (!def) return;
+    if (!Logic.isDecorUnlocked(state, type)) {
+      toast(`🔒 ${def.name} 尚未解锁 · ${def.unlock.text}后可以购买`, 'warn', 2000);
+      return;
+    }
     if (state.coins < def.price) {
       toast(`金币不足，还差 ${def.price - state.coins} 金`, 'warn');
       return;
@@ -4926,6 +5771,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       case 'occupied': return '这里已经有别的装饰啦';
       case 'player': return '不要放在自己脚下哦，往旁边挪一点';
       case 'locked_floor': return '二楼花房还没有扩建呢';
+      case 'locked_item': return '这个装饰还没有解锁，升级后再来看看吧';
       case 'coins': return '金币不足';
       case 'aim': return '把准星对准能摆放的地面';
       default: return '这里不能摆放';
@@ -4963,6 +5809,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     ui.ghost = null;
     world.clearGhost();
     refreshShopUI();
+    persistNow('place_decor');
   }
 
   function tryReclaim() {
@@ -4987,6 +5834,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (res.ok) {
       world.spawnBurst({ x: item.x, y: itemFloor + 0.3, z: item.z }, ['#ffc3d4', '#fff0b3', '#d6f1e4'], 14, { life: 0.7, spread: 0.65, up: 1.0, size: 0.09 });
       toast(`已收回「${def.name}」· 返还 ${res.refund} 金`, 'good');
+      persistNow('remove_decor');
     }
   }
 
@@ -5011,10 +5859,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         const def = PLANTS[res.type];
         world.spawnBurst({ x: spot.x, y: baseY + 0.5, z: spot.z }, ['#b8eb9a', '#e6f8be', '#fff6c7'], 11, { life: 0.6, spread: 0.42, up: 0.7, size: 0.075, gravity: 1.7 });
         toast(`🌱 种下 ${def.emoji} ${def.name} · −${res.cost} 金`, 'info', 1800);
+        persistNow('plant');
       } else if (res.ok && res.action === 'harvest') {
         const def = PLANTS[res.type];
         world.spawnBurst({ x: spot.x, y: baseY + 0.78, z: spot.z }, [def.color, def.accent, '#ffe172', '#fff8dc'], 22, { life: 0.95, spread: 0.62, up: 1.25, size: 0.1 });
         toast(`收获 ${def.emoji} ${def.name} ×1${res.bonus ? ` · 蜜源花丛额外 +${res.bonus} 金` : ''}`, 'good', 2400);
+        persistNow('harvest');
       } else if (res.ok) {
         // 不应发生，但兜底
       } else if (res.reason === 'coins') {
@@ -5029,14 +5879,19 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         toast('这朵花已经成熟啦，快收获吧', 'info', 1500);
       } else if (res.reason === 'locked') {
         toast('这格花圃还没有开放，先扩建花店吧', 'warn', 1700);
+      } else if (res.reason === 'locked_seed') {
+        toast(`🔒 ${PLANTS[state.selectedSeed].name} 尚未解锁`, 'warn', 1700);
       }
     } else if (h.kind === 'customer') {
       const def = CUSTOMERS[h.id];
+      const identity = state.customerIdentities[h.id];
       const res = Logic.deliverOrder(state, h.id);
       if (res.ok) {
         const spot = CUSTOMER_SPOTS[h.id];
         world.spawnBurst({ x: spot.x, y: 1.05, z: spot.z + 0.1 }, ['#ff8fae', '#ffc1d1', '#ffe27a', '#fff5e0', '#b6e7cf'], 28, { life: 1.15, spread: 0.54, up: 1.25, size: 0.11, gravity: 1.9 });
-        toast(`💐 交付成功！${def.emoji}${def.name}的「${def.title}」· +${res.reward} 金`, 'good', 2700);
+        toast(`💐 交付成功！${def.emoji}${identity.displayName}的「${res.title}」· +${res.reward} 金 · +${res.exp} 经验`, 'good', 3000);
+        refreshSeedBarUI();
+        persistNow('deliver');
       } else if (res.reason === 'missing') {
         toast(`花礼还不齐，还差：${formatMissing(res.missing)}`, 'warn', 2000);
       } else {
@@ -5047,6 +5902,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (res.ok) {
         // 粒子与围栏收起由 world.syncState 的扩建状态变化统一处理
         toast('✨ 扩建成功！二层阳光花房开放啦，新增 3 格花圃', 'good', 3200);
+        persistNow('expand');
       } else if (res.reason === 'decor') {
         toast('还差一步：先布置至少 1 件装饰，才能扩建花店', 'warn', 2300);
       } else if (res.reason === 'coins') {
@@ -5057,20 +5913,36 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   function handleLogicEvents() {
     const events = Logic.drainEvents(state);
+    let shouldSave = false;
     for (const ev of events) {
       if (ev.type === 'orderExpired') {
         const def = CUSTOMERS[ev.customer];
-        toast(`${def.emoji} ${def.name}等得太久，先离开花店了，稍后还会再来～`, 'warn', 2500);
+        const identity = state.customerIdentities[ev.customer];
+        toast(`${def.emoji} ${identity.displayName}等得太久，先离开花店了，稍后还会再来～`, 'warn', 2500);
       } else if (ev.type === 'orderArrived') {
         const def = CUSTOMERS[ev.customer];
-        toast(`${def.emoji} ${def.name}走进苔光花屋啦，「${def.title}」正在等你～`, 'flower', 2200);
+        const identity = state.customerIdentities[ev.customer];
+        toast(`${def.emoji} ${identity.displayName}走进苔光花屋啦，「${state.orders[ev.customer].title}」正在等你～`, 'flower', 2200);
       } else if (ev.type === 'orderReturned') {
         const def = CUSTOMERS[ev.customer];
-        toast(`${def.emoji} ${def.name}又来到铃兰街入口啦，正往花店走来～`, ev.previous === 'expired' ? 'flower' : 'info', 1700);
+        const identity = state.customerIdentities[ev.customer];
+        toast(`${def.emoji} 新客人${identity.displayName}来到铃兰街入口啦，正往花店走来～`, ev.previous === 'expired' ? 'flower' : 'info', 1900);
+        shouldSave = true;
+      } else if (ev.type === 'levelUp') {
+        toast(`⭐ 升到 Lv.${ev.level}！多余经验会保留到下一级～`, 'good', 2800);
+        shouldSave = true;
+      } else if (ev.type === 'unlocked') {
+        const kindLabel = ev.kind === 'plant' ? '新花种' : ev.kind === 'decor' ? '新装饰' : '新订单模板';
+        toast(`🔓 ${kindLabel}「${ev.name}」解锁啦！${ev.condition}`, 'flower', 2600);
+        refreshSeedBarUI();
+        refreshShopUI();
+        shouldSave = true;
       } else if (ev.type === 'emergencyGrant') {
         toast(`💛 街坊送来了 ${ev.amount} 金应急种子钱，去买点花种吧！`, 'good', 2800);
+        shouldSave = true;
       }
     }
+    if (shouldSave) persistNow('logic_event');
   }
 
   /* ============================== 暂停 / 继续 ============================== */
@@ -5128,6 +6000,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (document.pointerLockElement === canvas) {
       try { document.exitPointerLock(); } catch (e) {}
     }
+    persistNow('pause');
   }
 
   function resumeGame() {
@@ -5135,30 +6008,123 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     Logic.resumeGame(state);
     $('#pauseScreen').classList.add('hidden');
     requestPointerLockSafe();
+    persistNow('resume');
+  }
+
+  function showGameHud() {
+    $('#pauseScreen').classList.add('hidden');
+    $('#startScreen').classList.add('hidden');
+    $('#hud').classList.remove('hidden');
   }
 
   function startPlaying() {
     if (state.phase !== 'start') return;
+    // “开始经营”/“重新开始”：丢弃旧存档，从 Lv.1、40 金的全新初始状态开始。
+    restartConfirmUntil = 0;
+    if (persistenceEnabled) Save.clearLocal(window.localStorage);
+    adoptState(Logic.createState());
+    pendingLoadResult = null;
     Logic.startGame(state);
     clearTouchState();
     setMobileOrdersOpen(false);
-    $('#startScreen').classList.add('hidden');
-    $('#hud').classList.remove('hidden');
-    player.x = WORLD.spawn.x; player.z = WORLD.spawn.z; player.y = 0;
-    player.yaw = WORLD.spawn.yaw; player.pitch = WORLD.spawn.pitch;
-    syncMirror();
+    showGameHud();
+    resetPlayerFromState();
+    refreshSeedBarUI();
+    refreshShopUI();
     updateHudNow(true);
+    updateOrdersUI();
     if (IS_MOBILE) {
       toast('🌷 欢迎来到苔光花屋！拖动屏幕看四周，用左下方向键走到花圃边，点右下「互动」种花吧～', 'flower', 3600);
     } else {
       toast('🌷 欢迎来到苔光花屋！先选花种，走近花圃按 E 或左键种花；客人们正从铃兰街入口走来～', 'flower', 3600);
     }
+    persistNow('start');
     requestPointerLockSafe();
+  }
+
+  function requestStartFromButton() {
+    if (state.phase !== 'start') return;
+    if (pendingLoadResult && pendingLoadResult.ok && performance.now() > restartConfirmUntil) {
+      restartConfirmUntil = performance.now() + 3200;
+      $('#startBtn').textContent = '确认重新开始？再点一次';
+      $('#startBtn').classList.add('needs-confirm');
+      $('#saveNotice').textContent = '重新开始会清除当前存档，回到 Lv.1 与 40 金。3 秒内再次点击确认，或点「继续经营」保留进度。';
+      $('#saveNotice').classList.remove('hidden');
+      setTimeout(() => {
+        if (state.phase === 'start' && performance.now() >= restartConfirmUntil) {
+          restartConfirmUntil = 0;
+          updateStartScreenSaveState();
+        }
+      }, 3300);
+      return;
+    }
+    startPlaying();
+  }
+
+  function continueGame() {
+    if (state.phase !== 'start') return;
+    const loaded = Save.loadLocal(window.localStorage);
+    if (!loaded.ok) { updateStartScreenSaveState(); return; }
+    adoptState(loaded.state);
+    state.phase = 'playing';
+    state.events = [];
+    pendingLoadResult = null;
+    restartConfirmUntil = 0;
+    clearTouchState();
+    clearKeys();
+    setMobileOrdersOpen(false);
+    showGameHud();
+    resetPlayerFromState();
+    refreshSeedBarUI();
+    refreshShopUI();
+    updateHudNow(true);
+    updateOrdersUI();
+    hidePrompt();
+    toast(`📖 已继续经营 · Lv.${state.level} · ${state.coins} 金 · 已完成 ${state.stats.completed} 位客人`, 'good', 2800);
+    persistNow('continue');
+    requestPointerLockSafe();
+  }
+
+  function updateStartScreenSaveState() {
+    restartConfirmUntil = 0;
+    const res = Save.loadLocal(window.localStorage);
+    pendingLoadResult = res;
+    const cont = $('#continueBtn'), start = $('#startBtn'), sum = $('#saveSummary'), notice = $('#saveNotice');
+    if (!cont || !start) return;
+    if (res.ok) {
+      cont.classList.remove('hidden');
+      start.textContent = '重新开始';
+      start.classList.remove('needs-confirm');
+      start.classList.add('is-restart');
+      const s = res.state;
+      sum.textContent = `继续上次经营 · Lv.${s.level} · ${s.coins} 金 · 已成交 ${s.stats.completed} 位客人`;
+      sum.classList.remove('hidden');
+      notice.classList.add('hidden');
+      notice.textContent = '';
+      try { cont.focus({ preventScroll: true }); } catch (err) {}
+    } else {
+      cont.classList.add('hidden');
+      start.textContent = '开始经营';
+      start.classList.remove('is-restart', 'needs-confirm');
+      sum.classList.add('hidden');
+      sum.textContent = '';
+      if (res.message && res.reason !== 'missing') {
+        notice.textContent = res.message;
+        notice.classList.remove('hidden');
+      } else {
+        notice.classList.add('hidden');
+        notice.textContent = '';
+      }
+      try { start.focus({ preventScroll: true }); } catch (err) {}
+    }
   }
 
   function syncMirror() {
     state.player.x = player.x;
     state.player.z = player.z;
+    state.player.y = player.y;
+    state.player.yaw = player.yaw;
+    state.player.pitch = player.pitch;
     state.player.floor = player.y > H * 0.5 ? 1 : 0;
   }
 
@@ -5172,6 +6138,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     setText($('#completedValue'), String(state.stats.completed));
     const unlocked = state.plots.reduce((n, p) => n + (p.unlocked ? 1 : 0), 0);
     setText($('#plotsValue'), `${unlocked} / 9`);
+    const expNeeded = Logic.getExpNeeded(state);
+    const maxLevel = state.level >= GAME.maxLevel;
+    setText($('#levelValue'), `Lv.${state.level}`);
+    setText($('#expValue'), maxLevel ? '已满级' : `${state.exp} / ${expNeeded}`);
+    const expFill = $('#expFill');
+    if (expFill) expFill.style.width = (maxLevel ? 100 : clamp(expNeeded > 0 ? state.exp / expNeeded * 100 : 0, 0, 100)).toFixed(1) + '%';
+    toggleClass($('#levelBadge'), 'max-level', maxLevel);
     if (!silentBump && ui.lastCoins !== null && state.coins !== ui.lastCoins) {
       coinStat.classList.remove('bump');
       void coinStat.offsetWidth;
@@ -5179,11 +6152,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     ui.lastCoins = state.coins;
 
-    for (const id of PLANT_ORDER) {
-      if (!seedRefs[id]) continue;
-      toggleClass(seedRefs[id], 'selected', state.selectedSeed === id);
-      toggleClass(seedRefs[id], 'poor', state.coins < PLANTS[id].cost);
-    }
+    refreshSeedBarUI();
 
     const decorDone = state.placedDecor.length > 0;
     const expandDone = state.expanded;
@@ -5234,6 +6203,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (isPortraitViewport()) { hidePrompt(); return; }
     let main = '', sub = '', cls = '', hide = true;
     let crossHas = false, crossGood = false, crossBad = false;
+    let customerAccent = '';
 
     if (state.phase === 'playing' && !ui.shopOpen) {
       if (ui.placementType) {
@@ -5291,20 +6261,22 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         } else if (h.kind === 'customer') {
           const def = CUSTOMERS[h.id];
           const o = state.orders[h.id];
+          const identity = state.customerIdentities[h.id];
           if (o.status === 'active') {
             const missing = Logic.getMissing(state, h.id);
             const reward = Logic.getReward(state, h.id);
+            customerAccent = (identity.palette && identity.palette.topDark) || def.color;
             if (!h.inReach) {
-              main = `${def.emoji} ${def.name} · ${def.role}`;
+              main = `${def.emoji} ${identity.displayName} · ${def.role}`;
               sub = '走近一点再和 TA 说话吧';
             } else if (Object.keys(missing).length === 0) {
-              main = `${def.emoji} 交付「${def.title}」· +${reward} 金`;
-              sub = `左键 / E 把花交给${def.name}，TA 会开心地跳起来`;
+              main = `${def.emoji} 交付「${o.title}」· +${reward} 金 · +${o.exp} 经验`;
+              sub = `左键 / E 把花交给${identity.displayName}，TA 会开心地跳起来`;
               cls = 'good';
               crossGood = true;
             } else {
-              main = `${def.emoji} ${def.name}还在等：${formatMissing(missing)}`;
-              sub = `用左键 / E 交付${def.name}的「${def.title}」· 完成可得 ${reward} 金`;
+              main = `${def.emoji} ${identity.displayName}还在等：${formatMissing(missing)}`;
+              sub = `用左键 / E 交付${identity.displayName}的「${o.title}」· 完成可得 ${reward} 金 · +${o.exp} 经验`;
               cls = 'warn';
             }
             crossHas = true;
@@ -5342,11 +6314,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       return;
     }
     toggleClass(p, 'hidden', false);
-    if (p.__lastClass !== cls) {
-      p.className = 'prompt' + (cls ? ' ' + cls : '') + (p.classList.contains('hidden') ? '' : '');
-      p.__lastClass = cls;
+    const promptClass = cls + (customerAccent ? ' customer' : '');
+    if (p.__lastClass !== promptClass) {
+      p.className = 'prompt' + (promptClass ? ' ' + promptClass : '');
+      p.__lastClass = promptClass;
       if (p.classList.contains('hidden')) { /* 保持可见 */ }
     }
+    if (customerAccent) p.style.setProperty('--customer-accent', customerAccent);
     setText(mainEl, main);
     setText(subEl, sub);
     let cname = 'crosshair';
@@ -5824,7 +6798,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       return;
     }
     if (state.phase === 'start') {
-      if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) { e.preventDefault(); startPlaying(); }
+      if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
+        // 焦点在按钮上时让浏览器原生 click（“重新开始”需要用户明确点它）。
+        if (e.target && e.target.closest && e.target.closest('button')) return;
+        e.preventDefault();
+        if (pendingLoadResult && pendingLoadResult.ok) continueGame();
+        else startPlaying();
+      }
       return;
     }
     if (ui.shopOpen) {
@@ -5947,11 +6927,18 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (ui.shopOpen) refreshShopUI();
     }
 
+    // 定期兜底：顾客行走、耐心流逝、作物生长等非按键进度也随存档保存。
+    if (state.phase === 'playing' && now - lastAutoSaveAt > 5000) {
+      lastAutoSaveAt = now;
+      persistNow('periodic');
+    }
+
     world.render();
   }
 
   /* ============================== 启动事件绑定 ============================== */
-  $('#startBtn').addEventListener('click', startPlaying);
+  $('#startBtn').addEventListener('click', requestStartFromButton);
+  $('#continueBtn').addEventListener('click', continueGame);
   $('#resumeBtn').addEventListener('click', resumeGame);
   const rotateGateBtn = $('#rotateGateBtn');
   if (rotateGateBtn) rotateGateBtn.addEventListener('click', requestLandscapeMode);
@@ -5976,11 +6963,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { clearKeys(); clearTouchState(); }
+    if (document.hidden) {
+      clearKeys(); clearTouchState();
+      persistNow('visibility_hidden');
+    }
   });
+  window.addEventListener('pagehide', () => persistNow('pagehide'));
+  window.addEventListener('beforeunload', () => persistNow('beforeunload'));
   if (IS_MOBILE) { initMobileControls(); syncOrientationGate(); }
 
   // 初始化
+  updateStartScreenSaveState();
   updateHudNow(true);
   updateOrdersUI();
   world.setPreviewCamera(0);
@@ -6037,17 +7030,31 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     placeGhost() { tryPlaceCurrentGhost(); },
     cancelPlacement() { cancelPlacement(false); },
     setTimeScale(v) { ui.timeScale = Math.max(0.1, Number(v) || 1); return ui.timeScale; },
+    setPersistenceEnabled(enabled) { persistenceEnabled = !!enabled; return persistenceEnabled; },
+    persistNow(reason) { return persistNow(reason || 'debug_manual'); },
+    saveStatus() {
+      const res = Save.loadLocal(window.localStorage);
+      return { ok: res.ok, reason: res.reason || null, savedAt: res.savedAt || null, version: Save.SAVE_VERSION, persistenceEnabled };
+    },
+    continueGame,
     simulate(seconds) {
-      let remaining = seconds;
-      while (remaining > 1e-6) {
-        const step = Math.min(remaining, 0.05);
-        Logic.update(state, step);
-        remaining -= step;
+      // 调试快进是展示/自动化用入口，期间不触发任何自动存档。
+      const wasEnabled = persistenceEnabled;
+      persistenceEnabled = false;
+      try {
+        let remaining = seconds;
+        while (remaining > 1e-6) {
+          const step = Math.min(remaining, 0.05);
+          Logic.update(state, step);
+          remaining -= step;
+        }
+        handleLogicEvents();
+        updateHudNow(false);
+        updateOrdersUI();
+        return state.time;
+      } finally {
+        persistenceEnabled = wasEnabled;
       }
-      handleLogicEvents();
-      updateHudNow(false);
-      updateOrdersUI();
-      return state.time;
     },
     snapshot() {
       return {
