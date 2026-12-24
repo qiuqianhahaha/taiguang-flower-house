@@ -749,3 +749,47 @@ kbd {
   .mobile-build .shop-head p { display: none; }
   .mobile-build .decor-card { min-height: 0; }
 }
+
+/* ============================== 微信等固定竖屏环境的“强制横屏” ============================== */
+/* 当手机系统 / 微信把视口固定为竖屏（旋转手机也不改变 innerWidth/innerHeight）时，
+   main.js 会打开 force-landscape，把整个 #app 旋转 90° 并改用交换后的宽高渲染。
+   这样在竖屏视口里看到的是一块完整的横屏画面，玩家只需横握手机。 */
+html.mobile-build.force-landscape,
+html.mobile-build.force-landscape body { background: #fff8ed; }
+html.mobile-build.force-landscape #app {
+  inset: auto; top: 0; left: 0;
+  width: var(--force-landscape-width, 100vh);
+  height: var(--force-landscape-height, 100vw);
+  transform-origin: top left;
+  transform: translateX(var(--force-landscape-vw, 100vw)) rotate(90deg);
+}
+html.mobile-build.force-landscape.force-landscape-reverse #app {
+  transform: translateY(var(--force-landscape-vh, 100vh)) rotate(-90deg);
+}
+html.mobile-build.force-landscape .rotate-gate { display: none !important; }
+
+.mobile-build .force-landscape-bar {
+  display: none; position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
+  z-index: 14; align-items: center; gap: 6px; pointer-events: auto; white-space: nowrap;
+}
+.mobile-build.force-landscape .force-landscape-bar { display: flex; }
+.mobile-build .force-landscape-bar button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .92); border-radius: 999px; background: rgba(255, 248, 236, .93);
+  color: #6f5647; font-family: inherit; font-size: 11px; font-weight: 800; white-space: nowrap;
+  pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 10px rgba(70, 45, 34, .18), inset 0 1px 0 #fff;
+}
+.mobile-build .force-landscape-bar button:active { transform: translateY(1px); background: #ffe6ec; }
+
+/* 强制横屏时 CSS 的视口单位仍按“手机竖屏”计算，这里把关键布局换成逻辑横屏的尺寸。 */
+html.mobile-build.force-landscape .start-card { width: min(390px, 90vh); padding-top: 14px; padding-bottom: 13px; }
+html.mobile-build.force-landscape .start-title { font-size: 52px; }
+html.mobile-build.force-landscape .start-mobile-hint { margin-top: 5px; font-size: 10px; }
+html.mobile-build.force-landscape .start-btn { margin-top: 10px; }
+html.mobile-build.force-landscape .shop-panel { width: min(820px, 97vh); max-height: 97vw; padding-top: 9px; padding-bottom: 8px; }
+html.mobile-build.force-landscape .shop-head p { display: none; }
+html.mobile-build.force-landscape .decor-card { min-height: 0; }
+html.mobile-build.force-landscape .prompt { max-width: min(440px, 86vh); }
+html.mobile-build.force-landscape .toasts { top: 94px; max-width: 70vh; }
+html.mobile-build.force-landscape .pause-card { width: min(340px, 88vh); }

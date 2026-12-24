@@ -1420,7 +1420,12 @@
 
     /* ============================== 相机 / 尺寸 / 渲染 ============================== */
     function resize() {
-      const w = root.innerWidth || 1280, h = root.innerHeight || 720;
+      let w = root.innerWidth || 1280, h = root.innerHeight || 720;
+      // 微信等固定竖屏环境下会启用 CSS 强制横屏（整个 #app 旋转 90°）：
+      // 此时仍按“逻辑横屏”的宽高渲染，保证相机比例和触摸视角正确。
+      if (root.document && root.document.documentElement.classList.contains('force-landscape') && h > w) {
+        const tmp = w; w = h; h = tmp;
+      }
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       // 竖屏手机横向视野较窄，稍微放宽垂直 FOV，保证能看到花圃和周边

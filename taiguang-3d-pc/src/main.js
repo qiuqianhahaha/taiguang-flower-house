@@ -11,6 +11,8 @@
   const $ = (sel) => document.querySelector(sel);
   const IS_MOBILE = document.documentElement.classList.contains('mobile-build') || window.GAME_BUILD === 'mobile' || /(?:\?|&)mobile=1(?:&|$)/.test(window.location.search);
   if (IS_MOBILE) document.documentElement.classList.add('mobile-build');
+  const IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent || '');
+  const ROTATE_BUTTON_LABEL = IS_WECHAT ? '↻ 微信内强制横屏' : '↻ 一键切换横屏';
   const H = D.SHOP.floorHeight;
   const { PLANTS, PLANT_ORDER, CUSTOMERS, CUSTOMER_ORDER, DECOR, DECOR_ORDER, LAYOUT, WORLD, PLOT_SPOTS, CUSTOMER_SPOTS, INTERACTION, GAME } = D;
 
@@ -52,6 +54,8 @@
   const touchState = { up: false, down: false, left: false, right: false };
   // 视角灵敏度（弧度 / 像素）：在上一版 0.0022 / 0.0040 的基础提高约四成。
   const LOOK_SENSITIVITY = Object.freeze({ desktop: 0.0031, touch: 0.0056 });
+  // 0 = 正常横屏；90 / -90 = 为微信等无法锁定方向的浏览器启用的 CSS 强制横屏（顺时针 / 逆时针）。
+  let forcedLandscapeDir = 0;
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function setText(el, text) {
@@ -811,11 +815,54 @@
   /* ============================== 手机版：触屏方向键 / 互动键 / 自动辅助瞄准 ============================== */
   /* 手机版仅横屏游玩：竖屏时显示旋转提示，并在 frame() 中冻结全部模拟与输入；转回横屏自动继续。 */
   function isPortraitViewport() {
-    return IS_MOBILE && window.innerHeight > window.innerWidth;
+    // 微信 / 系统方向锁定时，视口会一直是竖屏：强制横屏模式通过 CSS 旋转让游戏按横屏工作，
+    // 此时不再把它当成竖屏遮挡。
+    return IS_MOBILE && forcedLandscapeDir === 0 && window.innerHeight > window.innerWidth;
+  }
+  function applyForcedLandscapeVars() {
+    const r = document.documentElement;
+    if (forcedLandscapeDir) {
+      r.style.setProperty('--force-landscape-width', window.innerHeight + 'px');
+      r.style.setProperty('--force-landscape-height', window.innerWidth + 'px');
+      r.style.setProperty('--force-landscape-vw', window.innerWidth + 'px');
+      r.style.setProperty('--force-landscape-vh', window.innerHeight + 'px');
+    } else {
+      r.style.removeProperty('--force-landscape-width');
+      r.style.removeProperty('--force-landscape-height');
+      r.style.removeProperty('--force-landscape-vw');
+      r.style.removeProperty('--force-landscape-vh');
+    }
+  }
+  function setForcedLandscape(dir) {
+    if (!IS_MOBILE) return;
+    forcedLandscapeDir = (dir === 90 || dir === -90) ? dir : 0;
+    const r = document.documentElement;
+    toggleClass(r, 'force-landscape', forcedLandscapeDir !== 0);
+    toggleClass(r, 'force-landscape-reverse', forcedLandscapeDir === -90);
+    applyForcedLandscapeVars();
+    if (forcedLandscapeDir) {
+      clearTouchState();
+      clearKeys();
+      ui.dragging = false;
+      setMobileOrdersOpen(false);
+    }
+    world.resize();
+    syncOrientationGate();
   }
   function syncOrientationGate() {
     if (!IS_MOBILE) return false;
-    const blocked = window.innerHeight > window.innerWidth;
+    const r = document.documentElement;
+    // 如果浏览器终于把真实视口转成了横屏，就把 CSS 强制横屏交还给系统横屏。
+    if (forcedLandscapeDir && window.innerWidth >= window.innerHeight) {
+      forcedLandscapeDir = 0;
+      toggleClass(r, 'force-landscape', false);
+      toggleClass(r, 'force-landscape-reverse', false);
+      applyForcedLandscapeVars();
+      world.resize();
+    } else if (forcedLandscapeDir) {
+      applyForcedLandscapeVars();
+    }
+    const blocked = isPortraitViewport();
     toggleClass(document.documentElement, 'awaiting-landscape', blocked);
     const gate = $('#rotateGate');
     if (gate) gate.setAttribute('aria-hidden', blocked ? 'false' : 'true');
@@ -825,9 +872,13 @@
       ui.dragging = false;
       setMobileOrdersOpen(false);
       world.setFocus(null);
+      const hint = $('#rotateGateHint');
+      if (hint) hint.textContent = IS_WECHAT
+        ? '微信内无法自动转屏：点下方按钮强制横屏，再横握手机'
+        : '横屏后：左下方向键移动 · 单指滑动看四周 · 右下「互动」';
     } else {
       const button = $('#rotateGateBtn');
-      if (button) { button.disabled = false; button.textContent = '↻ 一键切换横屏'; }
+      if (button) { button.disabled = false; button.textContent = ROTATE_BUTTON_LABEL; }
       const status = $('#rotateGateStatus');
       if (status) status.textContent = '';
     }
@@ -840,32 +891,40 @@
     const button = $('#rotateGateBtn');
     if (status) status.textContent = '';
     if (button) { button.disabled = true; button.textContent = '正在切换横屏…'; }
-    try {
-      const root = document.documentElement;
-      // 手机开启系统方向锁定时，仅物理转动不会改变网页方向：在用户点按的手势里
-      // 请求全屏并锁定横屏（Android Chrome / Edge 支持；其他浏览器会优雅降级）。
-      if (!document.fullscreenElement && typeof root.requestFullscreen === 'function') {
-        try { await root.requestFullscreen({ navigationUI: 'hide' }); }
-        catch (err) { try { await root.requestFullscreen(); } catch (err2) {} }
+    if (!IS_WECHAT) {
+      try {
+        const root = document.documentElement;
+        // 手机开启系统方向锁定时，仅物理转动不会改变网页方向：在用户点按的手势里
+        // 请求全屏并锁定横屏（Android Chrome / Edge 支持；其他浏览器会优雅降级）。
+        if (!document.fullscreenElement && typeof root.requestFullscreen === 'function') {
+          try { await root.requestFullscreen({ navigationUI: 'hide' }); }
+          catch (err) { try { await root.requestFullscreen(); } catch (err2) {} }
+        }
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          try { await screen.orientation.lock('landscape'); } catch (err) {}
+        }
+      } catch (err) {}
+      // 等待浏览器应用方向变化 / 全屏尺寸。
+      const started = performance.now();
+      while (performance.now() - started < 1100 && isPortraitViewport()) {
+        await new Promise(resolve => setTimeout(resolve, 90));
+        world.resize();
+        syncOrientationGate();
       }
-      if (screen.orientation && typeof screen.orientation.lock === 'function') {
-        try { await screen.orientation.lock('landscape'); } catch (err) {}
-      }
-    } catch (err) {}
-    // 等待浏览器应用方向变化 / 全屏尺寸。
-    const started = performance.now();
-    while (performance.now() - started < 1100 && isPortraitViewport()) {
-      await new Promise(resolve => setTimeout(resolve, 90));
       world.resize();
       syncOrientationGate();
     }
-    world.resize();
-    syncOrientationGate();
-    const stillPortrait = isPortraitViewport();
-    if (button) { button.disabled = false; button.textContent = stillPortrait ? '↻ 重试一键横屏' : '↻ 一键切换横屏'; }
-    if (stillPortrait && status) {
-      status.textContent = '未能自动旋转：请关闭「方向锁定」后再横握手机。';
+    if (isPortraitViewport()) {
+      // 微信直接跳过原生请求（内置浏览器会拒绝）；系统方向锁定 / 部分 iPhone 在原生失败后
+      // 也使用同一兜底：旋转整个游戏界面。即使手机和浏览器都固定在竖屏，横握手机也能玩。
+      setForcedLandscape(90);
+      toast(IS_WECHAT
+        ? '📱 已强制横屏：请横握手机；方向反了可点顶部「↺ 反向横屏」。'
+        : '📱 已用兼容模式强制横屏：请横握手机；方向反了可点顶部「↺ 反向横屏」。', 'info', 3000);
+      return;
     }
+    if (button) { button.disabled = false; button.textContent = ROTATE_BUTTON_LABEL; }
+    if (status) status.textContent = '';
   }
 
   function clearTouchState() {
@@ -1014,8 +1073,11 @@
       if (e.pointerId !== lookPointer) return;
       if (isPortraitViewport()) { lookPointer = null; return; }
       e.preventDefault();
-      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      let dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
+      // 微信等竖屏视口下的 CSS 强制横屏：把屏幕（竖屏）方向的滑动换算成横屏游戏方向。
+      if (forcedLandscapeDir === 90) { const sx = dx; dx = dy; dy = -sx; }
+      else if (forcedLandscapeDir === -90) { const sx = dx; dx = -dy; dy = sx; }
       moved += Math.abs(dx) + Math.abs(dy);
       const sens = LOOK_SENSITIVITY.touch;
       player.yaw -= dx * sens;
@@ -1277,6 +1339,10 @@
   $('#resumeBtn').addEventListener('click', resumeGame);
   const rotateGateBtn = $('#rotateGateBtn');
   if (rotateGateBtn) rotateGateBtn.addEventListener('click', requestLandscapeMode);
+  const forceReverseBtn = $('#mobileForceReverseBtn');
+  if (forceReverseBtn) forceReverseBtn.addEventListener('click', () => { if (forcedLandscapeDir) setForcedLandscape(-forcedLandscapeDir); });
+  const forceExitBtn = $('#mobileForceExitBtn');
+  if (forceExitBtn) forceExitBtn.addEventListener('click', () => { if (forcedLandscapeDir) setForcedLandscape(0); });
   $('#closeShopBtn').addEventListener('click', () => closeDecorShop(true));
   $('#decorBtn').addEventListener('click', () => {
     if (state.phase === 'playing' && !ui.shopOpen) openDecorShop();

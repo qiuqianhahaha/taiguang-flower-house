@@ -767,6 +767,50 @@ kbd {
   .mobile-build .decor-card { min-height: 0; }
 }
 
+/* ============================== 微信等固定竖屏环境的“强制横屏” ============================== */
+/* 当手机系统 / 微信把视口固定为竖屏（旋转手机也不改变 innerWidth/innerHeight）时，
+   main.js 会打开 force-landscape，把整个 #app 旋转 90° 并改用交换后的宽高渲染。
+   这样在竖屏视口里看到的是一块完整的横屏画面，玩家只需横握手机。 */
+html.mobile-build.force-landscape,
+html.mobile-build.force-landscape body { background: #fff8ed; }
+html.mobile-build.force-landscape #app {
+  inset: auto; top: 0; left: 0;
+  width: var(--force-landscape-width, 100vh);
+  height: var(--force-landscape-height, 100vw);
+  transform-origin: top left;
+  transform: translateX(var(--force-landscape-vw, 100vw)) rotate(90deg);
+}
+html.mobile-build.force-landscape.force-landscape-reverse #app {
+  transform: translateY(var(--force-landscape-vh, 100vh)) rotate(-90deg);
+}
+html.mobile-build.force-landscape .rotate-gate { display: none !important; }
+
+.mobile-build .force-landscape-bar {
+  display: none; position: absolute; top: 54px; left: 50%; transform: translateX(-50%);
+  z-index: 14; align-items: center; gap: 6px; pointer-events: auto; white-space: nowrap;
+}
+.mobile-build.force-landscape .force-landscape-bar { display: flex; }
+.mobile-build .force-landscape-bar button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .92); border-radius: 999px; background: rgba(255, 248, 236, .93);
+  color: #6f5647; font-family: inherit; font-size: 11px; font-weight: 800; white-space: nowrap;
+  pointer-events: auto; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 10px rgba(70, 45, 34, .18), inset 0 1px 0 #fff;
+}
+.mobile-build .force-landscape-bar button:active { transform: translateY(1px); background: #ffe6ec; }
+
+/* 强制横屏时 CSS 的视口单位仍按“手机竖屏”计算，这里把关键布局换成逻辑横屏的尺寸。 */
+html.mobile-build.force-landscape .start-card { width: min(390px, 90vh); padding-top: 14px; padding-bottom: 13px; }
+html.mobile-build.force-landscape .start-title { font-size: 52px; }
+html.mobile-build.force-landscape .start-mobile-hint { margin-top: 5px; font-size: 10px; }
+html.mobile-build.force-landscape .start-btn { margin-top: 10px; }
+html.mobile-build.force-landscape .shop-panel { width: min(820px, 97vh); max-height: 97vw; padding-top: 9px; padding-bottom: 8px; }
+html.mobile-build.force-landscape .shop-head p { display: none; }
+html.mobile-build.force-landscape .decor-card { min-height: 0; }
+html.mobile-build.force-landscape .prompt { max-width: min(440px, 86vh); }
+html.mobile-build.force-landscape .toasts { top: 94px; max-width: 70vh; }
+html.mobile-build.force-landscape .pause-card { width: min(340px, 88vh); }
+
 </style>
 </head>
 <body>
@@ -963,10 +1007,16 @@ kbd {
       <div class="rotate-gate-phone" aria-hidden="true"><span>🌸</span></div>
       <h2 id="rotateTitle">请把手机横过来</h2>
       <p>苔光花屋手机版已改为 <b>仅横屏游玩</b><br>竖屏时会自动暂停，转回横屏即可继续。</p>
-      <p class="rotate-gate-tip">横屏后：左下方向键移动 · 单指滑动看四周 · 右下「互动」</p>
+      <p id="rotateGateHint" class="rotate-gate-tip">横屏后：左下方向键移动 · 单指滑动看四周 · 右下「互动」</p>
       <button id="rotateGateBtn" class="rotate-gate-btn" type="button">↻ 一键切换横屏</button>
       <p id="rotateGateStatus" class="rotate-gate-status" role="status" aria-live="polite"></p>
     </section>
+
+    <!-- 微信 / 系统方向锁定时，用 CSS 旋转实现强制横屏；这两枚小按钮只在强制横屏时显示。 -->
+    <div id="mobileForceBar" class="force-landscape-bar" role="group" aria-label="强制横屏控制">
+      <button id="mobileForceReverseBtn" type="button">↺ 反向横屏</button>
+      <button id="mobileForceExitBtn" type="button">✕ 退出横屏</button>
+    </div>
   </div>
 
   <script>
@@ -4505,7 +4555,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     /* ============================== 相机 / 尺寸 / 渲染 ============================== */
     function resize() {
-      const w = root.innerWidth || 1280, h = root.innerHeight || 720;
+      let w = root.innerWidth || 1280, h = root.innerHeight || 720;
+      // 微信等固定竖屏环境下会启用 CSS 强制横屏（整个 #app 旋转 90°）：
+      // 此时仍按“逻辑横屏”的宽高渲染，保证相机比例和触摸视角正确。
+      if (root.document && root.document.documentElement.classList.contains('force-landscape') && h > w) {
+        const tmp = w; w = h; h = tmp;
+      }
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       // 竖屏手机横向视野较窄，稍微放宽垂直 FOV，保证能看到花圃和周边
@@ -4572,6 +4627,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const $ = (sel) => document.querySelector(sel);
   const IS_MOBILE = document.documentElement.classList.contains('mobile-build') || window.GAME_BUILD === 'mobile' || /(?:\?|&)mobile=1(?:&|$)/.test(window.location.search);
   if (IS_MOBILE) document.documentElement.classList.add('mobile-build');
+  const IS_WECHAT = /MicroMessenger/i.test(navigator.userAgent || '');
+  const ROTATE_BUTTON_LABEL = IS_WECHAT ? '↻ 微信内强制横屏' : '↻ 一键切换横屏';
   const H = D.SHOP.floorHeight;
   const { PLANTS, PLANT_ORDER, CUSTOMERS, CUSTOMER_ORDER, DECOR, DECOR_ORDER, LAYOUT, WORLD, PLOT_SPOTS, CUSTOMER_SPOTS, INTERACTION, GAME } = D;
 
@@ -4613,6 +4670,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   const touchState = { up: false, down: false, left: false, right: false };
   // 视角灵敏度（弧度 / 像素）：在上一版 0.0022 / 0.0040 的基础提高约四成。
   const LOOK_SENSITIVITY = Object.freeze({ desktop: 0.0031, touch: 0.0056 });
+  // 0 = 正常横屏；90 / -90 = 为微信等无法锁定方向的浏览器启用的 CSS 强制横屏（顺时针 / 逆时针）。
+  let forcedLandscapeDir = 0;
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function setText(el, text) {
@@ -5372,11 +5431,54 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   /* ============================== 手机版：触屏方向键 / 互动键 / 自动辅助瞄准 ============================== */
   /* 手机版仅横屏游玩：竖屏时显示旋转提示，并在 frame() 中冻结全部模拟与输入；转回横屏自动继续。 */
   function isPortraitViewport() {
-    return IS_MOBILE && window.innerHeight > window.innerWidth;
+    // 微信 / 系统方向锁定时，视口会一直是竖屏：强制横屏模式通过 CSS 旋转让游戏按横屏工作，
+    // 此时不再把它当成竖屏遮挡。
+    return IS_MOBILE && forcedLandscapeDir === 0 && window.innerHeight > window.innerWidth;
+  }
+  function applyForcedLandscapeVars() {
+    const r = document.documentElement;
+    if (forcedLandscapeDir) {
+      r.style.setProperty('--force-landscape-width', window.innerHeight + 'px');
+      r.style.setProperty('--force-landscape-height', window.innerWidth + 'px');
+      r.style.setProperty('--force-landscape-vw', window.innerWidth + 'px');
+      r.style.setProperty('--force-landscape-vh', window.innerHeight + 'px');
+    } else {
+      r.style.removeProperty('--force-landscape-width');
+      r.style.removeProperty('--force-landscape-height');
+      r.style.removeProperty('--force-landscape-vw');
+      r.style.removeProperty('--force-landscape-vh');
+    }
+  }
+  function setForcedLandscape(dir) {
+    if (!IS_MOBILE) return;
+    forcedLandscapeDir = (dir === 90 || dir === -90) ? dir : 0;
+    const r = document.documentElement;
+    toggleClass(r, 'force-landscape', forcedLandscapeDir !== 0);
+    toggleClass(r, 'force-landscape-reverse', forcedLandscapeDir === -90);
+    applyForcedLandscapeVars();
+    if (forcedLandscapeDir) {
+      clearTouchState();
+      clearKeys();
+      ui.dragging = false;
+      setMobileOrdersOpen(false);
+    }
+    world.resize();
+    syncOrientationGate();
   }
   function syncOrientationGate() {
     if (!IS_MOBILE) return false;
-    const blocked = window.innerHeight > window.innerWidth;
+    const r = document.documentElement;
+    // 如果浏览器终于把真实视口转成了横屏，就把 CSS 强制横屏交还给系统横屏。
+    if (forcedLandscapeDir && window.innerWidth >= window.innerHeight) {
+      forcedLandscapeDir = 0;
+      toggleClass(r, 'force-landscape', false);
+      toggleClass(r, 'force-landscape-reverse', false);
+      applyForcedLandscapeVars();
+      world.resize();
+    } else if (forcedLandscapeDir) {
+      applyForcedLandscapeVars();
+    }
+    const blocked = isPortraitViewport();
     toggleClass(document.documentElement, 'awaiting-landscape', blocked);
     const gate = $('#rotateGate');
     if (gate) gate.setAttribute('aria-hidden', blocked ? 'false' : 'true');
@@ -5386,9 +5488,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       ui.dragging = false;
       setMobileOrdersOpen(false);
       world.setFocus(null);
+      const hint = $('#rotateGateHint');
+      if (hint) hint.textContent = IS_WECHAT
+        ? '微信内无法自动转屏：点下方按钮强制横屏，再横握手机'
+        : '横屏后：左下方向键移动 · 单指滑动看四周 · 右下「互动」';
     } else {
       const button = $('#rotateGateBtn');
-      if (button) { button.disabled = false; button.textContent = '↻ 一键切换横屏'; }
+      if (button) { button.disabled = false; button.textContent = ROTATE_BUTTON_LABEL; }
       const status = $('#rotateGateStatus');
       if (status) status.textContent = '';
     }
@@ -5401,32 +5507,40 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     const button = $('#rotateGateBtn');
     if (status) status.textContent = '';
     if (button) { button.disabled = true; button.textContent = '正在切换横屏…'; }
-    try {
-      const root = document.documentElement;
-      // 手机开启系统方向锁定时，仅物理转动不会改变网页方向：在用户点按的手势里
-      // 请求全屏并锁定横屏（Android Chrome / Edge 支持；其他浏览器会优雅降级）。
-      if (!document.fullscreenElement && typeof root.requestFullscreen === 'function') {
-        try { await root.requestFullscreen({ navigationUI: 'hide' }); }
-        catch (err) { try { await root.requestFullscreen(); } catch (err2) {} }
+    if (!IS_WECHAT) {
+      try {
+        const root = document.documentElement;
+        // 手机开启系统方向锁定时，仅物理转动不会改变网页方向：在用户点按的手势里
+        // 请求全屏并锁定横屏（Android Chrome / Edge 支持；其他浏览器会优雅降级）。
+        if (!document.fullscreenElement && typeof root.requestFullscreen === 'function') {
+          try { await root.requestFullscreen({ navigationUI: 'hide' }); }
+          catch (err) { try { await root.requestFullscreen(); } catch (err2) {} }
+        }
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          try { await screen.orientation.lock('landscape'); } catch (err) {}
+        }
+      } catch (err) {}
+      // 等待浏览器应用方向变化 / 全屏尺寸。
+      const started = performance.now();
+      while (performance.now() - started < 1100 && isPortraitViewport()) {
+        await new Promise(resolve => setTimeout(resolve, 90));
+        world.resize();
+        syncOrientationGate();
       }
-      if (screen.orientation && typeof screen.orientation.lock === 'function') {
-        try { await screen.orientation.lock('landscape'); } catch (err) {}
-      }
-    } catch (err) {}
-    // 等待浏览器应用方向变化 / 全屏尺寸。
-    const started = performance.now();
-    while (performance.now() - started < 1100 && isPortraitViewport()) {
-      await new Promise(resolve => setTimeout(resolve, 90));
       world.resize();
       syncOrientationGate();
     }
-    world.resize();
-    syncOrientationGate();
-    const stillPortrait = isPortraitViewport();
-    if (button) { button.disabled = false; button.textContent = stillPortrait ? '↻ 重试一键横屏' : '↻ 一键切换横屏'; }
-    if (stillPortrait && status) {
-      status.textContent = '未能自动旋转：请关闭「方向锁定」后再横握手机。';
+    if (isPortraitViewport()) {
+      // 微信直接跳过原生请求（内置浏览器会拒绝）；系统方向锁定 / 部分 iPhone 在原生失败后
+      // 也使用同一兜底：旋转整个游戏界面。即使手机和浏览器都固定在竖屏，横握手机也能玩。
+      setForcedLandscape(90);
+      toast(IS_WECHAT
+        ? '📱 已强制横屏：请横握手机；方向反了可点顶部「↺ 反向横屏」。'
+        : '📱 已用兼容模式强制横屏：请横握手机；方向反了可点顶部「↺ 反向横屏」。', 'info', 3000);
+      return;
     }
+    if (button) { button.disabled = false; button.textContent = ROTATE_BUTTON_LABEL; }
+    if (status) status.textContent = '';
   }
 
   function clearTouchState() {
@@ -5575,8 +5689,11 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       if (e.pointerId !== lookPointer) return;
       if (isPortraitViewport()) { lookPointer = null; return; }
       e.preventDefault();
-      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      let dx = e.clientX - lastX, dy = e.clientY - lastY;
       lastX = e.clientX; lastY = e.clientY;
+      // 微信等竖屏视口下的 CSS 强制横屏：把屏幕（竖屏）方向的滑动换算成横屏游戏方向。
+      if (forcedLandscapeDir === 90) { const sx = dx; dx = dy; dy = -sx; }
+      else if (forcedLandscapeDir === -90) { const sx = dx; dx = -dy; dy = sx; }
       moved += Math.abs(dx) + Math.abs(dy);
       const sens = LOOK_SENSITIVITY.touch;
       player.yaw -= dx * sens;
@@ -5838,6 +5955,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   $('#resumeBtn').addEventListener('click', resumeGame);
   const rotateGateBtn = $('#rotateGateBtn');
   if (rotateGateBtn) rotateGateBtn.addEventListener('click', requestLandscapeMode);
+  const forceReverseBtn = $('#mobileForceReverseBtn');
+  if (forceReverseBtn) forceReverseBtn.addEventListener('click', () => { if (forcedLandscapeDir) setForcedLandscape(-forcedLandscapeDir); });
+  const forceExitBtn = $('#mobileForceExitBtn');
+  if (forceExitBtn) forceExitBtn.addEventListener('click', () => { if (forcedLandscapeDir) setForcedLandscape(0); });
   $('#closeShopBtn').addEventListener('click', () => closeDecorShop(true));
   $('#decorBtn').addEventListener('click', () => {
     if (state.phase === 'playing' && !ui.shopOpen) openDecorShop();

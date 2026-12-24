@@ -394,27 +394,79 @@ step('仅横屏游玩：390×844 竖屏显示旋转提示并自动暂停，触�
   assert.equal(blocked.time, info.time, '竖屏时触屏输入不应推进游戏时间');
   await sleep(180);
   await shot('11-portrait-rotate-prompt');
-  // 一键横屏按钮：模拟环境不会真的篡改外屏方向，此时应显示温和的降级指引而不是无反应。
+  // 一键切换横屏：模拟 Edge 与微信一样拒绝方向锁定；网页应自动进入 CSS 强制横屏（旋转整个 #app）。
   await tap('#rotateGateBtn');
-  await sleep(1350);
-  const tried = await evaluate(`(() => ({ w:innerWidth, h:innerHeight, gate:getComputedStyle(document.querySelector('#rotateGate')).display, status:document.querySelector('#rotateGateStatus').innerText, button:document.querySelector('#rotateGateBtn').innerText, disabled:document.querySelector('#rotateGateBtn').disabled, time:window.__flowerHouse.state.time }))()`);
-  if (tried.w === 390 && tried.h === 844) {
-    assert.match(tried.status, /未能自动旋转/, '模拟环境无法改变显示器方向时，按钮应给出明确提示');
-    assert.match(tried.button, /重试一键横屏/); assert.equal(tried.disabled, false);
-    assert.equal(tried.time, info.time, '尝试切横屏期间竖屏仍应保持暂停');
-  } else {
-    assert.ok(tried.w > tried.h, '若浏览器接受方向锁定，应变为横屏');
-    assert.equal(tried.gate, 'none'); assert.equal(tried.button, '↻ 一键切换横屏');
-  }
-  // 转回 844×390 横屏：提示消失，自动继续计时，触屏恢复
+  await waitFor(() => evaluate(`document.documentElement.classList.contains('force-landscape')`), 3500, 50, '进入 CSS 强制横屏');
+  await sleep(320);
+  const forced = await evaluate(`(() => {
+    const r=document.documentElement, d=window.__flowerHouse, app=document.querySelector('#app');
+    return { w:innerWidth, h:innerHeight, force:r.classList.contains('force-landscape'), reverse:r.classList.contains('force-landscape-reverse'),
+      awaiting:r.classList.contains('awaiting-landscape'), gate:getComputedStyle(document.querySelector('#rotateGate')).display,
+      gateAria:document.querySelector('#rotateGate').getAttribute('aria-hidden'), bar:getComputedStyle(document.querySelector('#mobileForceBar')).display,
+      button:document.querySelector('#rotateGateBtn').innerText, buttonDisabled:document.querySelector('#rotateGateBtn').disabled,
+      status:document.querySelector('#rotateGateStatus').innerText, appW:app.clientWidth, appH:app.clientHeight,
+      aspect:d.world.camera.aspect, canvasW:d.world.renderer.domElement.width, canvasH:d.world.renderer.domElement.height,
+      time:d.state.time, phase:d.state.phase, toast:document.querySelector('#toasts').innerText };
+  })()`);
+  assert.equal(forced.w, 390); assert.equal(forced.h, 844, '微信类固定竖屏视口本身仍然是竖的，由网页负责旋转');
+  assert.equal(forced.force, true, '原生横屏失败后应进入 CSS 强制横屏'); assert.equal(forced.reverse, false);
+  assert.equal(forced.awaiting, false); assert.equal(forced.gate, 'none'); assert.equal(forced.gateAria, 'true');
+  assert.equal(forced.bar, 'flex', '强制横屏时出现反向 / 退出两个小按钮');
+  assert.equal(forced.button, '↻ 一键切换横屏'); assert.equal(forced.buttonDisabled, false); assert.equal(forced.status, '');
+  assert.equal(forced.appW, 844, '逻辑宽度应交换为横屏的长边'); assert.equal(forced.appH, 390, '逻辑高度应交换为横屏的短边');
+  assert.ok(Math.abs(forced.aspect - 844 / 390) < 0.01, `相机应按横屏比例渲染，实际 ${forced.aspect}`);
+  assert.equal(forced.canvasW, 844); assert.equal(forced.canvasH, 390);
+  assert.equal(forced.phase, 'playing');
+  assert.ok(forced.time > info.time + 0.1, '强制横屏后游戏应自动解除暂停');
+  assert.match(forced.toast, /强制横屏/);
+  // 强制横屏中的触屏方向键：按钮经过 CSS 旋转，但命中区域仍然正确
+  await evaluate(`window.__flowerHouse.teleport(0, 14, {y:0, yaw:0, pitch:0})`);
+  await sleep(120);
+  const upF = await centerOf('.dpad-btn[data-dir="up"]');
+  await holdTouchAt(upF.x, upF.y, 360);
+  const pF = await evaluate('window.__flowerHouse.snapshot().player');
+  assert.ok(pF.z < 13.4, `强制横屏中触屏 ▲ 应向前走，z=${pF.z}`);
+  // 强制横屏中的视角滑动：把竖屏方向的屏幕位移换算成横屏游戏方向。
+  await evaluate(`window.__flowerHouse.teleport(0, 14, {y:0, yaw:0, pitch:-0.025})`);
+  await sleep(100);
+  const look0 = await evaluate(`(() => ({yaw:window.__flowerHouse.player.yaw,pitch:window.__flowerHouse.player.pitch}))()`);
+  const sens = await evaluate('window.__flowerHouse.lookSensitivity.touch');
+  // 逻辑横屏向右 66px / 向上 18px；在 rotate(90deg) 中对应屏幕向下 66px / 向右 18px。
+  await cdp.send('Input.dispatchTouchEvent', { type:'touchStart', touchPoints:[{x:195,y:410,id:21,radiusX:3,radiusY:3,force:1}] });
+  await sleep(35);
+  for (let k=1;k<=6;k++) { await cdp.send('Input.dispatchTouchEvent', { type:'touchMove', touchPoints:[{x:195+k*3,y:410+k*11,id:21,radiusX:3,radiusY:3,force:1}] }); await sleep(28); }
+  await cdp.send('Input.dispatchTouchEvent', { type:'touchEnd', touchPoints:[] });
+  await sleep(130);
+  const look1 = await evaluate(`(() => ({yaw:window.__flowerHouse.player.yaw,pitch:window.__flowerHouse.player.pitch}))()`);
+  assert.ok(Math.abs((look0.yaw - look1.yaw) - 66 * sens) < 0.04, `强制横屏中右滑 66px 应得到 ${(66*sens).toFixed(3)} 的 yaw 变化，实际 ${(look0.yaw-look1.yaw).toFixed(3)}`);
+  assert.ok(Math.abs((look1.pitch - look0.pitch) - 18 * sens) < 0.025, `强制横屏中上滑 18px 应得到 ${(18*sens).toFixed(3)} 的 pitch 变化，实际 ${(look1.pitch-look0.pitch).toFixed(3)}`);
+  await sleep(180);
+  await shot('13-forced-landscape-wechat-mode-raw');
+  // 反向横屏：旋转方向翻转，仍然没有竖屏遮罩
+  await tap('#mobileForceReverseBtn');
+  await sleep(260);
+  const reversed = await evaluate(`(() => ({force:document.documentElement.classList.contains('force-landscape'),reverse:document.documentElement.classList.contains('force-landscape-reverse'),gate:getComputedStyle(document.querySelector('#rotateGate')).display,bar:getComputedStyle(document.querySelector('#mobileForceBar')).display,aspect:window.__flowerHouse.world.camera.aspect}))()`);
+  assert.equal(reversed.force, true); assert.equal(reversed.reverse, true);
+  assert.equal(reversed.gate, 'none'); assert.equal(reversed.bar, 'flex');
+  assert.ok(Math.abs(reversed.aspect - 844 / 390) < 0.01, '反向横屏时渲染比例仍应为横屏');
+  // 退出强制横屏：回到竖屏旋转提示并重新暂停
+  await tap('#mobileForceExitBtn');
+  await sleep(260);
+  const exited = await evaluate(`(() => ({force:document.documentElement.classList.contains('force-landscape'),reverse:document.documentElement.classList.contains('force-landscape-reverse'),awaiting:document.documentElement.classList.contains('awaiting-landscape'),gate:getComputedStyle(document.querySelector('#rotateGate')).display,aria:document.querySelector('#rotateGate').getAttribute('aria-hidden'),bar:getComputedStyle(document.querySelector('#mobileForceBar')).display,time:window.__flowerHouse.state.time}))()`);
+  assert.equal(exited.force, false); assert.equal(exited.reverse, false);
+  assert.equal(exited.awaiting, true); assert.equal(exited.gate, 'flex'); assert.equal(exited.aria, 'false'); assert.equal(exited.bar, 'none');
+  await sleep(350);
+  assert.equal(await evaluate('window.__flowerHouse.state.time'), exited.time, '退出强制横屏后应回到自动暂停');
+  // 模拟真实横屏（844×390）：提示消失，自动继续计时，触屏恢复
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: 844, height: 390, deviceScaleFactor: 1, mobile: true });
   await sleep(400);
-  const back = await evaluate(`(() => ({ w:innerWidth, h:innerHeight, gate:getComputedStyle(document.querySelector('#rotateGate')).display, aria:document.querySelector('#rotateGate').getAttribute('aria-hidden'), awaiting:document.documentElement.classList.contains('awaiting-landscape'), phase:window.__flowerHouse.state.phase, button:document.querySelector('#rotateGateBtn').innerText, status:document.querySelector('#rotateGateStatus').innerText }))()`);
+  const back = await evaluate(`(() => ({ w:innerWidth, h:innerHeight, force:document.documentElement.classList.contains('force-landscape'), gate:getComputedStyle(document.querySelector('#rotateGate')).display, aria:document.querySelector('#rotateGate').getAttribute('aria-hidden'), awaiting:document.documentElement.classList.contains('awaiting-landscape'), phase:window.__flowerHouse.state.phase, button:document.querySelector('#rotateGateBtn').innerText, status:document.querySelector('#rotateGateStatus').innerText }))()`);
   assert.equal(back.w, 844); assert.equal(back.h, 390);
+  assert.equal(back.force, false);
   assert.equal(back.gate, 'none', '转回横屏后旋转提示应隐藏');
   assert.equal(back.aria, 'true'); assert.equal(back.awaiting, false);
   assert.equal(back.phase, 'playing');
-  assert.equal(back.button, '↻ 一键切换横屏', '转回横屏后方向按钮应复位'); assert.equal(back.status, '', '转回横屏后降级提示应清除');
+  assert.equal(back.button, '↻ 一键切换横屏', '转回横屏后方向按钮应复位'); assert.equal(back.status, '');
   const resumedAt = await evaluate('window.__flowerHouse.state.time');
   await sleep(350);
   const resumedTime = await evaluate('window.__flowerHouse.state.time');
