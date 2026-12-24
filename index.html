@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#fff5e6">
+  <title>苔光花屋 · 3D 第一人称花店经营 · 在线玩</title>
+  <meta name="description" content="《苔光花屋》是一款晴暖奶油马卡龙色的 3D 第一人称花店模拟经营游戏。电脑版与手机触屏版均可直接在浏览器在线游玩，无需安装。">
+  <meta property="og:title" content="苔光花屋 · 3D 第一人称花店经营">
+  <meta property="og:description" content="在铃兰街的苔光花屋，种花、接待客人、布置小院、扩建二层阳光花房。电脑版与手机版在线即玩。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://qiuqianhahaha.github.io/taiguang-flower-house/taiguang-3d-pc/screenshots/preview.png">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+  <style>
+    :root {
+      --ink: #49372d;
+      --muted: #8f7565;
+      --cream: #fff7ea;
+      --paper: #fffdf8;
+      --pink: #ef6e98;
+      --pink-deep: #d34e7a;
+      --teal: #357c6d;
+      --teal-soft: #dff3ea;
+      --gold: #f5c45e;
+      --line: rgba(117, 82, 59, .13);
+      --shadow: 0 22px 55px rgba(113, 76, 52, .16);
+      --display: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--display);
+      background:
+        radial-gradient(900px 600px at 5% -5%, rgba(255, 196, 208, .55), transparent 65%),
+        radial-gradient(800px 540px at 100% 5%, rgba(184, 234, 221, .55), transparent 65%),
+        radial-gradient(700px 520px at 50% 100%, rgba(255, 230, 170, .22), transparent 70%),
+        #fff8ee;
+      line-height: 1.7;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    img { display: block; max-width: 100%; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid var(--pink-deep); outline-offset: 4px; border-radius: 8px; }
+    .wrap { width: min(1160px, calc(100% - 44px)); margin: 0 auto; }
+
+    /* 顶部导航 */
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 22px 0 8px; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 900; letter-spacing: .08em; color: var(--teal); }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; font-size: 21px; border-radius: 14px; background: #fff; box-shadow: 0 4px 0 #ead7c5, 0 8px 18px rgba(94, 68, 47, .12); }
+    .brand small { display: block; color: var(--muted); font-weight: 600; letter-spacing: .04em; font-size: 11px; line-height: 1.2; margin-top: 1px; }
+    .nav-links { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+    .nav-links a { text-decoration: none; padding: 8px 13px; border-radius: 999px; color: #6d584a; }
+    .nav-links a:hover { background: rgba(255, 255, 255, .72); color: var(--pink-deep); }
+
+    /* Hero */
+    .hero { display: grid; grid-template-columns: 1.04fr 1.1fr; align-items: center; gap: 46px; padding: 50px 0 62px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 10px; border: 1px solid #fff; border-radius: 999px; background: rgba(255, 255, 255, .64); color: #7e5d4f; font-size: 12.5px; font-weight: 800; letter-spacing: .09em; box-shadow: 0 5px 18px rgba(107, 74, 50, .08); backdrop-filter: blur(8px); }
+    .kicker::before { content: "🌸"; font-size: 15px; }
+    .hero h1 { margin: 17px 0 3px; font-size: clamp(66px, 7.8vw, 108px); line-height: 1.04; letter-spacing: .04em; white-space: nowrap; color: #2f6656; font-weight: 900; text-shadow: 0 4px 0 #fffaf1, 0 16px 36px rgba(74, 112, 95, .15); }
+    .hero h1 .accent { color: var(--pink); }
+    .hero-en { margin: 0 0 16px; color: #b2917e; font-size: 11px; letter-spacing: .34em; font-weight: 800; text-transform: uppercase; }
+    .tagline { margin: 0 0 18px; font-size: clamp(20px, 2.3vw, 28px); font-weight: 800; line-height: 1.5; letter-spacing: .02em; color: #4d3c32; }
+    .lead { margin: 0 0 26px; color: #7e6657; font-size: 15px; max-width: 470px; line-height: 1.9; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 11px 23px; border-radius: 999px; border: 0; text-decoration: none; color: #fff; font-weight: 900; font-size: 15px; letter-spacing: .02em; cursor: pointer; transition: transform .15s ease, box-shadow .15s ease, filter .15s ease; }
+    .btn:hover { transform: translateY(-2px); filter: saturate(1.06); }
+    .btn:active { transform: translateY(1px); }
+    .btn-pink { background: linear-gradient(180deg, #ff96b5, #ea6289); box-shadow: 0 5px 0 #c34b70, 0 13px 24px rgba(199, 82, 118, .26), inset 0 2px 0 rgba(255, 255, 255, .35); }
+    .btn-teal { background: linear-gradient(180deg, #58a992, #32786a); box-shadow: 0 5px 0 #265f54, 0 13px 24px rgba(41, 112, 96, .23), inset 0 2px 0 rgba(255, 255, 255, .25); }
+    .btn-soft { color: #755344; background: rgba(255, 255, 255, .85); border: 1px solid #f0ddce; box-shadow: 0 4px 0 #e7d3c2, 0 10px 20px rgba(109, 79, 58, .08); }
+    .cta-note { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin: 18px 0 0; color: #927b6c; font-size: 12px; font-weight: 600; }
+    .cta-note span { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: #8fc8ad; box-shadow: 0 0 0 4px rgba(143, 200, 173, .18); }
+
+    .hero-visual { position: relative; padding: 16px 0; }
+    .hero-visual::before { content: ""; position: absolute; z-index: -1; width: 72%; aspect-ratio: 1; right: 2%; top: 10%; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff8c9, #ffd2df 55%, rgba(255, 210, 223, 0) 71%); filter: blur(2px); }
+    .hero-frame { position: relative; border-radius: 32px; padding: 9px; background: rgba(255, 255, 255, .8); border: 1px solid #fff; box-shadow: 0 36px 80px rgba(111, 76, 52, .21), 0 8px 0 rgba(255, 255, 255, .65); transform: rotate(.7deg); }
+    .hero-frame img { width: 100%; border-radius: 23px; aspect-ratio: 16 / 9; object-fit: cover; }
+    .float-tag { position: absolute; display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: 15px; border: 1px solid #fff; background: rgba(255, 252, 245, .92); box-shadow: 0 10px 22px rgba(96, 65, 45, .17); font-weight: 800; font-size: 12px; color: #664c3e; white-space: nowrap; backdrop-filter: blur(8px); }
+    .float-tag b { color: var(--pink-deep); }
+    .tag-a { top: -6px; left: -16px; transform: rotate(-4deg); }
+    .tag-b { right: -13px; top: 16%; transform: rotate(3deg); }
+    .tag-c { bottom: -6px; left: 9%; transform: rotate(-2deg); }
+    .hero-stamp { position: absolute; right: 3%; bottom: -16px; display: grid; place-items: center; width: 92px; height: 92px; border: 2px dashed rgba(72, 116, 100, .45); border-radius: 50%; background: rgba(252, 250, 230, .92); color: #3c7868; font-size: 11px; font-weight: 900; line-height: 1.35; text-align: center; transform: rotate(8deg); box-shadow: 0 10px 20px rgba(66, 104, 90, .13); }
+
+    /* 通用章节 */
+    .section { padding: 46px 0; }
+    .section-heading { text-align: center; max-width: 700px; margin: 0 auto 30px; }
+    .section-heading .eyebrow { display: inline-block; margin-bottom: 7px; color: var(--pink-deep); font-size: 12px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
+    .section-heading h2 { margin: 0 0 9px; font-size: clamp(30px, 4.1vw, 46px); line-height: 1.25; letter-spacing: .04em; color: #355e50; text-wrap: balance; }
+    .section-heading p { margin: 0; color: #8c7363; font-size: 14px; line-height: 1.9; }
+
+    /* 双版本卡片 */
+    .version-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+    .version-card { position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 28px; border-radius: 32px; border: 1px solid rgba(255, 255, 255, .9); box-shadow: var(--shadow); }
+    .version-card.pc { background: linear-gradient(152deg, #fffdf8 0%, #fff1e8 55%, #ffe4e6 100%); }
+    .version-card.mobile { background: linear-gradient(152deg, #fbfffa 0%, #e7f6ee 58%, #d9f1ea 100%); }
+    .version-card::after { content: ""; position: absolute; pointer-events: none; width: 180px; height: 180px; border-radius: 50%; right: -65px; top: -70px; background: rgba(255, 255, 255, .38); }
+    .version-head { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
+    .version-icon { width: 50px; height: 50px; display: grid; place-items: center; border-radius: 17px; background: #fff; box-shadow: 0 4px 0 #ead8c9, 0 10px 18px rgba(90, 65, 44, .1); font-size: 26px; }
+    .version-card.mobile .version-icon { box-shadow: 0 4px 0 #c4e2d4, 0 10px 18px rgba(45, 102, 85, .1); }
+    .version-head h3 { margin: 0; font-size: 25px; line-height: 1.3; color: #47352c; letter-spacing: .03em; }
+    .version-head small { display: block; margin-top: 1px; font-size: 11px; font-weight: 700; letter-spacing: .1em; color: #a18472; }
+    .version-card.mobile .version-head small { color: #6c9586; }
+    .version-desc { position: relative; z-index: 1; margin: 0 0 17px; color: #7c6454; font-size: 13.6px; line-height: 1.85; min-height: 50px; }
+    .version-shot { position: relative; z-index: 1; margin-bottom: 18px; border-radius: 19px; overflow: hidden; border: 4px solid rgba(255, 255, 255, .85); background: #fff; box-shadow: 0 16px 32px rgba(95, 64, 45, .13); }
+    .version-shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .version-shot .shot-caption { position: absolute; left: 10px; bottom: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(62, 46, 37, .66); color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: .04em; backdrop-filter: blur(5px); }
+    .feature-list { position: relative; z-index: 1; padding: 0; margin: 0 0 21px; list-style: none; display: grid; gap: 7px; font-size: 13px; color: #6d5547; }
+    .feature-list li { display: flex; align-items: flex-start; gap: 8px; line-height: 1.55; }
+    .feature-list li::before { content: "🌿"; flex: 0 0 auto; font-size: 13px; margin-top: 1px; }
+    .version-card.mobile .feature-list li::before { content: "🍃"; }
+    .version-actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; }
+    .version-actions .btn { min-height: 48px; padding: 9px 20px; font-size: 14px; }
+    .text-link { font-size: 12px; font-weight: 800; color: #917565; text-decoration: underline; text-decoration-color: rgba(145, 117, 101, .35); text-underline-offset: 4px; }
+    .text-link:hover { color: var(--pink-deep); }
+    .phone-stack { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 15px; padding: 4px 0 12px; margin-bottom: 8px; }
+    .phone-stack .landscape { width: 66%; border-radius: 17px; border: 4px solid rgba(255, 255, 255, .9); box-shadow: 0 15px 30px rgba(44, 94, 80, .15); transform: rotate(-1.2deg); }
+    .phone-stack .portrait { width: 29%; border-radius: 20px; border: 5px solid #4b4540; box-shadow: 0 16px 30px rgba(44, 75, 68, .24); transform: rotate(1.8deg); }
+    .phone-note { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; color: #5f8879; font-size: 11.5px; font-weight: 700; }
+
+    /* 特性 */
+    .feature-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .feature { padding: 22px 19px 21px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .9); background: rgba(255, 253, 247, .74); box-shadow: 0 13px 30px rgba(107, 79, 55, .08); transition: transform .18s ease, box-shadow .18s ease; }
+    .feature:hover { transform: translateY(-4px); box-shadow: 0 19px 36px rgba(107, 79, 55, .13); }
+    .feature .icon { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 14px; margin-bottom: 13px; font-size: 23px; background: #fff5e2; box-shadow: 0 3px 0 #ecd7be; }
+    .feature:nth-child(2) .icon { background: #e9f7f0; box-shadow: 0 3px 0 #c9e3d6; }
+    .feature:nth-child(3) .icon { background: #ffeaf0; box-shadow: 0 3px 0 #f1c7d4; }
+    .feature:nth-child(4) .icon { background: #eff6ff; box-shadow: 0 3px 0 #cee0ef; }
+    .feature h3 { margin: 0 0 6px; font-size: 16px; line-height: 1.4; color: #4b382e; }
+    .feature p { margin: 0; color: #897264; font-size: 12.5px; line-height: 1.8; }
+
+    /* 单文件下载 */
+    .download-panel { position: relative; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 29px 32px; border-radius: 30px; background: linear-gradient(135deg, #3c7162, #285c51); color: #fff; box-shadow: 0 22px 44px rgba(38, 89, 77, .24); }
+    .download-panel::before { content: "🌼"; position: absolute; right: 22px; top: -24px; font-size: 140px; opacity: .08; transform: rotate(15deg); pointer-events: none; }
+    .download-panel h2 { margin: 0 0 5px; font-size: 24px; letter-spacing: .04em; line-height: 1.3; }
+    .download-panel p { margin: 0; color: #d2e9e0; font-size: 13px; line-height: 1.75; max-width: 650px; }
+    .download-panel .btn { flex: 0 0 auto; color: #3b6759; background: #fffdf6; box-shadow: 0 5px 0 rgba(11, 43, 35, .32), 0 12px 22px rgba(10, 40, 32, .22); }
+    .download-panel .file-meta { display: block; font-size: 11px; margin-top: 9px; color: #a9d0c2; font-weight: 600; }
+
+    /* 页脚 */
+    footer { padding: 34px 0 44px; color: #9d8576; font-size: 12px; text-align: center; }
+    footer p { margin: 5px 0; }
+    footer a { font-weight: 800; color: #7e6759; text-decoration: none; }
+    footer a:hover { color: var(--pink-deep); }
+    .sep { opacity: .45; padding: 0 6px; }
+
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 38px; padding-bottom: 50px; }
+      .hero-copy { text-align: center; }
+      .lead { margin-left: auto; margin-right: auto; }
+      .cta-row, .cta-note { justify-content: center; }
+      .hero-visual { max-width: 720px; margin: 0 auto; width: 100%; }
+      .hero h1 { font-size: clamp(66px, 15vw, 106px); }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .version-grid { gap: 17px; }
+      .version-card { padding: 23px; }
+    }
+    @media (max-width: 760px) {
+      .wrap { width: min(100% - 30px, 600px); }
+      .topbar { padding-top: 15px; }
+      .nav-links { display: none; }
+      .hero { padding-top: 29px; gap: 24px; padding-bottom: 37px; }
+      .hero-en { font-size: 10.5px; letter-spacing: .24em; white-space: nowrap; margin-bottom: 10px; }
+      .hero-en-long { display: none; }
+      .tagline { font-size: 20px; margin-bottom: 13px; }
+      .lead { font-size: 13.3px; line-height: 1.8; margin-bottom: 20px; }
+      .cta-row { gap: 10px; flex-direction: column; align-items: stretch; }
+      .cta-row .btn { width: 100%; }
+      .btn-mobile { order: -1; }
+      .cta-note { font-size: 11px; margin-top: 13px; }
+      .hero-frame { border-radius: 23px; padding: 6px; transform: none; }
+      .hero-frame img { border-radius: 18px; }
+      .hero-stamp { width: 70px; height: 70px; font-size: 9px; right: 1%; bottom: -14px; }
+      .float-tag { font-size: 10px; padding: 6px 9px; border-radius: 11px; }
+      .tag-a { left: -3px; top: -9px; }
+      .tag-b { right: -2px; top: 12%; }
+      .tag-c { left: 5%; bottom: -14px; }
+      .section { padding: 29px 0; }
+      .section-heading { margin-bottom: 20px; }
+      .section-heading h2 { font-size: 26px; }
+      .section-heading p { font-size: 12.5px; }
+      .version-grid { grid-template-columns: 1fr; }
+      .version-card.mobile { order: -1; }
+      .version-card { padding: 20px; border-radius: 26px; }
+      .version-head h3 { font-size: 22px; }
+      .version-desc { font-size: 12.5px; min-height: 0; margin-bottom: 13px; }
+      .version-shot { margin-bottom: 14px; }
+      .phone-stack { gap: 10px; margin-bottom: 11px; }
+      .feature-grid { grid-template-columns: 1fr; gap: 10px; }
+      .feature { display: grid; grid-template-columns: 46px 1fr; column-gap: 12px; padding: 15px 15px 15px 14px; border-radius: 20px; }
+      .feature .icon { grid-row: span 2; margin: 0; width: 42px; height: 42px; align-self: center; }
+      .feature h3 { align-self: end; margin: 0 0 2px; font-size: 15px; }
+      .feature p { font-size: 12px; }
+      .download-panel { flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px 21px; border-radius: 25px; }
+      .download-panel h2 { font-size: 21px; }
+      .download-panel p { font-size: 12.2px; }
+      .download-panel .btn { width: 100%; }
+      footer { padding-bottom: 30px; font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="苔光花屋首页">
+        <span class="brand-mark" aria-hidden="true">🌸</span>
+        <span>苔光花屋<small>铃兰街 · 3D 花店经营</small></span>
+      </a>
+      <nav class="nav-links" aria-label="页面导航">
+        <a href="#versions">选择版本</a>
+        <a href="#features">游戏内容</a>
+        <a href="#share">手机离线版</a>
+        <a href="https://github.com/qiuqianhahaha/taiguang-flower-house" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <span class="kicker">晴暖白天的铃兰街，新店开张</span>
+          <h1 id="hero-title">苔光<span class="accent">花屋</span></h1>
+          <p class="hero-en">TAIGUANG FLOWER HOUSE<span class="hero-en-long"> · 3D FIRST-PERSON COZY SHOP</span></p>
+          <p class="tagline">在铃兰街的一角，<br>把每一天，种成一朵花。</p>
+          <p class="lead">第一人称 3D 模拟经营：种下五种花，等三位动物客人从街口走进来，把花礼交到他们手上，再用赚来的金币布置小院、扩建可以走上去的二层阳光花房。</p>
+          <div class="cta-row">
+            <a class="btn btn-pink" href="./taiguang-3d-pc/">🖥️ 进入电脑版 <span aria-hidden="true">→</span></a>
+            <a class="btn btn-teal btn-mobile" href="./taiguang-3d-mobile/">📱 进入手机版 <span aria-hidden="true">→</span></a>
+          </div>
+          <p class="cta-note">
+            <span><i class="dot"></i>无需安装</span>
+            <span><i class="dot"></i>浏览器直接运行</span>
+            <span><i class="dot"></i>电脑 / 手机独立适配</span>
+          </p>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-frame">
+            <img src="./taiguang-3d-pc/screenshots/preview.png" width="1280" height="720" alt="苔光花屋的 3D 游戏画面：九格花圃盛开，花店内有三位动物客人和花店手账界面，右上方是二层阳光花房。">
+          </div>
+          <span class="float-tag tag-a">🌷 <b>5</b> 种花卉</span>
+          <span class="float-tag tag-b">🚶 客人会自己走进店里</span>
+          <span class="float-tag tag-c">🏡 可上楼二层阳光花房</span>
+          <span class="hero-stamp" aria-hidden="true">今日营业<br>欢迎光临</span>
+        </div>
+      </section>
+
+      <section class="section" id="versions" aria-labelledby="versions-title">
+        <div class="section-heading">
+          <span class="eyebrow">Choose Your Device</span>
+          <h2 id="versions-title">两种打开方式，同一间花屋</h2>
+          <p>游戏内容完全一致。电脑版保留完整键鼠操作，手机版使用更简洁的触屏 HUD 与方向键。不需要注册账号，也不用下载安装。</p>
+        </div>
+        <div class="version-grid">
+          <article class="version-card pc">
+            <div class="version-head">
+              <span class="version-icon" aria-hidden="true">🖥️</span>
+              <div><h3>电脑版</h3><small>WASD · MOUSE · KEYBOARD</small></div>
+            </div>
+            <p class="version-desc">在桌面浏览器里用键盘和鼠标自由走动。完整的订单卡、花店手账、目标进度与装饰小铺面板，都保留在画面四周。</p>
+            <div class="version-shot">
+              <img src="./taiguang-3d-pc/screenshots/walking.png" width="1280" height="720" loading="lazy" alt="电脑版真实流程截图：小兔画家、柴犬面包师和小猫茶师正从铃兰街入口走向苔光花屋。">
+              <span class="shot-caption">阿蕨、麦穗和茯苓正从入口走来</span>
+            </div>
+            <ul class="feature-list">
+              <li><b>WASD</b> 移动，<b>鼠标</b>看四周；<b>E</b> / 左键互动，<b>B</b> 打开装饰小铺，数字键 1–5 选花种。</li>
+              <li>行走镜头已调平稳：步态约 2Hz，起伏只有约 ±4~5mm。</li>
+              <li>1280×720 以上效果最佳；Chrome、Edge 等现代浏览器均可。</li>
+            </ul>
+            <div class="version-actions">
+              <a class="btn btn-pink" href="./taiguang-3d-pc/">进入电脑版 <span aria-hidden="true">→</span></a>
+              <a class="text-link" href="https://github.com/qiuqianhahaha/taiguang-flower-house/tree/main/taiguang-3d-pc" target="_blank" rel="noopener">查看电脑版源码与说明 ↗</a>
+            </div>
+          </article>
+
+          <article class="version-card mobile">
+            <div class="version-head">
+              <span class="version-icon" aria-hidden="true">📱</span>
+              <div><h3>手机版</h3><small>TOUCH · TABLET · PHONE</small></div>
+            </div>
+            <p class="version-desc">专为触屏简化：左下方向键走动，右下大号「互动」键种植收获，单指在画面上滑动看四周。横屏、竖屏都能玩。</p>
+            <div class="phone-stack">
+              <img class="landscape" src="./taiguang-3d-mobile/screenshots/mobile/02-landscape-gameplay.png" width="844" height="390" loading="lazy" alt="手机版横屏画面：简洁的顶部状态栏、左下方向键、右下互动键和底部五枚花种卡。">
+              <img class="portrait" src="./taiguang-3d-mobile/screenshots/mobile/11-portrait-gameplay.png" width="390" height="844" loading="lazy" alt="手机版竖屏画面：方向键、花种栏、装饰按钮与互动键在窄屏上重新排布。">
+            </div>
+            <p class="phone-note">📶 在线即玩 · 也支持保存单文件后离线打开</p>
+            <ul class="feature-list">
+              <li>左下角 <b>▲◀▼▶</b> 触屏方向键；右下角 88px 大号「互动」键；滑屏看四周，不误触。</li>
+              <li>订单收进「💌 委托」浮层；花种是底部五枚小圆卡；装饰小铺横屏 5×2、竖屏 2 列。</li>
+              <li>手机版像素比封顶 1.5、竖屏 FOV 适当放宽，画面更轻、更好看。</li>
+            </ul>
+            <div class="version-actions">
+              <a class="btn btn-teal" href="./taiguang-3d-mobile/">进入手机版 <span aria-hidden="true">→</span></a>
+              <a class="text-link" href="./taiguang-3d-mobile/苔光花屋-手机版.html">打开手机单文件版 ↗</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="features" aria-labelledby="features-title">
+        <div class="section-heading">
+          <span class="eyebrow">A Cozy Little Flower Shop</span>
+          <h2 id="features-title">一间花屋里，有许多小事发生</h2>
+          <p>从第一颗种子，到二层阳光花房的第一朵花。所有画面和角色都是 Three.js 实时搭建的 Q 版 3D 软乎乎世界。</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <span class="icon" aria-hidden="true">🚶</span>
+            <h3>客人会自己走动</h3>
+            <p>三位客人依次从入口拱门走进铃兰街，穿过店门来到花店站好——到店后才开始计算耐心。交付后，他们会开心地走出花店，沿街从出口离开，稍后再从入口回来。</p>
+          </article>
+          <article class="feature">
+            <span class="icon" aria-hidden="true">🌷</span>
+            <h3>五种花与三份委托</h3>
+            <p>小雏菊、薄荷、向日葵、郁金香、玫瑰。为小兔画家阿蕨、柴犬面包师麦穗和小猫茶师茯苓种下他们需要的小花，完成订单、赚取金币。</p>
+          </article>
+          <article class="feature">
+            <span class="icon" aria-hidden="true">🎀</span>
+            <h3>十件装饰与小院布置</h3>
+            <p>青石小径、木栅栏、小木凳、蜜源花丛、浇水壶架、稻草人、萤火灯、鸟浴盆、风铃……每件都有 3D 模型与真实经营效果，可摆在室内、门前与二层。</p>
+          </article>
+          <article class="feature">
+            <span class="icon" aria-hidden="true">🏡</span>
+            <h3>走上二层阳光花房</h3>
+            <p>布置至少一件装饰并攒够 120 金，就能对告示牌扩建。楼梯口的围栏会收起，你可以真的走上二层，在带玻璃斜屋顶的阳光花房种下新的花。</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="share" aria-labelledby="share-title">
+        <div class="download-panel">
+          <div>
+            <h2 id="share-title">想把手机版直接发给朋友？</h2>
+            <p>下载「苔光花屋 · 手机单文件离线版」：CSS、JavaScript 和 Three.js 已全部内联进一个 HTML 文件。通过微信、QQ 或邮件发到手机后，用 Chrome / Edge / Safari 等系统浏览器打开即可，无需文件夹、无需联网。</p>
+            <span class="file-meta">约 930 KB · 单文件 · 离线可玩 · 与这里手机版内容一致</span>
+          </div>
+          <a class="btn btn-soft" href="./downloads/taiguang-flower-house-mobile.html" download="苔光花屋-手机版.html">⬇️ 下载手机版单文件 HTML</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>🌸 苔光花屋 · 铃兰街 3D 花店经营 · 电脑版 &amp; 手机版</p>
+      <p><a href="https://github.com/qiuqianhahaha/taiguang-flower-house" target="_blank" rel="noopener">GitHub 仓库</a><span class="sep">·</span><a href="./taiguang-3d-pc/README.md">电脑版说明</a><span class="sep">·</span><a href="./taiguang-3d-mobile/README.md">手机版说明</a></p>
+      <p>用 Three.js 搭建的原创小世界 · 祝你今天也收获一篮子花。</p>
+    </footer>
+  </div>
+</body>
+</html>

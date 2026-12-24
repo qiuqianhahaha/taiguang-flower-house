@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="mobile-build">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#ffd9cf">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>苔光花屋 · 手机版</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="苔光花屋的 3D 第一人称场景：铃兰商业街与花店"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+
+    <!-- ============================== 游戏内 HUD ============================== -->
+    <div id="hud" class="hud hidden" aria-label="苔光花屋经营界面">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-badge" aria-hidden="true"><span>🌼</span></div>
+          <div class="brand-text">
+            <h1>苔光花屋</h1>
+            <p>铃兰街 · 营业中</p>
+          </div>
+        </div>
+
+        <div class="goal-strip" id="topGoal" aria-label="花店目标">
+          <div class="goal-heading">花店目标</div>
+          <div class="goal-step" id="goalDecor">
+            <span class="goal-dot">1</span>
+            <span>布置 1 件装饰</span>
+          </div>
+          <span class="goal-arrow" aria-hidden="true">›</span>
+          <div class="goal-step" id="goalExpand">
+            <span class="goal-dot">2</span>
+            <span>扩建二层阳光花房</span>
+          </div>
+        </div>
+
+        <div class="stats" aria-label="经营数据">
+          <div class="stat coin-stat" title="金币：用来买花种、装饰和扩建">
+            <span class="stat-icon" aria-hidden="true">🪙</span>
+            <span class="stat-label">金币</span>
+            <b id="coinValue">40</b>
+          </div>
+          <div class="stat completed-stat" title="已完成的花礼委托数量">
+            <span class="stat-icon" aria-hidden="true">💐</span>
+            <span class="stat-label">成交</span>
+            <b id="completedValue">0</b>
+          </div>
+          <div class="stat plots-stat" title="已开放的花圃数量">
+            <span class="stat-icon" aria-hidden="true">🌱</span>
+            <span class="stat-label">花圃</span>
+            <b id="plotsValue">6 / 9</b>
+          </div>
+        </div>
+      </header>
+
+      <!-- 左侧：三位动物客人的花礼委托 -->
+      <aside class="orders-panel" id="ordersPanel" aria-label="今日花礼委托">
+        <div class="orders-heading">
+          <span class="orders-title">今日花礼委托</span>
+          <span class="orders-sub">小动物客人们正在花店里等你</span>
+        </div>
+        <div id="ordersList" class="orders-list"></div>
+      </aside>
+
+      <!-- 右侧：花店手账 / 下一步指引 -->
+      <aside class="guide-card" id="guideCard" aria-label="花店手账">
+        <div class="guide-head">
+          <span class="guide-icon" aria-hidden="true">📒</span>
+          <span>花店手账</span>
+          <span class="guide-dots" aria-hidden="true">···</span>
+        </div>
+        <div class="guide-body">
+          <div class="guide-label">下一步</div>
+          <div class="guide-main" id="guideMain">布置 1 件装饰</div>
+          <div class="guide-hint" id="guideHint">按 B 打开装饰小铺，挑选喜欢的装饰</div>
+          <div class="guide-divider"></div>
+          <div class="guide-keys">
+            <span><kbd>WASD</kbd> 移动</span>
+            <span><kbd>鼠标</kbd> 看四周</span>
+            <span><kbd>E</kbd> / <kbd>左键</kbd> 互动</span>
+            <span><kbd>1–5</kbd> 选花种</span>
+            <span><kbd>B</kbd> 装饰小铺</span>
+            <span><kbd>右键</kbd> 取消 / 收回装饰</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 准星 -->
+      <div id="crosshair" class="crosshair" aria-hidden="true"><i></i></div>
+
+      <!-- 交互提示 -->
+      <div id="prompt" class="prompt hidden" role="status" aria-live="polite">
+        <div class="prompt-main" id="promptMain"></div>
+        <div class="prompt-sub" id="promptSub"></div>
+      </div>
+
+      <!-- 飘出的轻提示 -->
+      <div id="toasts" class="toasts" aria-live="polite"></div>
+
+      <!-- 鼠标未锁定时的点击提示 -->
+      <div id="lockHint" class="lock-hint hidden">🖱️ 点击画面继续 · 移动鼠标看看四周</div>
+
+      <!-- 底部花种栏与装饰按钮 -->
+      <footer class="bottom-dock" aria-label="花种与装饰">
+        <div class="seed-bar" id="seedBar"></div>
+        <div class="side-actions">
+          <button id="decorBtn" class="decor-btn" type="button">
+            <span class="decor-btn-ico" aria-hidden="true">🎀</span>
+            <span class="decor-btn-text"><b>装饰小铺</b><small>把花店装点得更可爱</small></span>
+            <kbd>B</kbd>
+          </button>
+          <button id="mobileReclaimBtn" class="mobile-only mobile-reclaim-btn" type="button" aria-label="收回看向的装饰">♻️ 收回装饰</button>
+        </div>
+      </footer>
+
+      <!-- 手机版简化 HUD：委托按钮、暂停、触屏方向键与互动键 -->
+      <button id="mobileOrdersBtn" class="mobile-only mobile-orders-btn" type="button" aria-label="查看花礼委托">💌 <span>委托</span><b id="mobileOrdersBadge" class="hidden">0</b></button>
+      <button id="mobilePauseBtn" class="mobile-only mobile-pause-btn" type="button" aria-label="暂停游戏">Ⅱ</button>
+      <div class="mobile-only touch-dpad" id="touchDpad" role="group" aria-label="触屏方向键">
+        <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="向前走">▲</button>
+        <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="向左走">◀</button>
+        <span class="dpad-center" aria-hidden="true">✿</span>
+        <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="向右走">▶</button>
+        <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="向后走">▼</button>
+      </div>
+      <button id="interactBtn" class="mobile-only interact-btn" type="button" aria-label="互动键">
+        <span class="m-interact-ico" aria-hidden="true">✋</span>
+        <span class="m-interact-label">互动</span>
+      </button>
+      <button id="mobileCancelPlacementBtn" class="mobile-only mobile-cancel-btn hidden" type="button">取消摆放</button>
+    </div>
+
+    <!-- ============================== 开始界面 ============================== -->
+    <section id="startScreen" class="overlay start-screen" aria-label="开始游戏">
+      <div class="start-card">
+        <div class="start-kicker"><span></span> T A I G U A N G &nbsp; F L O W E R &nbsp; H O U S E <span></span></div>
+        <h1 class="start-title">苔光花屋</h1>
+        <p class="start-subtitle">在铃兰街的一角，把每一天种成花。</p>
+        <div class="start-tags">
+          <span>🌼 5 种花卉</span>
+          <span>🐰 3 位动物客人</span>
+          <span>🎀 10 件装饰</span>
+          <span>🏡 二层阳光花房</span>
+        </div>
+        <button id="startBtn" class="btn-primary start-btn" type="button" autofocus>开始经营</button>
+        <div class="start-controls">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
+          <span><kbd>鼠标</kbd> 第一人称视角</span>
+          <span><kbd>E</kbd> / <kbd>左键</kbd> 互动</span>
+        </div>
+        <p class="start-mobile-hint">单指在屏幕上滑动看四周 · 左下方向键移动 · 右下「互动」键照顾花圃和客人</p>
+        <div class="start-foot">种植 <i>→</i> 收获 <i>→</i> 完成委托 <i>→</i> 购买装饰 <i>→</i> 扩建二层花房</div>
+      </div>
+    </section>
+
+    <!-- ============================== 暂停界面 ============================== -->
+    <section id="pauseScreen" class="overlay pause-screen hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="pause-card">
+        <div class="pause-kicker">T A K E &nbsp; A &nbsp; L I T T L E &nbsp; B R E A T H</div>
+        <div class="pause-flower" aria-hidden="true">🌼</div>
+        <h2 id="pauseTitle">花店暂停中</h2>
+        <p>花儿、客人与时间都停下来了。</p>
+        <button id="resumeBtn" class="btn-primary" type="button">继续经营</button>
+        <div class="pause-hint"><kbd>Esc</kbd> 也可以继续</div>
+      </div>
+    </section>
+
+    <!-- ============================== 装饰小铺 ============================== -->
+    <section id="decorShop" class="overlay decor-shop hidden" role="dialog" aria-modal="true" aria-labelledby="decorShopTitle">
+      <div class="shop-panel">
+        <header class="shop-head">
+          <div>
+            <div class="shop-kicker">D E C O R A T E &nbsp; Y O U R &nbsp; S H O P</div>
+            <h2 id="decorShopTitle">装饰小铺</h2>
+            <p>选一件喜欢的装饰，把它摆到花店里或门前的展示区。</p>
+          </div>
+          <button id="closeShopBtn" class="icon-btn" type="button" aria-label="关闭装饰小铺">×</button>
+        </header>
+        <div class="shop-meta">
+          <span>当前金币 <b id="shopCoins">40</b> 金</span>
+          <span>🪴 可摆在花店一层、二层阳光花房与门前空地</span>
+          <span>🖱️ 右键已摆放的装饰可收回（返还半价）</span>
+        </div>
+        <div id="decorGrid" class="decor-grid"></div>
+        <footer class="shop-foot">
+          <span>选择后进入摆放模式：准星对准地面，<b class="good">绿色</b>可放下、<b class="bad">红色</b>不可放下。</span>
+          <span class="shop-foot-keys"><kbd>左键</kbd> 放下 <kbd>右键</kbd> 取消 <kbd>B</kbd> 关闭小铺</span>
+        </footer>
+      </div>
+    </section>
+
+    <div id="webglError" class="webgl-error hidden">
+      <strong>3D 场景启动失败</strong>
+      <span id="webglErrorText">请使用支持 WebGL 的 Edge 或 Chrome 打开本页面。</span>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="src/data.js"></script>
+  <script src="src/logic.js"></script>
+  <script src="src/physics.js"></script>
+  <script src="src/models.js"></script>
+  <script src="src/decor-models.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
