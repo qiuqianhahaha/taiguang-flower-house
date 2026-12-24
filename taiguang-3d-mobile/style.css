@@ -868,3 +868,68 @@ html.mobile-build.force-landscape .pause-card { width: min(340px, 88vh); }
 .mobile-build .start-save-summary { margin-top: 4px; font-size: 10px; }
 .mobile-build .start-save-notice { max-width: 310px; margin-top: 4px; padding: 5px 10px; font-size: 9.5px; }
 html.mobile-build.force-landscape .start-actions .start-btn { margin: 0; }
+
+/* ============================== 玩家/店铺双等级 · 多店管理 ============================== */
+.shop-manager-btn {
+  flex: none; height: 42px; padding: 0 13px; border-radius: 16px; border: 1px solid rgba(255,255,255,.9);
+  background: linear-gradient(165deg, #fff4e5, #ffe2d2); color: #714c3c; font: inherit; font-size: 12px; font-weight: 900;
+  cursor: pointer; white-space: nowrap; pointer-events: auto; touch-action: manipulation;
+  box-shadow: var(--shadow-soft), inset 0 1px 0 #fff;
+}
+.shop-manager-btn:hover { filter: brightness(1.03); }
+.player-level { padding: 2px 5px; border-radius: 999px; background: #ffe3ec; color: #aa5b76; font-size: 10px; font-weight: 900; line-height: 1.25; }
+.stock-panel {
+  position: absolute; left: 50%; bottom: 98px; transform: translateX(-50%); z-index: 4;
+  display: flex; align-items: center; gap: 7px; max-width: min(580px, 72vw); padding: 6px 11px; border-radius: 15px;
+  background: rgba(255,249,238,.93); border: 1px solid rgba(255,255,255,.92); box-shadow: 0 6px 16px rgba(70,45,34,.16);
+  color: #6a4d3e; font-size: 10px; font-weight: 700; pointer-events: none;
+}
+.stock-title { white-space: nowrap; color: #9c5c4d; font-weight: 900; }
+.stock-items { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.stock-chip { padding: 2px 6px; border-radius: 999px; background: #fff7e8; border: 1px solid #f1e1ca; white-space: nowrap; }
+.stock-chip.is-empty { opacity: .48; }
+.stock-chip b { color: #9e5d2b; font-weight: 900; }
+.shop-manager { z-index: 36; padding: 20px; background: rgba(65,43,34,.38); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); animation: fadeIn .2s ease both; }
+.shop-manager-card { width: min(760px, 95vw); max-height: 92vh; overflow: auto; padding: 22px 26px 18px; border-radius: 32px; background: linear-gradient(155deg,#fffbf1 0%,#fff1df 100%); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 32px 90px rgba(48,28,22,.44), inset 0 1px 0 #fff; animation: startCardIn .3s cubic-bezier(.2,.9,.3,1) both; }
+.shop-manager-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+.shop-manager-head h2 { margin: 2px 0 3px; font-family: var(--display-font); font-size: 30px; line-height: 1.25; font-weight: 900; letter-spacing: 3px; color: #5b3f34; }
+.shop-manager-head p { margin: 0; max-width: 560px; font-size: 12px; line-height: 1.6; color: #917668; font-weight: 600; }
+.shop-manager-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 9px; margin: 12px 0 10px; padding: 8px 11px; border-radius: 13px; background: #fbeacf; color: #80604c; font-size: 11px; font-weight: 700; }
+.shop-manager-summary span { padding: 2px 3px; }
+.shop-manager-summary b { color: #a35e24; font-size: 14px; font-weight: 900; }
+.shop-manager-list { display: flex; flex-direction: column; gap: 9px; }
+.shop-manager-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; border: 1.5px solid #f0dcc8; background: linear-gradient(180deg,#fffdf8,#fff6e9); box-shadow: 0 5px 11px rgba(103,71,50,.08); }
+.shop-manager-item.is-current { border-color: #ffb3c8; background: linear-gradient(180deg,#fffaf5,#fff0f2); }
+.shop-manager-item.is-opened:not(.is-current) { border-color: #cfe9d9; background: linear-gradient(180deg,#fbfff8,#f0fbf2); }
+.shop-manager-icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 15px; background: #fff0d3; font-size: 29px; border: 1px solid #fff; }
+.shop-manager-main { flex: 1; min-width: 0; }
+.shop-manager-name { color: #5d4436; font-size: 17px; font-weight: 900; letter-spacing: .3px; }
+.shop-manager-name small { margin-left: 5px; padding: 2px 6px; border-radius: 999px; background: #ffe0ea; color: #b15174; font-size: 9px; font-weight: 800; }
+.shop-manager-level { margin-top: 2px; color: #8f6d57; font-size: 11px; font-weight: 700; }
+.shop-manager-condition, .shop-manager-status { margin-top: 2px; color: #9b7e6b; font-size: 10.5px; line-height: 1.5; font-weight: 600; }
+.shop-manager-status { color: #b26a38; }
+.shop-manager-action { flex: none; }
+.shop-action-btn { appearance: none; border: 0; cursor: pointer; padding: 8px 15px; border-radius: 999px; background: linear-gradient(180deg,#ffb8c9,#ff8fa9); color: #fffdf8; font: inherit; font-size: 11px; font-weight: 900; box-shadow: 0 3px 0 #d56180; white-space: nowrap; }
+.shop-action-btn.is-open { background: linear-gradient(180deg,#acdeb8,#7fcaa2); box-shadow: 0 3px 0 #569b7b; }
+.shop-action-btn:disabled { background: #d9c8b8; box-shadow: 0 2px 0 #c4b1a0; color: #fff9f1; cursor: not-allowed; }
+.shop-current-tag { display: inline-block; padding: 6px 10px; border-radius: 999px; background: #ffe2ec; color: #ac5574; font-size: 10px; font-weight: 900; white-space: nowrap; }
+.shop-manager-foot { margin: 12px 1px 0; color: #9b7e6b; font-size: 10.5px; line-height: 1.6; font-weight: 600; }
+.mobile-build .shop-manager-btn { height: 34px; padding: 0 7px; border-radius: 12px; font-size: 11px; box-shadow: 0 5px 12px rgba(80,50,38,.15), inset 0 1px 0 #fff; }
+.mobile-build .player-level { padding: 1px 4px; font-size: 8px; }
+.mobile-build .stock-panel { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); max-width: 72vw; padding: 4px 8px; gap: 4px; border-radius: 12px; font-size: 8.5px; }
+.mobile-build .stock-chip { padding: 1px 4px; border-radius: 7px; }
+.mobile-build .mobile-orders-open .stock-panel { display: none; }
+.mobile-build .shop-manager { padding: 8px; }
+.mobile-build .shop-manager-card { width: min(760px,97vw); max-height: 96vh; padding: 12px 14px 11px; border-radius: 24px; }
+.mobile-build .shop-manager-head h2 { margin: 0; font-size: 22px; letter-spacing: 1.5px; }
+.mobile-build .shop-manager-head p { font-size: 10px; line-height: 1.45; }
+.mobile-build .shop-manager-summary { margin: 7px 0 7px; padding: 5px 7px; gap: 4px 6px; font-size: 9px; }
+.mobile-build .shop-manager-summary b { font-size: 11px; }
+.mobile-build .shop-manager-item { padding: 8px 10px; gap: 8px; border-radius: 14px; }
+.mobile-build .shop-manager-icon { width: 36px; height: 36px; font-size: 23px; border-radius: 11px; }
+.mobile-build .shop-manager-name { font-size: 14px; }
+.mobile-build .shop-manager-level { font-size: 9px; }
+.mobile-build .shop-manager-condition, .mobile-build .shop-manager-status { font-size: 9px; line-height: 1.35; }
+.mobile-build .shop-action-btn { padding: 6px 9px; font-size: 9.5px; }
+.mobile-build .shop-current-tag { padding: 4px 7px; font-size: 9px; }
+.mobile-build .shop-manager-foot { margin-top: 7px; font-size: 9px; }

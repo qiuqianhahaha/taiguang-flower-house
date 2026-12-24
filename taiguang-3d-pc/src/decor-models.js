@@ -363,8 +363,14 @@
     windChime: createWindChime
   };
 
+  // 面包店主题陈设沿用同一组本地手作模型轮廓；类型/名称/数值由店铺配置独立保存。
+  const MODEL_ALIASES = {
+    breadBasket: 'daisyPot', chalkboard: 'steppingStone', wheatVase: 'daisyPot', butterChurn: 'stool',
+    honeyJar: 'beePatch', flourShelf: 'canShelf', rollingRack: 'scarecrow', ovenLamp: 'fireflyLamp',
+    dessertStand: 'birdBath', goldenWhisk: 'windChime'
+  };
   function createDecor(id) {
-    const builder = BUILDERS[id];
+    const builder = BUILDERS[id] || BUILDERS[MODEL_ALIASES[id]];
     if (!builder) return group('decor-unknown');
     const g = builder();
     g.userData.decorType = id;

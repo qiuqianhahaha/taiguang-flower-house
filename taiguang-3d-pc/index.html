@@ -23,10 +23,12 @@
         <div class="brand">
           <div class="brand-badge" aria-hidden="true"><span>🌼</span></div>
           <div class="brand-text">
-            <h1>苔光花屋</h1>
-            <p>铃兰街 · 营业中</p>
+            <h1 id="brandTitle">苔光花屋</h1>
+            <p id="brandSub">铃兰街 · 营业中</p>
           </div>
         </div>
+
+        <button id="shopManagerBtn" class="shop-manager-btn" type="button" title="查看玩家等级、店铺列表并切换或开新店">🏪 店铺</button>
 
         <div class="goal-strip" id="topGoal" aria-label="花店目标">
           <div class="goal-heading">花店目标</div>
@@ -43,7 +45,8 @@
 
         <div class="level-badge" id="levelBadge" title="完成有效订单获得经验；升级后永久解锁新花种、新装饰与新订单">
           <span class="level-star" aria-hidden="true">⭐</span>
-          <b id="levelValue">Lv.1</b>
+          <span class="player-level" id="playerLevelValue">P1</span>
+          <b id="levelValue">店Lv.1</b>
           <span class="level-track" aria-hidden="true"><i id="expFill"></i></span>
           <span class="level-exp" id="expValue">0 / 4</span>
         </div>
@@ -75,6 +78,9 @@
         </div>
         <div id="ordersList" class="orders-list"></div>
       </aside>
+
+      <!-- 当前店铺的收获篮 / 成品柜 -->
+      <div id="stockPanel" class="stock-panel" aria-label="成品柜"></div>
 
       <!-- 右侧：花店手账 / 下一步指引 -->
       <aside class="guide-card" id="guideCard" aria-label="花店手账">
@@ -205,6 +211,23 @@
           <span>选择后进入摆放模式：准星对准地面，<b class="good">绿色</b>可放下、<b class="bad">红色</b>不可放下。</span>
           <span class="shop-foot-keys"><kbd>左键</kbd> 放下 <kbd>右键</kbd> 取消 <kbd>B</kbd> 关闭小铺</span>
         </footer>
+      </div>
+    </section>
+
+    <!-- ============================== 店铺管理 / 多店切换 ============================== -->
+    <section id="shopManager" class="overlay shop-manager hidden" role="dialog" aria-modal="true" aria-labelledby="shopManagerTitle">
+      <div class="shop-manager-card">
+        <header class="shop-manager-head">
+          <div>
+            <div class="shop-kicker">B O U T I Q U E &nbsp; M A N A G E R</div>
+            <h2 id="shopManagerTitle">店铺管理</h2>
+            <p>玩家等级决定可经营名额；每家店用自己的店 Lv. 与经验解锁本店内容。</p>
+          </div>
+          <button id="closeShopManagerBtn" class="icon-btn" type="button" aria-label="关闭店铺管理">×</button>
+        </header>
+        <div id="shopManagerSummary" class="shop-manager-summary"></div>
+        <div id="shopManagerList" class="shop-manager-list"></div>
+        <p class="shop-manager-foot">取得名额后仍需支付开业费。新店从店 Lv.1、0 经验开始，不继承其他店等级。</p>
       </div>
     </section>
 

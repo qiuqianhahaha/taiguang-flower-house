@@ -10,7 +10,7 @@
   const Logic = root.GameLogic;
   if (!THREE || !D || !M || !DM || !Logic) throw new Error('3D 世界依赖的脚本尚未加载');
 
-  const { COLORS: C, SHOP, LAYOUT, WORLD, PLANTS, CUSTOMERS, DECOR, CUSTOMER_ORDER, DECOR_ORDER, PLOT_SPOTS, CUSTOMER_SPOTS, CUSTOMER_JOURNEY, CUSTOMER_PALETTES, DEFAULT_CUSTOMER_PALETTE_ID } = D;
+  const { COLORS: C, SHOP, LAYOUT, WORLD, PLANTS, CUSTOMERS, DECOR, CUSTOMER_ORDER, DECOR_ORDER, PLOT_SPOTS, CUSTOMER_SPOTS, CUSTOMER_JOURNEY, CUSTOMER_PALETTES, DEFAULT_CUSTOMER_PALETTE_ID, CUSTOMER_SLOT_IDS } = D;
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
@@ -273,7 +273,9 @@
       const wall = cfg.wall, trim = cfg.trim;
 
       // 建筑主体（局部 x 沿街，局部 z 向店内为负）
-      M.boxMesh(g, wall, W - 0.06, height, depth, 0.12, 0.06, 0, height / 2, -depth / 2, { roughness: 0.94 });
+      const shopBody = M.boxMesh(g, wall, W - 0.06, height, depth, 0.12, 0.06, 0, height / 2, -depth / 2, { roughness: 0.94 });
+      // 麦田面包房保留原来的临街建模，但把实心体隐藏，内部由可进入的烘焙空间接管。
+      if (cfg.enterable) shopBody.visible = false;
       // 顶部屋檐
       M.boxMesh(g, cfg.roof, W + 0.04, 0.20, depth + 0.12, 0.10, 0.045, 0, height + 0.03, -depth / 2 + 0.01);
       M.boxMesh(g, trim, W + 0.10, 0.085, depth + 0.20, 0.055, 0.03, 0, height + 0.165, -depth / 2 + 0.01);
@@ -346,24 +348,42 @@
       // ---------- 店门 ----------
       const doorW = 0.94, doorH = 2.06;
       const doorX = W * 0.295;
-      M.boxMesh(g, '#fff8ea', doorW + 0.22, doorH + 0.18, 0.10, 0.12, 0.035, doorX, doorH / 2 + 0.05, 0.045);
-      M.boxMesh(g, cfg.doorColor || cfg.awningA, doorW, doorH, 0.075, 0.12, 0.03, doorX, doorH / 2 + 0.02, 0.087);
-      M.boxMesh(g, '#fff4df', doorW - 0.27, 0.50, 0.035, 0.075, 0.02, doorX, 1.42, 0.132);
-      M.boxMesh(g, cfg.awningB, doorW - 0.35, 0.37, 0.03, 0.06, 0.016, doorX, 1.42, 0.146, { cast: false });
-      M.boxMesh(g, '#ffe6b8', doorW - 0.27, 0.42, 0.035, 0.075, 0.02, doorX, 0.69, 0.132);
-      M.ellipsoid(g, '#ffd267', 0.085, 0.085, 0.065, doorX + doorW * 0.30, 1.05, 0.16, { metalness: 0.4, roughness: 0.3 });
+      if (!cfg.enterable) {
+        M.boxMesh(g, '#fff8ea', doorW + 0.22, doorH + 0.18, 0.10, 0.12, 0.035, doorX, doorH / 2 + 0.05, 0.045);
+        M.boxMesh(g, cfg.doorColor || cfg.awningA, doorW, doorH, 0.075, 0.12, 0.03, doorX, doorH / 2 + 0.02, 0.087);
+        M.boxMesh(g, '#fff4df', doorW - 0.27, 0.50, 0.035, 0.075, 0.02, doorX, 1.42, 0.132);
+        M.boxMesh(g, cfg.awningB, doorW - 0.35, 0.37, 0.03, 0.06, 0.016, doorX, 1.42, 0.146, { cast: false });
+        M.boxMesh(g, '#ffe6b8', doorW - 0.27, 0.42, 0.035, 0.075, 0.02, doorX, 0.69, 0.132);
+        M.ellipsoid(g, '#ffd267', 0.085, 0.085, 0.065, doorX + doorW * 0.30, 1.05, 0.16, { metalness: 0.4, roughness: 0.3 });
+      } else {
+        // 保留原门框风格，改成敞开的木门，真正可以从街边走进店里。
+        M.boxMesh(g, '#fff8ea', 0.12, doorH + 0.18, 0.14, 0.04, 0.03, doorX - doorW / 2 - 0.06, doorH / 2 + 0.05, 0.08);
+        M.boxMesh(g, '#fff8ea', 0.12, doorH + 0.18, 0.14, 0.04, 0.03, doorX + doorW / 2 + 0.06, doorH / 2 + 0.05, 0.08);
+        M.boxMesh(g, '#fff8ea', doorW + 0.18, 0.13, 0.14, 0.04, 0.03, doorX, doorH + 0.08, 0.08);
+        const doorHinge = new THREE.Group();
+        doorHinge.position.set(doorX - doorW / 2, 0, 0.12);
+        doorHinge.rotation.y = 1.72;
+        M.boxMesh(doorHinge, cfg.doorColor || cfg.awningA, doorW, doorH, 0.06, 0.07, 0.025, doorW / 2, doorH / 2 + 0.02, 0);
+        M.boxMesh(doorHinge, '#fff4df', doorW - 0.28, 0.50, 0.035, 0.07, 0.02, doorW / 2, 1.42, 0.045);
+        M.boxMesh(doorHinge, cfg.awningB, doorW - 0.36, 0.37, 0.03, 0.06, 0.016, doorW / 2, 1.42, 0.06, { cast: false });
+        M.boxMesh(doorHinge, '#ffe6b8', doorW - 0.28, 0.42, 0.035, 0.07, 0.02, doorW / 2, 0.69, 0.045);
+        M.ellipsoid(doorHinge, '#ffd267', 0.08, 0.08, 0.06, doorW * 0.80, 1.05, 0.075, { metalness: 0.4, roughness: 0.3 });
+        g.add(doorHinge);
+      }
       M.boxMesh(g, trim, doorW + 0.42, 0.075, 0.38, 0.04, 0.022, doorX, 0.045, 0.13);
 
       // 门上“即将开业”的小吊牌
-      const tag = M.createSignBoard({
-        text: '即将开业', w: 0.69, h: 0.255, bg: '#fff9ed', bg2: '#fff0d9',
-        frame: cfg.signBorder, border: cfg.signBorder, accent: cfg.awningA,
-        textColor: '#786050', fontSize: 108, flower: false
-      });
-      tag.position.set(doorX, 1.72, 0.178);
-      tag.rotation.z = -0.06;
-      tag.scale.setScalar(0.63);
-      g.add(tag);
+      if (!cfg.enterable) {
+        const tag = M.createSignBoard({
+          text: '即将开业', w: 0.69, h: 0.255, bg: '#fff9ed', bg2: '#fff0d9',
+          frame: cfg.signBorder, border: cfg.signBorder, accent: cfg.awningA,
+          textColor: '#786050', fontSize: 108, flower: false
+        });
+        tag.position.set(doorX, 1.72, 0.178);
+        tag.rotation.z = -0.06;
+        tag.scale.setScalar(0.63);
+        g.add(tag);
+      }
 
       // ---------- 条纹遮阳篷 ----------
       addAwning(g, 0, W - 0.72, 2.79, [cfg.awningA, cfg.awningB], W > 6 ? 12 : 10);
@@ -400,7 +420,7 @@
     }
 
     const neighborShops = [
-      { side: 1, zCenter: -6.92, width: 6.2, height: 6.05, wall: '#ffe1b8', trim: '#eeb27a', roof: '#f3c18b',
+      { side: 1, zCenter: -6.92, width: 6.2, height: 6.05, wall: '#ffe1b8', trim: '#eeb27a', roof: '#f3c18b', enterable: true,
         awningA: '#ffb28d', awningB: '#fff3df', emoji: '🥖', windowCaption: '刚出炉的香香面包', signText: '🥐 麦田面包房',
         signBg: '#fff9e9', signBg2: '#ffefd6', signBorder: '#eeb27a', signTextColor: '#895a41', doorColor: '#ffb28d',
         flowerCols: ['#ffe3a1', '#ffbea0', '#fff6dd', '#ffd46f'] },
@@ -421,7 +441,11 @@
         signBg: '#fffaf6', signBg2: '#f3eaff', signBorder: '#b6a1e0', signTextColor: '#6f5a82', doorColor: '#c8b4f0',
         flowerCols: ['#ffc0d6', '#fff3c7', '#d5c4fa', '#fffaf5'] }
     ];
-    neighborShops.forEach(buildNeighborShop);
+    // 麦田面包房从房子开始全部重建，不再复用旧邻居模型；其余街边店照旧。
+    neighborShops.forEach(cfg => {
+      if (cfg.side === 1 && Math.abs(cfg.zCenter - (-6.92)) < 0.01) return;
+      buildNeighborShop(cfg);
+    });
 
     // 四个街角小花园（填充街道两端两侧）
     makePocketGarden(1, -12.52, 4.35);
@@ -535,6 +559,7 @@
     buildBunting(5.45, 5.02, 0.62, 13);
     buildBunting(-5.55, 5.08, 0.65, 13);
 
+    const __beforeFlowerLobby = new Set(scene.children);
     /* ============================== 花店：外壳与一楼 ============================== */
     const wallMain = '#ffe2d1';
     const trimMint = '#96ccb9';
@@ -1013,6 +1038,170 @@
       boardTex.needsUpdate = true;
     }
 
+    // 花店大厅主体单独收集，允许同一空间在“麦田面包房”主题下隐藏并显示暖色烘焙场景。
+    const flowerLobbyObjects = scene.children.filter(o => !__beforeFlowerLobby.has(o) && o !== expander && o.visible);
+    const bakeryLobby = new THREE.Group();
+    bakeryLobby.name = 'bakery-lobby';
+    scene.add(bakeryLobby);
+    // 暖木地板、奶油墙面与门洞
+    M.boxMesh(bakeryLobby, '#d5a26a', 7.18, 0.035, 7.08, 0.06, 0.015, 8.10, 0.015, 0, { cast: false });
+    M.boxMesh(bakeryLobby, '#ffe6c2', 7.24, 5.86, 0.18, 0.06, 0.025, 8.10, 2.93, -3.55, { roughness: 0.92 });
+    M.boxMesh(bakeryLobby, '#f8d8ae', 0.18, 5.86, 7.12, 0.06, 0.025, 4.55, 2.93, 0, { roughness: 0.92 });
+    M.boxMesh(bakeryLobby, '#f8d8ae', 0.18, 5.86, 7.12, 0.06, 0.025, 11.68, 2.93, 0, { roughness: 0.92 });
+    // 原麦田面包房门洞位于世界 z=-5.091；营业区前墙按原门洞开口，而不是在花店旧门位置。
+    const bakeryDoorLocalZ = 1.829, bakeryDoorHalf = 0.58;
+    M.boxMesh(bakeryLobby, '#ffe1b8', 0.18, 5.86, 4.81, 0.05, 0.02, 4.55, 2.93, -1.155, { roughness: 0.92 });
+    M.boxMesh(bakeryLobby, '#ffe1b8', 0.18, 5.86, 1.15, 0.05, 0.02, 4.55, 2.93, 2.985, { roughness: 0.92 });
+    M.boxMesh(bakeryLobby, '#ffe1b8', 0.18, 3.62, 1.16, 0.05, 0.02, 4.55, 4.05, bakeryDoorLocalZ, { roughness: 0.92 });
+    const bakeryCeil = new THREE.Mesh(new THREE.PlaneGeometry(7.15, 7.05), new THREE.MeshStandardMaterial({ color:'#ffe9c6', side:THREE.DoubleSide, roughness:0.92 }));
+    bakeryCeil.rotation.x = Math.PI / 2; bakeryCeil.position.set(8.1, 5.84, 0); bakeryLobby.add(bakeryCeil);
+    // 麦穗色柜台（沿用旧柜台碰撞位置）
+    M.boxMesh(bakeryLobby, '#a96740', 2.14, 0.86, 0.58, 0.08, 0.035, 9.0, 0.43, 3.08);
+    M.boxMesh(bakeryLobby, '#f0c994', 2.24, 0.09, 0.66, 0.06, 0.03, 9.0, 0.905, 3.08);
+    for (const [type, x] of [['plainRoll', 8.35], ['croissant', 8.68], ['berryCake', 9.05], ['butterCookie', 9.42], ['honeyToast', 9.72]]) {
+      const item = M.createFlowerCrop(type); if (!item) continue;
+      item.scale.setScalar(0.72); item.position.set(x, 0.98, 3.07); bakeryLobby.add(item);
+    }
+    // 后墙烤炉与暖光招牌
+    for (const ox of [6.55, 7.70]) {
+      M.boxMesh(bakeryLobby, '#9c5639', 0.92, 1.35, 0.28, 0.12, 0.04, ox, 0.67, -3.35);
+      M.boxMesh(bakeryLobby, '#5d392d', 0.64, 0.46, 0.05, 0.13, 0.02, ox, 0.70, -3.18, { cast:false });
+      M.boxMesh(bakeryLobby, '#f5a44b', 0.50, 0.08, 0.04, 0.03, 0.012, ox, 0.54, -3.145, { cast:false, emissive:'#f5a44b', emissiveIntensity:0.28 });
+    }
+    const bakerySign = M.createSignBoard({ text:'麦田面包房', sub:'现烤出炉 · 麦香满屋', w:3.9, h:0.9, bg:'#fff0cf', bg2:'#ffe0a8', frame:'#c77d46', border:'#c77d46', textColor:'#6b432f', subColor:'#966544', accent:'#e8a357', fontSize:112 });
+    bakerySign.position.set(9.82, 2.47, -3.42); bakeryLobby.add(bakerySign);
+    for (let i=0;i<5;i++) {
+      M.ellipsoid(bakeryLobby, ['#f0bd74','#ffe1a2','#d99a55','#ffd49a','#b87949'][i], 0.42+i*0.07, 0.30, 0.32, 9.38+i*0.23, 0.22, -3.28);
+    }
+    bakeryLobby.position.z = D.SHOPS.bakery.zOffset || 0;
+    bakeryLobby.visible = false;
+
+    /* ============================== 全新烘焙小屋（从建筑建模重做） ============================== */
+    // 世界坐标：街边门面 x=4.4，门洞 z=-5.091；屋内 x=4.62..11.25，z=-9.82..-4.02。
+    // 门内是一条完全不摆东西的净空走廊，机器/柜台/客人全部避开。
+    const bakeryHouse = new THREE.Group();
+    bakeryHouse.name = 'bakery-house-v3';
+    scene.add(bakeryHouse);
+    const bhWall = '#ffe1b0', bhTrim = '#b87750', bhWood = '#a96345', bhRoof = '#cb8060';
+    // 地板、台基、墙与天花
+    M.boxMesh(bakeryHouse, '#b97a53', 7.16, 0.14, 6.34, 0.10, 0.04, 7.9, 0.04, -6.92);
+    M.boxMesh(bakeryHouse, '#d8a66f', 6.72, 0.04, 5.92, 0.05, 0.01, 7.93, 0.12, -6.92, { cast: false });
+    M.boxMesh(bakeryHouse, bhWall, 0.18, 5.46, 6.2, 0.04, 0.025, 11.31, 2.73, -6.92);
+    M.boxMesh(bakeryHouse, bhWall, 7.0, 5.46, 0.18, 0.04, 0.025, 7.9, 2.73, -9.93);
+    M.boxMesh(bakeryHouse, bhWall, 7.0, 5.46, 0.18, 0.04, 0.025, 7.9, 2.73, -3.91);
+    M.boxMesh(bakeryHouse, '#fff0d2', 6.86, 0.08, 6.06, 0.04, 0.015, 7.9, 5.43, -6.92, { cast: false });
+    // 正墙（西面）按窗和门开洞：大橱窗、门洞、门上方与窗边都有墙。
+    const bhWinZ0 = -9.25, bhWinZ1 = -6.15, bhWinY0 = 1.02, bhWinY1 = 2.80;
+    const bhDoorZ0 = -5.59, bhDoorZ1 = -4.59, bhDoorH = 2.24;
+    const addFrontWall = (z0, z1, y0, y1) => M.boxMesh(bakeryHouse, bhWall, 0.18, y1 - y0, z1 - z0, 0.035, 0.018, 4.49, (y0 + y1) / 2, (z0 + z1) / 2);
+    addFrontWall(-10.02, bhWinZ0, 0, 5.46);
+    addFrontWall(bhWinZ0, bhWinZ1, 0, bhWinY0);
+    addFrontWall(bhWinZ0, bhWinZ1, bhWinY1, 5.46);
+    addFrontWall(bhWinZ1, bhDoorZ0, 0, 5.46);
+    addFrontWall(bhDoorZ0, bhDoorZ1, bhDoorH, 5.46);
+    addFrontWall(bhDoorZ1, -3.82, 0, 5.46);
+    // 大橱窗：暖玻璃、木窗框、窗棂、窗台与窗外香草花箱
+    const bhGlassMat = new THREE.MeshStandardMaterial({ color: '#ffe1a5', emissive: '#f5ad5e', emissiveIntensity: 0.24, roughness: 0.18, metalness: 0.02, transparent: true, opacity: 0.68 });
+    const bhGlass = new THREE.Mesh(new THREE.PlaneGeometry(bhWinZ1 - bhWinZ0, bhWinY1 - bhWinY0), bhGlassMat);
+    bhGlass.rotation.y = -Math.PI / 2; bhGlass.position.set(4.385, (bhWinY0 + bhWinY1) / 2, (bhWinZ0 + bhWinZ1) / 2); bakeryHouse.add(bhGlass);
+    M.boxMesh(bakeryHouse, bhWood, 0.13, 0.13, bhWinZ1 - bhWinZ0 + 0.26, 0.04, 0.02, 4.37, bhWinY1 + 0.03, (bhWinZ0 + bhWinZ1) / 2);
+    M.boxMesh(bakeryHouse, bhWood, 0.13, 0.13, bhWinZ1 - bhWinZ0 + 0.26, 0.04, 0.02, 4.37, bhWinY0 - 0.03, (bhWinZ0 + bhWinZ1) / 2);
+    for (const z of [bhWinZ0, bhWinZ1]) M.boxMesh(bakeryHouse, bhWood, 0.13, bhWinY1 - bhWinY0 + 0.18, 0.13, 0.04, 0.02, 4.37, (bhWinY0 + bhWinY1) / 2, z);
+    for (const frac of [0.34, 0.67]) M.boxMesh(bakeryHouse, bhWood, 0.10, bhWinY1 - bhWinY0, 0.085, 0.03, 0.018, 4.345, (bhWinY0 + bhWinY1) / 2, bhWinZ0 + (bhWinZ1 - bhWinZ0) * frac);
+    M.boxMesh(bakeryHouse, bhWood, 0.10, 0.08, bhWinZ1 - bhWinZ0, 0.03, 0.018, 4.345, bhWinY0 + (bhWinY1 - bhWinY0) * 0.56, (bhWinZ0 + bhWinZ1) / 2);
+    M.boxMesh(bakeryHouse, bhWood, 0.36, 0.11, bhWinZ1 - bhWinZ0 + 0.34, 0.045, 0.022, 4.30, bhWinY0 - 0.13, (bhWinZ0 + bhWinZ1) / 2);
+    M.boxMesh(bakeryHouse, '#bd7952', 0.29, 0.24, 2.72, 0.055, 0.025, 4.22, 0.82, -7.72);
+    for (let i = 0; i < 7; i++) {
+      const hz = -8.95 + i * 0.42;
+      M.ellipsoid(bakeryHouse, i % 2 ? '#7fb77b' : '#98ca83', 0.25, 0.16, 0.19, 4.24, 0.97, hz, { cast: false });
+      M.ellipsoid(bakeryHouse, i % 3 ? '#e6b967' : '#fff0ba', 0.09, 0.12, 0.09, 4.16, 1.08, hz + 0.04, { cast: false });
+    }
+    // 山墙上的一扇小圆窗
+    const bhRoundMat = new THREE.MeshStandardMaterial({ color: '#ffe2a2', emissive: '#ffbb6a', emissiveIntensity: 0.30, roughness: 0.2, transparent: true, opacity: 0.8 });
+    const bhRound = new THREE.Mesh(new THREE.CircleGeometry(0.34, 28), bhRoundMat);
+    bhRound.rotation.y = -Math.PI / 2; bhRound.position.set(4.38, 4.73, -7.92); bakeryHouse.add(bhRound);
+    const bhRoundRing = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.065, 8, 28), M.material(bhWood, { roughness: 0.75 }));
+    bhRoundRing.rotation.y = Math.PI / 2; bhRoundRing.position.set(4.355, 4.73, -7.92); bakeryHouse.add(bhRoundRing);
+    M.boxMesh(bakeryHouse, bhWood, 0.06, 0.68, 0.05, 0.02, 0.012, 4.33, 4.73, -7.92, { cast: false });
+    M.boxMesh(bakeryHouse, bhWood, 0.06, 0.05, 0.68, 0.02, 0.012, 4.33, 4.73, -7.92, { cast: false });
+    // 入户门：木门框、敞开木门、门把手与台阶（门口净空，无任何家具）
+    M.boxMesh(bakeryHouse, bhWood, 0.16, bhDoorH + 0.32, 0.14, 0.045, 0.022, 4.38, (bhDoorH + 0.32) / 2, bhDoorZ0);
+    M.boxMesh(bakeryHouse, bhWood, 0.16, bhDoorH + 0.32, 0.14, 0.045, 0.022, 4.38, (bhDoorH + 0.32) / 2, bhDoorZ1);
+    M.boxMesh(bakeryHouse, bhWood, 0.16, 0.15, bhDoorZ1 - bhDoorZ0 + 0.28, 0.045, 0.022, 4.38, bhDoorH + 0.08, (bhDoorZ0 + bhDoorZ1) / 2);
+    M.boxMesh(bakeryHouse, '#e6c191', 0.92, 0.075, 1.36, 0.05, 0.02, 4.03, 0.04, -5.09);
+    const bhDoorHinge = new THREE.Group();
+    bhDoorHinge.position.set(4.39, 0, bhDoorZ0);
+    bhDoorHinge.rotation.y = 1.72;
+    M.boxMesh(bhDoorHinge, '#b86b45', 0.075, 2.17, 0.99, 0.075, 0.028, 0, 1.095, 0.495);
+    M.boxMesh(bhDoorHinge, '#f0bd7e', 0.035, 0.52, 0.58, 0.055, 0.018, -0.045, 1.56, 0.495);
+    M.boxMesh(bhDoorHinge, '#f7d7a2', 0.03, 0.36, 0.42, 0.04, 0.015, -0.06, 1.56, 0.495, { cast: false });
+    M.boxMesh(bhDoorHinge, '#e0ad6e', 0.035, 0.42, 0.58, 0.055, 0.018, -0.045, 0.72, 0.495);
+    M.ellipsoid(bhDoorHinge, '#ffd06d', 0.075, 0.075, 0.075, -0.085, 1.12, 0.86, { metalness: 0.4, roughness: 0.28 });
+    bakeryHouse.add(bhDoorHinge);
+    // 山墙与双坡屋顶（真正的尖顶屋）
+    const bhGableMat = new THREE.MeshStandardMaterial({ color: bhWall, side: THREE.DoubleSide, roughness: 0.92 });
+    for (const gx of [4.43, 11.37]) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute([gx,5.45,-10.02, gx,5.45,-3.82, gx,6.42,-6.92], 3));
+      geo.computeVertexNormals();
+      bakeryHouse.add(new THREE.Mesh(geo, bhGableMat));
+    }
+    const bhSlope = Math.atan2(1.0, 3.5);
+    M.boxMesh(bakeryHouse, bhRoof, 7.68, 0.16, 3.72, 0.06, 0.03, 7.9, 5.96, -6.92 + 1.77, { rx: bhSlope });
+    M.boxMesh(bakeryHouse, bhRoof, 7.68, 0.16, 3.72, 0.06, 0.03, 7.9, 5.96, -6.92 - 1.77, { rx: -bhSlope });
+    M.boxMesh(bakeryHouse, '#9b5b43', 7.82, 0.12, 0.22, 0.05, 0.025, 7.9, 6.47, -6.92);
+    // 高大醒目的牌匾，放在门与窗上方，不遮住任何窗或入口
+    const bhSign = M.createSignBoard({ text:'🥖 麦田面包房', sub:'现烤面包 · 每日新鲜', w:4.35, h:0.9, bg:'#fff2cf', bg2:'#ffd99b', frame:'#9c593d', border:'#9c593d', textColor:'#633c2b', subColor:'#8f5b3d', accent:'#e29b53', fontSize:118 });
+    bhSign.rotation.y = -Math.PI / 2; bhSign.position.set(4.27, 3.72, -6.92); bakeryHouse.add(bhSign);
+    for (const z of [-9.12, -4.72]) M.ellipsoid(bakeryHouse, '#ffd685', 0.085, 0.11, 0.085, 4.24, 3.18, z, { emissive: '#ffb14c', emissiveIntensity: 1.0, cast: false });
+    const bhLamp = new THREE.PointLight('#ffc47c', 7.5, 11, 2); bhLamp.position.set(7.75, 4.0, -6.92); bakeryHouse.add(bhLamp);
+    // 全新的暖木售卖柜台 + 玻璃展示柜（在客人面前，玩家在柜台后工作）
+    const bhCR = D.SHOPS.bakery.counterRect;
+    const bhCX = (bhCR.xMin + bhCR.xMax) / 2, bhCZ = (bhCR.zMin + bhCR.zMax) / 2;
+    M.boxMesh(bakeryHouse, '#936044', bhCR.xMax - bhCR.xMin - 0.06, 0.92, bhCR.zMax - bhCR.zMin - 0.12, 0.09, 0.035, bhCX, 0.46, bhCZ);
+    M.boxMesh(bakeryHouse, '#f3d09d', bhCR.xMax - bhCR.xMin + 0.06, 0.11, bhCR.zMax - bhCR.zMin + 0.03, 0.055, 0.026, bhCX, 0.965, bhCZ);
+    M.boxMesh(bakeryHouse, '#bd8057', 0.05, 0.74, bhCR.zMax - bhCR.zMin - 0.26, 0.025, 0.012, bhCR.xMin - 0.015, 0.48, bhCZ);
+    for (let i = 0; i < 5; i++) {
+      const deco = M.createFlowerCrop(D.BAKERY_PRODUCT_ORDER[i]); if (!deco) continue;
+      deco.scale.setScalar(0.46); deco.position.set(bhCX - 0.02, 1.06, bhCR.zMin + 0.5 + i * 0.72); bakeryHouse.add(deco);
+    }
+    const bhCounterSign = M.createSignBoard({ text:'今日现烤', w:1.55, h:0.42, bg:'#4e3a32', bg2:'#3d2e29', frame:'#b06d4c', border:'#b06d4c', accent:'#f3b56b', textColor:'#ffdd9e', fontSize:132, flower:false });
+    bhCounterSign.rotation.y = -Math.PI / 2; bhCounterSign.position.set(bhCR.xMin - 0.13, 1.78, bhCZ); bakeryHouse.add(bhCounterSign);
+    // 后厨不是文案：用独立瓷砖地面、门洞立柱/横梁、牌匾、瓷砖墙与调味瓶架明确划出烘焙后厨。
+    const bhKitchen = new THREE.Group();
+    bhKitchen.name = 'bakery-back-kitchen';
+    bakeryHouse.add(bhKitchen);
+    const bhKX0 = 7.98, bhKX1 = 11.15, bhKZ0 = -9.50, bhKZ1 = -5.30;
+    const bhTileCols = ['#f4d8a5', '#f7e4be'];
+    const bhTileW = (bhKZ1 - bhKZ0) / 8, bhTileD = (bhKX1 - bhKX0) / 6;
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 8; c++) {
+      M.boxMesh(bhKitchen, bhTileCols[(r + c) % 2], bhTileD - 0.018, 0.018, bhTileW - 0.018, 0.018, 0.004,
+        bhKX0 + (r + 0.5) * bhTileD, 0.151, bhKZ0 + (c + 0.5) * bhTileW, { cast: false, roughness: 0.72 });
+    }
+    // 半开放后厨门洞：两道立柱 + 横梁，中央挂「烘焙后厨」牌匾；不落地挡路。
+    for (const pz of [bhKZ0 + 0.10, bhKZ1 - 0.10]) M.boxMesh(bhKitchen, '#8e573c', 0.14, 2.56, 0.14, 0.035, 0.018, bhKX0, 1.38, pz);
+    M.boxMesh(bhKitchen, '#8e573c', 0.16, 0.24, bhKZ1 - bhKZ0 + 0.1, 0.035, 0.018, bhKX0, 2.77, (bhKZ0 + bhKZ1) / 2);
+    M.boxMesh(bhKitchen, '#e9c68e', 0.08, 0.12, bhKZ1 - bhKZ0 + 0.22, 0.03, 0.015, bhKX0, 2.92, (bhKZ0 + bhKZ1) / 2);
+    const bhKitchenSign = M.createSignBoard({ text:'烘焙后厨', sub:'B A K I N G   K I T C H E N', w:1.92, h:0.46, bg:'#4d655e', bg2:'#36504b', frame:'#d69a5c', border:'#d69a5c', accent:'#f0b86c', textColor:'#fff1c9', subColor:'#d7e3ca', fontSize:128, flower:false });
+    bhKitchenSign.rotation.y = -Math.PI / 2;
+    bhKitchenSign.position.set(11.15, 2.43, (bhKZ0 + bhKZ1) / 2);
+    bhKitchen.add(bhKitchenSign);
+    // 东墙瓷砖防溅面：奶油/浅绿两色手工砖，与木质层架、玻璃调料瓶。
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 10; c++) {
+      const tw = 0.315, th = 0.34;
+      M.boxMesh(bhKitchen, bhTileCols[(r + c) % 2], 0.035, th - 0.018, tw - 0.018, 0.02, 0.006,
+        11.20, 1.18 + r * th, bhKZ0 + 0.20 + c * tw, { cast: false, roughness: 0.72 });
+    }
+    M.boxMesh(bhKitchen, '#8e573c', 0.20, 0.065, 3.15, 0.03, 0.015, 11.12, 1.80, -7.38);
+    const bhJarCols = ['#d99b58', '#f0d097', '#9ec08c', '#e5a57e', '#f6e0ac', '#c6d6ae'];
+    for (let i = 0; i < 6; i++) {
+      const jz = -8.75 + i * 0.54;
+      M.cyl(bhKitchen, bhJarCols[i], 0.085, 0.10, 0.23, 11.10, 1.95, jz, { seg: 16, roughness: 0.35 });
+      M.ellipsoid(bhKitchen, '#ffe1a1', 0.07, 0.06, 0.07, 11.10, 2.08, jz, { cast: false });
+    }
+    M.boxMesh(bhKitchen, '#7d8f8b', 0.025, 0.42, 1.55, 0.03, 0.015, 11.145, 1.62, -6.86, { cast: false });
+    const bhKitchenLamp = new THREE.PointLight('#ffc47c', 5.2, 8, 2); bhKitchenLamp.position.set(9.45, 3.25, -7.38); bhKitchen.add(bhKitchenLamp);
+
     /* ============================== 花圃花箱 ============================== */
     const plotVisuals = [];
     function makePlotVisual(spot) {
@@ -1064,34 +1253,96 @@
       };
     }
     PLOT_SPOTS.forEach(spot => plotVisuals.push(makePlotVisual(spot)));
+    // 真实烘焙机：每个面包店工位不再显示花圃/泥土，而是一台可入炉、可取货的台面烤箱。
+    // 仍复用 plotVisuals 的互动索引，但视觉、文案与成品都只属于烘焙。
+    function makeBakeryStation(index) {
+      const root = new THREE.Group();
+      root.name = 'bakery-machine-' + index;
+      root.userData.kind = 'plot';
+      root.userData.index = index;
+      // 四只防滑脚与机身
+      for (const zx of [-0.22, 0.22]) for (const zz of [-0.22, 0.22]) M.boxMesh(root, '#5b4035', 0.07, 0.12, 0.07, 0.018, 0.012, zx, 0.06, zz, { cast: false });
+      M.boxMesh(root, '#b16a43', 0.68, 0.88, 0.62, 0.10, 0.045, 0, 0.58, 0);
+      M.boxMesh(root, '#f3d59f', 0.72, 0.07, 0.66, 0.07, 0.025, 0, 1.045, 0);
+      // 正面控制面板、玻璃观察窗、把手与暖光炉门
+      M.boxMesh(root, '#714936', 0.05, 0.64, 0.56, 0.055, 0.02, 0.36, 0.66, 0);
+      M.boxMesh(root, '#312724', 0.035, 0.34, 0.43, 0.075, 0.018, 0.397, 0.71, 0, { emissive: '#be6d35', emissiveIntensity: 0.10 });
+      M.boxMesh(root, '#ffd184', 0.04, 0.07, 0.38, 0.02, 0.012, 0.405, 0.49, 0, { emissive: '#ffab4c', emissiveIntensity: 0.55, cast: false });
+      M.boxMesh(root, '#eac17a', 0.055, 0.052, 0.48, 0.024, 0.014, 0.42, 0.925, 0, { metalness: 0.35, roughness: 0.35 });
+      for (const z of [-0.17, 0.17]) M.ellipsoid(root, '#f5d28f', 0.034, 0.055, 0.055, 0.40, 1.0, z, { metalness: 0.3, roughness: 0.35 });
+      // 顶部小烟囱与麦穗色散热格栅
+      M.boxMesh(root, '#6e4a39', 0.24, 0.26, 0.31, 0.05, 0.025, -0.12, 1.20, 0);
+      M.boxMesh(root, '#a77b58', 0.36, 0.035, 0.045, 0.015, 0.01, 0, 1.095, 0.20, { cast: false });
+      for (let i = 0; i < 3; i++) M.boxMesh(root, '#c79362', 0.32, 0.025, 0.035, 0.01, 0.005, 0, 1.095, 0.15 + i * 0.05, { cast: false });
+      const productSlot = new THREE.Group();
+      productSlot.position.set(0.49, 0.68, 0);
+      root.add(productSlot);
+      root.userData.productSlot = productSlot;
+      return root;
+    }
+    function makeFreshBakingMachine(index) {
+      const root = new THREE.Group();
+      root.name = 'fresh-oven-' + index;
+      root.userData.kind = 'plot';
+      root.userData.index = index;
+      // 四只矮脚、奶油色搪瓷机身、铜色边线与顶部散热盘
+      for (const fx of [-0.22, 0.22]) for (const fz of [-0.22, 0.22]) M.boxMesh(root, '#5e4235', 0.075, 0.13, 0.075, 0.02, 0.01, fx, 0.065, fz, { cast: false });
+      M.boxMesh(root, '#5d7f7d', 0.68, 0.88, 0.60, 0.10, 0.045, 0, 0.58, 0);
+      M.boxMesh(root, '#f2d3a0', 0.73, 0.075, 0.66, 0.07, 0.025, 0, 1.045, 0);
+      M.boxMesh(root, '#d18b57', 0.72, 0.10, 0.64, 0.04, 0.02, 0, 0.20, 0);
+      // 朝员工走道（-x）的炉门：铜色面板、黑玻璃观察窗、把手、旋钮与暖光
+      M.boxMesh(root, '#745144', 0.055, 0.62, 0.52, 0.055, 0.02, -0.355, 0.64, 0, { metalness: 0.22, roughness: 0.38 });
+      M.boxMesh(root, '#302926', 0.035, 0.31, 0.40, 0.065, 0.018, -0.397, 0.70, 0, { emissive: '#d17b35', emissiveIntensity: 0.16 });
+      M.boxMesh(root, '#ffd084', 0.038, 0.055, 0.33, 0.02, 0.012, -0.402, 0.50, 0, { emissive: '#ffab4c', emissiveIntensity: 0.65, cast: false });
+      M.boxMesh(root, '#f0c27a', 0.06, 0.052, 0.46, 0.025, 0.014, -0.42, 0.905, 0, { metalness: 0.35, roughness: 0.28 });
+      for (const z of [-0.16, 0.16]) M.ellipsoid(root, '#fce0a2', 0.033, 0.052, 0.052, -0.405, 1.0, z, { metalness: 0.25, roughness: 0.3 });
+      M.boxMesh(root, '#526d6b', 0.24, 0.26, 0.30, 0.05, 0.025, 0.14, 1.19, 0);
+      for (let i = 0; i < 3; i++) M.boxMesh(root, '#b89a80', 0.28, 0.024, 0.03, 0.01, 0.006, 0.03, 1.094, -0.08 + i * 0.07, { cast: false });
+      M.boxMesh(root, '#e5b26e', 0.48, 0.035, 0.045, 0.014, 0.008, 0.03, 1.095, 0.24, { cast: false });
+      const productSlot = new THREE.Group();
+      productSlot.position.set(-0.50, 0.68, 0);
+      root.add(productSlot);
+      root.userData.productSlot = productSlot;
+      return root;
+    }
+    plotVisuals.forEach((v, i) => {
+      v.flowerRoot = v.root;
+      v.flowerFloor = v.floor;
+      v.bakeryRoot = makeFreshBakingMachine(i);
+      v.bakeryRoot.visible = false;
+      v.bakeryCropType = null;
+      v.bakeryCropGroup = null;
+      scene.add(v.bakeryRoot);
+    });
 
     /* ============================== 客人模型 ============================== */
     const customerVisuals = {};
     const fallbackPalette = CUSTOMER_PALETTES.find(p => p.id === DEFAULT_CUSTOMER_PALETTE_ID) || CUSTOMER_PALETTES[0];
     function buildCustomerVisual(id, identity, orderTitle, index) {
-      const def = CUSTOMERS[id];
+      const look = identity && identity.look && CUSTOMERS[identity.look] ? identity.look : 'painter';
+      const def = CUSTOMERS[look];
       const spot = CUSTOMER_SPOTS[id];
       const palette = identity && identity.palette ? identity.palette : fallbackPalette;
       const displayName = identity && identity.displayName ? identity.displayName : def.role;
-      const g = M.createCustomer(id, palette);
+      const g = M.createCustomer(look, palette);
       g.position.set(spot.x, 0, spot.z);
       g.rotation.y = 0.02 * (index - 1);
       g.userData.kind = 'customer';
       g.userData.customerId = id;
       scene.add(g);
       const label = M.createNameLabel(displayName, def.role + ' · ' + (orderTitle || '正在来店'), palette.topDark || def.color);
-      const labelY = id === 'baker' ? 1.76 : id === 'painter' ? 1.6 : 1.55;
+      const labelY = look === 'baker' ? 1.76 : look === 'painter' ? 1.6 : 1.55;
       label.position.set(spot.x, labelY, spot.z + 0.02);
       scene.add(label);
       return {
         root: g, label, baseY: 0, labelBaseY: labelY, phase: index * 2.1,
-        identityKey: identity ? `${identity.visitNo}|${identity.displayName}|${identity.paletteId}|${orderTitle || ''}` : null
+        identityKey: identity ? `${identity.shopId}|${identity.visitNo}|${identity.look}|${identity.displayName}|${identity.paletteId}|${orderTitle || ''}` : null
       };
     }
-    CUSTOMER_ORDER.forEach((id, i) => {
+    CUSTOMER_SLOT_IDS.forEach((id, i) => {
       const identity = initialState && initialState.customerIdentities ? initialState.customerIdentities[id] : null;
       const order = initialState && initialState.orders ? initialState.orders[id] : null;
-      customerVisuals[id] = buildCustomerVisual(id, identity, order && order.title, i);
+      customerVisuals['flower:' + id] = buildCustomerVisual(id, identity, order && order.title, i);
     });
 
     /* ============================== 焦点光环 / 摆放幽灵 / 粒子 ============================== */
@@ -1199,7 +1450,11 @@
     let lastExpandedEventTime = -100;
     const decorVisuals = new Map();
 
+    let activeShopForFocus = D.SHOPS.flower;
     function syncState(state, time, dt, player) {
+      const activeShop = D.SHOPS[state.currentShopId] || D.SHOPS.flower;
+      activeShopForFocus = activeShop;
+      const activeProducts = activeShop.products;
       // 已摆放装饰：按 uid 增删 & 播放小动画
       const liveUids = new Set();
       for (const item of state.placedDecor) {
@@ -1223,13 +1478,45 @@
         }
       }
 
-      // 花圃：花箱可见性、花的生长、闪光
+      // 花店显示花圃/花苗；面包店显示真实烘焙机与炉内成品。
+      const showingBakery = activeShop.kind === 'bakery';
       for (let i = 0; i < plotVisuals.length; i++) {
         const v = plotVisuals[i];
+        const activeSpot = activeShop.plotSpots[i];
         const plot = state.plots[i];
+        const crop = plot && plot.crop;
+        v.floor = showingBakery ? 0 : v.flowerFloor;
+        v.baseY = showingBakery ? 0 : (v.flowerFloor === 1 ? H : 0);
+        v.root = showingBakery ? v.bakeryRoot : v.flowerRoot;
+        v.root.position.set(activeSpot ? activeSpot.x : v.x, showingBakery ? 0 : (v.floor === 1 ? H : 0), activeSpot ? activeSpot.z : v.z);
+        if (activeSpot) { v.x = activeSpot.x; v.z = activeSpot.z; }
+        if (showingBakery) {
+          v.root.visible = !!(plot && plot.unlocked);
+          if (!plot) continue;
+          if (v.bakeryCropType !== (crop ? crop.type : null)) {
+            if (v.bakeryCropGroup) v.bakeryCropGroup.parent.remove(v.bakeryCropGroup);
+            v.bakeryCropGroup = null; v.bakeryCropType = null;
+            if (crop) {
+              v.bakeryCropGroup = M.createFlowerCrop(crop.type);
+              v.bakeryCropType = crop.type;
+              v.root.userData.productSlot.add(v.bakeryCropGroup);
+            }
+          }
+          if (crop && v.bakeryCropGroup) {
+            const def = activeProducts[crop.type];
+            if (!def) continue;
+            const progress = clamp(crop.growth / def.growTime, 0, 1);
+            v.bakeryCropGroup.visible = true;
+            v.bakeryCropGroup.scale.setScalar(0.27 + 0.25 * Math.pow(progress, 0.62));
+            v.bakeryCropGroup.position.set(0, Math.sin(time * 1.7 + i * 0.7) * 0.01, 0);
+            v.bakeryCropGroup.rotation.y = Math.sin(time * 0.9 + i) * 0.05 * progress;
+          } else if (v.bakeryCropGroup) {
+            v.bakeryCropGroup.visible = false;
+          }
+          continue;
+        }
         v.root.visible = v.floor === 0 || state.expanded;
         if (!v.root.visible) continue;
-        const crop = plot && plot.crop;
         if (crop) {
           if (v.cropType !== crop.type) {
             if (v.cropGroup) v.root.remove(v.cropGroup);
@@ -1239,7 +1526,8 @@
             v.root.add(v.cropGroup);
           }
           v.sprout.visible = false;
-          const def = PLANTS[crop.type];
+          const def = activeProducts[crop.type];
+          if (!def) continue;
           const progress = clamp(crop.growth / def.growTime, 0, 1);
           const s = 0.22 + 0.78 * Math.pow(progress, 0.72);
           v.cropGroup.visible = true;
@@ -1265,15 +1553,21 @@
         }
       }
 
-      // 客人：从铃兰街入口走进来 → 找到苔光花屋 → 进店站到自己的位置 → 被交付后离开 → 从出口走出铃兰街
-      for (let i = 0; i < CUSTOMER_ORDER.length; i++) {
-        const id = CUSTOMER_ORDER[i];
-        let v = customerVisuals[id];
-        const o = state.orders[id];
+      // 客人：街道统一放客，所有已开业店铺的客人同时存在并各自走进随机选中的店铺。
+      const syncedShopIds = Array.from(new Set((state.openedShops || [state.currentShopId]).concat([state.currentShopId])));
+      for (const syncedShopId of syncedShopIds) {
+        const syncedShop = D.SHOPS[syncedShopId];
+        const synced = syncedShopId === state.currentShopId ? state : Object.assign({}, state, state.shops[syncedShopId] || {}, { currentShopId: syncedShopId });
+        if (!syncedShop || !synced.orders) continue;
+      for (let i = 0; i < CUSTOMER_SLOT_IDS.length; i++) {
+        const id = CUSTOMER_SLOT_IDS[i];
+        const visualKey = syncedShopId + ':' + id;
+        let v = customerVisuals[visualKey] || { identityKey: null, phase: i * 2.1 };
+        const o = synced.orders[id];
         // 客人身份（姓名 / 配色）或本次订单标题变化时，重建这一只客人的模型与名牌。
         // 只在“新来访”时实例会变；平时等待、交付、离开、读档都不会换脸换名。
-        const identity = state.customerIdentities && state.customerIdentities[id];
-        const key = identity ? `${identity.visitNo}|${identity.displayName}|${identity.paletteId}|${o ? o.title || '' : ''}` : null;
+        const identity = synced.customerIdentities && synced.customerIdentities[id];
+        const key = identity ? `${identity.shopId}|${identity.visitNo}|${identity.look}|${identity.displayName}|${identity.paletteId}|${o ? o.title || '' : ''}` : null;
         if (v.identityKey !== key) {
           if (v.label) {
             scene.remove(v.label);
@@ -1284,7 +1578,7 @@
           const phase = v.phase;
           v = buildCustomerVisual(id, identity, o && o.title, i);
           v.phase = phase;
-          customerVisuals[id] = v;
+          customerVisuals[visualKey] = v;
         }
         const status = o ? o.status : 'away';
         const hidden = !o || status === 'away' || (status === 'coming' && o.timer > 0);
@@ -1297,7 +1591,8 @@
           continue;
         }
 
-        const j = CUSTOMER_JOURNEY;
+        const j = syncedShop.journey;
+        const customerZOffset = activeShop.zOffset || 0;
         let px, pz, targetYaw, walking = false, walkPhase = 0;
         if (status === 'coming') {
           const pose = sampleRoute(j.enter[id], o.walk);
@@ -1312,7 +1607,7 @@
           walking = true;
           walkPhase = o.walk * j.stepCycle;
         } else {
-          const base = CUSTOMER_SPOTS[id];
+          const base = syncedShop.customerSpots[id];
           px = base.x; pz = base.z;
           targetYaw = 0; // 面向店内走道 / 玩家
         }
@@ -1360,6 +1655,7 @@
           v.root.userData.head.rotation.y = Math.sin(time * 0.55 + v.phase) * (walking ? 0.035 : 0.07);
           v.root.userData.head.rotation.z = Math.sin(time * 0.8 + v.phase * 1.2) * 0.022;
         }
+      }
       }
 
       // 扩建状态变化：围栏收起、花圃出现、庆祝粒子
@@ -1423,6 +1719,7 @@
         const s = focusData.baseScale * (1 + 0.045 * Math.sin(time * 4.2));
         focusRing.scale.set(s, s, 1);
       }
+      // 两家店的建筑都在铃兰街上；只有当前正在经营店铺的工位/客人模型占用活动槽位。
     }
 
     function setFocus(target, time) {
@@ -1435,7 +1732,7 @@
         focusRing.material.color.set('#ffe88a');
         focusRing.material.opacity = 0.92;
       } else if (target.kind === 'customer') {
-        const s = CUSTOMER_SPOTS[target.id];
+        const s = activeShopForFocus.customerSpots[target.id];
         focusRing.visible = true;
         focusData.kind = 'customer'; focusData.baseScale = 0.48;
         focusRing.position.set(s.x, 0.03, s.z);

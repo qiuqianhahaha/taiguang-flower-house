@@ -8,11 +8,21 @@
     PLANTS, PLANT_ORDER, CUSTOMERS, CUSTOMER_ORDER, DECOR, DECOR_ORDER,
     LAYOUT, GAME, PLOT_SPOTS, CUSTOMER_SPOTS, INTERACTION, WORLD, CUSTOMER_JOURNEY,
     LEVEL_THRESHOLDS, MAX_LEVEL, RARITY, ORDER_POOLS, ORDER_TEMPLATES, ORDER_FALLBACKS,
-    CUSTOMER_SURNAMES, CUSTOMER_GIVEN_NAMES, CUSTOMER_PALETTES
+    CUSTOMER_SURNAMES, CUSTOMER_GIVEN_NAMES, CUSTOMER_PALETTES,
+    SHOPS, SHOP_ORDER, CUSTOMER_SLOT_IDS
   } = Data;
 
-  const ORDER_INDEX = CUSTOMER_ORDER;
+  const ORDER_INDEX = CUSTOMER_SLOT_IDS;
   const EPS = 1e-9;
+
+  function getShopConfig(state, shopId) {
+    return SHOPS[shopId || state.currentShopId] || SHOPS.flower;
+  }
+  function shopProducts(state) { return getShopConfig(state).products; }
+  function shopProductOrder(state) { return getShopConfig(state).productOrder; }
+  function shopDecor(state) { return getShopConfig(state).decor; }
+  function shopDecorOrder(state) { return getShopConfig(state).decorOrder; }
+  function shopOrderPool(state) { return getShopConfig(state).orderPool; }
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function round3(v) { return Math.round(v * 1000) / 1000; }
@@ -46,8 +56,9 @@
     return false;
   }
 
-  const UNLOCK_KIND = { plant: 'plants', decor: 'decor', order: 'orders' };
-  function isPlantUnlocked(state, id) { return state.unlocked.plants.includes(id); }
+  const UNLOCK_KIND = { product: 'products', decor: 'decor', order: 'orders' };
+  function isProductUnlocked(state, id) { return state.unlocked.products.includes(id); }
+  function isPlantUnlocked(state, id) { return isProductUnlocked(state, id); }
   function isDecorUnlocked(state, id) { return state.unlocked.decor.includes(id); }
   function isOrderTemplateUnlocked(state, id) { return state.unlocked.orders.includes(id); }
 
@@ -58,20 +69,28 @@
       if (state.unlocked[key].includes(id)) return false;
       state.unlocked[key].push(id);
       if (announce) state.events.push({
-        type: 'unlocked', kind, id,
+        type: 'unlocked', kind, id, shopId: state.currentShopId,
         name: def.name || def.title || id,
         condition: def.unlock ? def.unlock.text : ''
       });
       return true;
     };
-    for (const id of PLANT_ORDER) if (conditionMet(state, PLANTS[id].unlock)) add('plant', id, PLANTS[id]);
-    for (const id of DECOR_ORDER) if (conditionMet(state, DECOR[id].unlock)) add('decor', id, DECOR[id]);
-    for (const id of Object.keys(ORDER_TEMPLATES)) if (conditionMet(state, ORDER_TEMPLATES[id].unlock)) add('order', id, ORDER_TEMPLATES[id]);
+    const content = getShopConfig(state);
+    for (const id of content.productOrder) if (conditionMet(state, content.products[id].unlock)) add('product', id, content.products[id]);
+    for (const id of content.decorOrder) if (conditionMet(state, content.decor[id].unlock)) add('decor', id, content.decor[id]);
+    for (const id of Object.keys(content.orderTemplates)) if (conditionMet(state, content.orderTemplates[id].unlock)) add('order', id, content.orderTemplates[id]);
   }
 
   function getExpNeeded(state) {
     if (state.level >= MAX_LEVEL) return 0;
     return LEVEL_THRESHOLDS[state.level - 1];
+  }
+  function getPlayerExpNeeded(state) {
+    if (state.playerLevel >= MAX_LEVEL) return 0;
+    return LEVEL_THRESHOLDS[state.playerLevel - 1];
+  }
+  function getShopSlotLimit(state) {
+    return Math.min(state.playerLevel, SHOP_ORDER.length);
   }
   function getTotalExpToMax() {
     return LEVEL_THRESHOLDS.reduce((sum, n) => sum + n, 0);
@@ -104,6 +123,27 @@
     }
     return { gained, levelsGained, level: state.level, exp: state.exp, totalExp: state.totalExp, nextExp: getExpNeeded(state) };
   }
+  /** 玩家经验全局唯一：以后只由有效订单结算，每单固定 +2；与店铺等级/解锁无关。 */
+  function grantPlayerExperience(state, amount) {
+    let remaining = Math.max(0, Math.floor(Number(amount) || 0));
+    let gained = 0, levelsGained = 0;
+    while (remaining > 0 && state.playerLevel < MAX_LEVEL) {
+      const need = LEVEL_THRESHOLDS[state.playerLevel - 1];
+      const take = Math.min(remaining, need - state.playerExp);
+      state.playerExp += take;
+      state.playerTotalExp += take;
+      gained += take;
+      remaining -= take;
+      if (state.playerExp >= need) {
+        state.playerExp -= need;
+        state.playerLevel++;
+        levelsGained++;
+        state.events.push({ type: 'playerLevelUp', level: state.playerLevel });
+      }
+    }
+    if (state.playerLevel >= MAX_LEVEL) state.playerExp = 0;
+    return { gained, levelsGained, level: state.playerLevel, exp: state.playerExp, totalExp: state.playerTotalExp, nextExp: getPlayerExpNeeded(state) };
+  }
 
   function pickWeighted(list, roll) {
     let total = 0;
@@ -122,30 +162,31 @@
     return n;
   }
 
-  /** 该客人当前等级下合法且真的可完成的模板（等级 / 永久解锁 / 花种 / 6 格基础花圃容量）。 */
-  function getEligibleOrderTemplates(state, customerId) {
-    const pool = ORDER_POOLS[customerId] || [];
+  /** 当前店铺等级下合法且可完成的模板（等级 / 永久解锁 / 所需商品 / 当前工位容量）。 */
+  function getEligibleOrderTemplates(state) {
+    const content = getShopConfig(state);
+    const pool = content.orderPool || [];
     const capacity = getUnlockedPlotCount(state);
     return pool.filter(t => {
       if (!conditionMet(state, t.unlock) || !isOrderTemplateUnlocked(state, t.id)) return false;
       if (t.totalNeed > capacity) return false;
-      return Object.keys(t.need).every(type => PLANTS[type] && isPlantUnlocked(state, type));
+      return Object.keys(t.need).every(type => content.products[type] && isProductUnlocked(state, type));
     });
   }
 
-  function getFallbackOrderTemplate(state, customerId) {
-    const configured = ORDER_TEMPLATES[ORDER_FALLBACKS[customerId]];
-    const onlyInitial = t => t && t.fallback && Object.keys(t.need).every(type => PLANTS[type] && isPlantUnlocked(state, type));
-    if (onlyInitial(configured)) return configured;
-    const pool = ORDER_POOLS[customerId] || [];
-    return pool.find(onlyInitial) || pool.find(t => Object.keys(t.need).every(type => PLANTS[type] && isPlantUnlocked(state, type)) && t.totalNeed <= getUnlockedPlotCount(state)) || null;
+  function getFallbackOrderTemplate(state) {
+    const content = getShopConfig(state);
+    const pool = content.orderPool || [];
+    const usable = t => t && Object.keys(t.need).every(type => content.products[type] && isProductUnlocked(state, type));
+    return pool.find(t => t.fallback && usable(t) && t.totalNeed <= getUnlockedPlotCount(state))
+      || pool.find(t => usable(t) && t.totalNeed <= getUnlockedPlotCount(state)) || null;
   }
 
-  function chooseOrderTemplate(state, customerId, excludeId) {
-    let eligible = getEligibleOrderTemplates(state, customerId);
+  function chooseOrderTemplate(state, excludeId) {
+    let eligible = getEligibleOrderTemplates(state);
     if (!eligible.length) {
-      // 合法池为空时的保底：仍必须是花种已解锁、数量可完成的初始花订单。
-      const fallback = getFallbackOrderTemplate(state, customerId);
+      // 合法池为空时只退回本店配置的初期保底模板；永远不抽未解锁商品。
+      const fallback = getFallbackOrderTemplate(state);
       if (fallback) eligible = [fallback];
     }
     if (!eligible.length) return null;
@@ -171,24 +212,40 @@
     return template;
   }
 
-  function rollOrderForCustomer(state, customerId) {
-    if (!state.orders[customerId]) return null;
-    const previousId = state.orders[customerId].templateId || null;
-    const template = chooseOrderTemplate(state, customerId, previousId);
-    return applyOrderTemplate(state, customerId, template);
+  function rollOrderForCustomer(state, slotId) {
+    if (!state.orders[slotId]) return null;
+    const previousId = state.orders[slotId].templateId || null;
+    const template = chooseOrderTemplate(state, previousId);
+    return applyOrderTemplate(state, slotId, template);
   }
 
   function clonePalette(palette) {
     return Object.assign({}, palette);
   }
 
-  /** 每次新来访调用：从词库随机抽姓氏 + 名字，再从协调色板中抽一套只替换指定色块的配色。 */
+  /** 汇总所有已开业店铺（含当前临时视图）的在场/来访身份，用于跨店避免同时重名。 */
+  function getAllCurrentIdentities(state) {
+    const root = state._root || state;
+    const out = [], seen = new Set();
+    const addMap = map => {
+      if (!map || seen.has(map)) return;
+      seen.add(map);
+      for (const slotId of CUSTOMER_SLOT_IDS) if (map[slotId]) out.push(map[slotId]);
+    };
+    for (const shopId of SHOP_ORDER) {
+      if (shopId === state.currentShopId) addMap(state.customerIdentities);
+      else if (root.shops[shopId]) addMap(root.shops[shopId].customerIdentities);
+    }
+    if (root !== state) addMap(root.customerIdentities);
+    return out;
+  }
+
+  /** 每次新来访调用：随机姓氏 + 名字、外观原型和三块协调配色；同一实例在下次来访前固定。 */
   function createCustomerIdentity(state, customerId) {
     const previous = state.customerIdentities[customerId] || null;
+    const others = getAllCurrentIdentities(state).filter(x => !(x.shopId === state.currentShopId && x.customerId === customerId));
     const usedNames = new Set();
-    for (const id of CUSTOMER_ORDER) {
-      if (id !== customerId && state.customerIdentities[id]) usedNames.add(state.customerIdentities[id].displayName);
-    }
+    for (const identity of others) usedNames.add(identity.displayName);
     if (previous) usedNames.add(previous.displayName);
     let surname = '', givenName = '', displayName = '';
     for (let tries = 0; tries < 200; tries++) {
@@ -203,60 +260,108 @@
       givenName = (CUSTOMER_GIVEN_NAMES[0] || '团子');
       displayName = surname + givenName;
     }
-    const otherPaletteIds = new Set();
-    for (const id of CUSTOMER_ORDER) {
-      if (id !== customerId && state.customerIdentities[id]) otherPaletteIds.add(state.customerIdentities[id].paletteId);
-    }
+    const otherPaletteIds = new Set(others.map(x => x.paletteId));
+    const otherLooks = others.map(x => x.look);
     let choices = CUSTOMER_PALETTES.filter(p => !otherPaletteIds.has(p.id) && (!previous || p.id !== previous.paletteId));
     if (!choices.length) choices = CUSTOMER_PALETTES.filter(p => !previous || p.id !== previous.paletteId);
     if (!choices.length) choices = CUSTOMER_PALETTES.slice();
     const palette = choices[Math.floor(nextRandom(state) * choices.length)];
+    let lookChoices = CUSTOMER_ORDER.filter(x => !otherLooks.includes(x));
+    if (!lookChoices.length) lookChoices = CUSTOMER_ORDER.slice();
+    const look = lookChoices[Math.floor(nextRandom(state) * lookChoices.length)];
     const identity = {
       customerId,
+      slotId: customerId,
+      shopId: state.currentShopId,
       surname,
       givenName,
       displayName,
       paletteId: palette.id,
       palette: clonePalette(palette),
+      look,
       visitNo: (previous && previous.visitNo ? previous.visitNo : 0) + 1
     };
     state.customerIdentities[customerId] = identity;
     return identity;
   }
 
-  function createBaseState(options) {
-    const opts = typeof options === 'number' ? { seed: options } : (options || {});
+  /** 单个店铺的独立运行字段；共享的金币/玩家经验不在这里。 */
+  const SHOP_RUNTIME_FIELDS = [
+    'level', 'exp', 'totalExp', 'unlocked', 'inventory', 'plots', 'orders',
+    'placedDecor', 'uid', 'expanded', 'selectedSeed', 'stats', 'customerIdentities', 'player'
+  ];
+
+  function makeShopData(kind) {
+    const cfg = SHOPS[kind];
     const inventory = {};
-    for (const id of PLANT_ORDER) inventory[id] = 0;
-    const plots = PLOT_SPOTS.map(spot => ({
+    for (const id of cfg.productOrder) inventory[id] = 0;
+    const plots = cfg.plotSpots.map(spot => ({
       index: spot.index, floor: spot.floor,
       unlocked: spot.floor === 0,
       crop: null
     }));
     const orders = {};
-    for (const id of ORDER_INDEX) orders[id] = null;
+    for (const id of CUSTOMER_SLOT_IDS) orders[id] = null;
+    return {
+      level: 1, exp: 0, totalExp: 0,
+      unlocked: { products: [], decor: [], orders: [] },
+      selectedSeed: cfg.productOrder[0],
+      inventory, plots, orders, placedDecor: [], uid: 0, expanded: false,
+      stats: {
+        completed: 0, expired: 0, planted: 0, harvested: 0,
+        earned: 0, decorBought: 0, emergencyGrants: 0, expEarned: 0, levelUps: 0
+      },
+      customerIdentities: {},
+      // 面包店开业后直接把玩家放进营业区；花店仍从铃兰街入口出发。
+      player: kind === 'bakery'
+        ? { x: 7.78, z: -8.25, y: 0, yaw: -2.15, pitch: -0.04, floor: 0 }
+        : { x: WORLD.spawn.x, z: WORLD.spawn.z, y: 0, yaw: WORLD.spawn.yaw, pitch: WORLD.spawn.pitch, floor: 0 }
+    };
+  }
+
+  function extractShopState(source) {
+    const out = {};
+    for (const field of SHOP_RUNTIME_FIELDS) out[field] = source[field];
+    return out;
+  }
+
+  function assignShopState(target, shopData) {
+    for (const field of SHOP_RUNTIME_FIELDS) target[field] = shopData[field];
+  }
+
+  function initShopVisitors(state) {
+    const cfg = getShopConfig(state);
+    for (const id of ORDER_INDEX) {
+      createCustomerIdentity(state, id);
+      state.orders[id] = {
+        status: 'away', elapsed: 0, timer: 0,
+        outcome: null, walk: 0,
+        templateId: null, title: '', need: {}, reward: 0, patience: 0,
+        rarity: 'common', exp: 0, playerExp: GAME.playerOrderExp
+      };
+      rollOrderForCustomer(state, id);
+    }
+  }
+
+  function createBaseState(options) {
+    const opts = typeof options === 'number' ? { seed: options } : (options || {});
     const seed = Number.isFinite(opts.seed)
       ? (opts.seed >>> 0)
       : ((Date.now() ^ Math.floor(Math.random() * 0xffffffff)) >>> 0);
-    return {
+    const state = {
       phase: 'start', time: 0,
       coins: GAME.startingCoins,
-      selectedSeed: PLANT_ORDER[0],
-      inventory, plots, orders,
-      placedDecor: [], uid: 0, expanded: false,
+      playerLevel: 1, playerExp: 0, playerTotalExp: 0,
+      currentShopId: 'flower',
+      openedShops: ['flower'],
+      shops: {},
+      streetArrivalIn: null,
       player: { x: WORLD.spawn.x, z: WORLD.spawn.z, y: 0, yaw: WORLD.spawn.yaw, pitch: WORLD.spawn.pitch, floor: 0 },
-      stats: {
-        completed: 0, expired: 0, planted: 0, harvested: 0,
-        earned: 0, decorBought: 0, emergencyGrants: 0,
-        expEarned: 0, levelUps: 0
-      },
-      level: 1, exp: 0, totalExp: 0,
-      unlocked: { plants: [], decor: [], orders: [] },
-      customerIdentities: {},
-      assistant: { id: null, hired: false, unlocked: false, level: 0, exp: 0, skill: null },
       rngState: seed,
       events: []
     };
+    assignShopState(state, makeShopData('flower'));
+    return state;
   }
 
   /* ------------------------------------------------------------------ *
@@ -265,20 +370,88 @@
   function createState(options) {
     const state = createBaseState(options);
     syncUnlocks(state, false);
-    for (const id of ORDER_INDEX) {
-      createCustomerIdentity(state, id);
-      // 客人从铃兰街入口进来、走到花店、进店站定后才开始计算耐心。
-      state.orders[id] = {
-        status: 'coming',
-        elapsed: 0,
-        timer: CUSTOMER_JOURNEY.startDelays[id] || 0,
-        outcome: null,
-        walk: 0,
-        templateId: null, title: '', need: {}, reward: 0, patience: 0, rarity: 'common', exp: 0
-      };
-      rollOrderForCustomer(state, id);
-    }
+    initShopVisitors(state);
+    state.streetArrivalIn = rollStreetArrivalDelay(state);
     return state;
+  }
+
+  /** 新店第一次开业时创建独立运行时：Lv.1 / 0 经验，不继承其他店等级。 */
+  function createFreshShopRuntime(root, kind) {
+    const view = Object.assign({}, root, makeShopData(kind), {
+      currentShopId: kind, _root: root, events: []
+    });
+    view.rngState = root.rngState;
+    syncUnlocks(view, false);
+    initShopVisitors(view);
+    root.rngState = view.rngState;
+    return extractShopState(view);
+  }
+
+  function getOpenedShopCount(state) { return state.openedShops.length; }
+
+  function getShopOpenStatus(state, shopId) {
+    const cfg = SHOPS[shopId];
+    if (!cfg) return { ok: false, reason: 'unknown' };
+    const opened = state.openedShops.includes(shopId);
+    const info = {
+      id: shopId, opened,
+      requiredPlayerLevel: cfg.opening.playerLevel,
+      fee: cfg.opening.fee,
+      playerLevel: state.playerLevel,
+      openedCount: state.openedShops.length,
+      slotLimit: getShopSlotLimit(state),
+      canOpen: false, reason: null
+    };
+    if (opened) { info.reason = 'already_open'; return info; }
+    if (state.playerLevel < cfg.opening.playerLevel) { info.reason = 'player_level'; info.needPlayerLevel = cfg.opening.playerLevel - state.playerLevel; return info; }
+    if (state.openedShops.length >= getShopSlotLimit(state)) { info.reason = 'no_slot'; return info; }
+    if (state.coins < cfg.opening.fee) { info.reason = 'coins'; info.need = cfg.opening.fee - state.coins; return info; }
+    info.canOpen = true; info.reason = 'ok';
+    return info;
+  }
+
+  /** 正常切换已开业店铺：不冻结时间；后台店铺继续模拟。 */
+  function switchShop(state, targetId) {
+    if (!SHOPS[targetId]) return { ok: false, reason: 'unknown' };
+    if (targetId === state.currentShopId) return { ok: true, already: true, shopId: targetId };
+    if (!state.openedShops.includes(targetId)) return { ok: false, reason: 'not_open' };
+    if (!state.shops[targetId]) return { ok: false, reason: 'missing_state' };
+    state.shops[state.currentShopId] = extractShopState(state);
+    const next = state.shops[targetId];
+    delete state.shops[targetId];
+    assignShopState(state, next);
+    state.currentShopId = targetId;
+    state.events.push({ type: 'shopSwitched', shopId: targetId });
+    return { ok: true, shopId: targetId };
+  }
+
+  /** 取得名额后仍要支付开业费；花店初始已开业，面包店初始锁定。 */
+  function openShop(state, shopId) {
+    const cfg = SHOPS[shopId];
+    if (!cfg) return { ok: false, reason: 'unknown' };
+    const status = getShopOpenStatus(state, shopId);
+    if (!status.canOpen) return Object.assign({ ok: false }, status);
+    state.coins -= cfg.opening.fee;
+    state.shops[shopId] = createFreshShopRuntime(state, shopId);
+    state.openedShops.push(shopId);
+    state.events.push({ type: 'shopOpened', shopId, fee: cfg.opening.fee });
+    const switched = switchShop(state, shopId);
+    return { ok: true, shopId, fee: cfg.opening.fee, level: 1, switched: switched.ok };
+  }
+
+  function getShopList(state) {
+    return SHOP_ORDER.map(id => {
+      const cfg = SHOPS[id];
+      const opened = state.openedShops.includes(id);
+      const data = id === state.currentShopId ? state : state.shops[id];
+      return {
+        id, name: cfg.name, emoji: cfg.emoji, opened,
+        level: opened && data ? data.level : 1,
+        isCurrent: id === state.currentShopId,
+        opening: cfg.opening,
+        status: getShopOpenStatus(state, id)
+      };
+    });
   }
 
   function startGame(state) {
@@ -314,8 +487,9 @@
   function effectTotal(state, type) {
     let total = 0;
     const seen = new Set();
+    const decorDefs = shopDecor(state);
     for (const item of state.placedDecor) {
-      const def = DECOR[item.type];
+      const def = decorDefs[item.type];
       if (!def || !def.effect || def.effect.type !== type || seen.has(item.type)) continue;
       seen.add(item.type);
       total += def.effect.value;
@@ -349,30 +523,30 @@
    * ------------------------------------------------------------------ */
   function selectSeed(state, typeOrIndex) {
     let type = typeOrIndex;
-    if (typeof typeOrIndex === 'number') type = PLANT_ORDER[typeOrIndex];
-    if (!PLANTS[type]) return false;
-    if (!isPlantUnlocked(state, type)) return false;
+    if (typeof typeOrIndex === 'number') type = shopProductOrder(state)[typeOrIndex];
+    if (!shopProducts(state)[type]) return false;
+    if (!isProductUnlocked(state, type)) return false;
     state.selectedSeed = type;
     return true;
   }
 
-  function getPlotProgress(plot) {
+  function getPlotProgress(plot, state) {
     if (!plot.crop) return 0;
-    const def = PLANTS[plot.crop.type];
+    const def = (state ? shopProducts(state) : PLANTS)[plot.crop.type];
     return clamp(plot.crop.growth / def.growTime, 0, 1);
   }
-  function isRipe(plot) {
-    return !!(plot.crop && plot.crop.growth >= PLANTS[plot.crop.type].growTime);
+  function isRipe(plot, state) {
+    return !!(plot.crop && plot.crop.growth >= (state ? shopProducts(state) : PLANTS)[plot.crop.type].growTime);
   }
 
   function plant(state, index) {
     const plot = state.plots[index];
     if (!plot) return { ok: false, reason: 'no_plot' };
     if (!plot.unlocked) return { ok: false, reason: 'locked' };
-    if (plot.crop) return { ok: false, reason: isRipe(plot) ? 'ripe' : 'occupied' };
-    const def = PLANTS[state.selectedSeed];
+    if (plot.crop) return { ok: false, reason: isRipe(plot, state) ? 'ripe' : 'occupied' };
+    const def = shopProducts(state)[state.selectedSeed];
     if (!def) return { ok: false, reason: 'no_seed' };
-    if (!isPlantUnlocked(state, def.id)) return { ok: false, reason: 'locked_seed' };
+    if (!isProductUnlocked(state, def.id)) return { ok: false, reason: 'locked_seed' };
     if (state.coins < def.cost) return { ok: false, reason: 'coins', need: def.cost - state.coins };
     state.coins -= def.cost;
     plot.crop = { type: def.id, growth: 0 };
@@ -384,7 +558,7 @@
     const plot = state.plots[index];
     if (!plot) return { ok: false, reason: 'no_plot' };
     if (!plot.crop) return { ok: false, reason: 'empty' };
-    if (!isRipe(plot)) return { ok: false, reason: 'growing' };
+    if (!isRipe(plot, state)) return { ok: false, reason: 'growing' };
     const type = plot.crop.type;
     const bonus = getHarvestBonus(state);
     plot.crop = null;
@@ -400,10 +574,10 @@
     if (!plot) return { ok: false, reason: 'no_plot' };
     if (!plot.unlocked) return { ok: false, reason: 'locked' };
     if (!plot.crop) return plant(state, index);
-    if (isRipe(plot)) return harvest(state, index);
+    if (isRipe(plot, state)) return harvest(state, index);
     return {
       ok: false, reason: 'growing',
-      remaining: Math.max(0, PLANTS[plot.crop.type].growTime - plot.crop.growth)
+      remaining: Math.max(0, shopProducts(state)[plot.crop.type].growTime - plot.crop.growth)
     };
   }
 
@@ -428,7 +602,7 @@
 
   function deliverOrder(state, customerId) {
     const o = state.orders[customerId];
-    if (!o || !CUSTOMERS[customerId]) return { ok: false, reason: 'unknown' };
+    if (!o) return { ok: false, reason: 'unknown' };
     if (o.status !== 'active') return { ok: false, reason: 'not_active' };
     const missing = getMissing(state, customerId);
     if (Object.keys(missing).length) return { ok: false, reason: 'missing', missing };
@@ -438,6 +612,7 @@
     state.stats.completed++;
     state.stats.earned += reward;
     const expResult = grantExperience(state, o.exp);
+    const playerResult = grantPlayerExperience(state, GAME.playerOrderExp);
     o.status = 'happy';
     o.timer = GAME.orderHappyTime;
     o.elapsed = 0;
@@ -447,7 +622,9 @@
       ok: true, action: 'deliver', reward, customerId,
       templateId: o.templateId, title: o.title,
       expRequested: o.exp, exp: expResult.gained,
-      level: expResult.level, levelsGained: expResult.levelsGained, nextExp: expResult.nextExp
+      shopExp: expResult.gained, level: expResult.level, levelsGained: expResult.levelsGained, nextExp: expResult.nextExp,
+      playerExp: playerResult.gained, playerLevel: playerResult.level, playerLevelsGained: playerResult.levelsGained,
+      playerNextExp: playerResult.nextExp
     };
   }
 
@@ -497,13 +674,39 @@
 
   /** 判断某位置（花盆中心的 x,z、所在楼层 0/1）能否摆下装饰。 */
   function isDecorPositionValid(state, typeId, x, z, floor) {
-    const def = DECOR[typeId];
+    const def = shopDecor(state)[typeId];
     if (!def) return { ok: false, reason: 'unknown' };
     if (!isDecorUnlocked(state, typeId)) return { ok: false, reason: 'locked_item' };
     if (!Number.isFinite(x) || !Number.isFinite(z)) return { ok: false, reason: 'invalid' };
     floor = floor === 1 ? 1 : 0;
     if (floor === 1 && !state.expanded) return { ok: false, reason: 'locked_floor' };
     const r = def.radius;
+    if (getShopConfig(state).kind === 'bakery') {
+      if (floor === 1) return { ok: false, reason: 'locked_floor' };
+      const room = { xMin: 4.68, xMax: 11.15, zMin: -9.74, zMax: -4.10 };
+      if (!insideZone(room, x, z, r)) return { ok: false, reason: 'zone' };
+      // 入口净空区：任何陈设都不允许挡住从街边进门的走廊。
+      if (circleIntersectsRect(x, z, r, { xMin: 3.40, xMax: 6.65, zMin: -5.76, zMax: -4.42 })) return { ok: false, reason: 'blocked' };
+      const cfg = getShopConfig(state);
+      if (circleIntersectsRect(x, z, r, cfg.counterRect)) return { ok: false, reason: 'blocked' };
+      for (const spot of cfg.plotSpots) {
+        if (circleIntersectsRect(x, z, r, { xMin: spot.x - 0.36, xMax: spot.x + 0.36, zMin: spot.z - 0.33, zMax: spot.z + 0.33 })) return { ok: false, reason: 'blocked' };
+      }
+      for (const s of Object.values(cfg.customerSpots)) {
+        if (circleIntersectsCircle(x, z, r, s.x, s.z, INTERACTION.customerRadius + 0.08)) return { ok: false, reason: 'blocked' };
+      }
+      for (const item of state.placedDecor) {
+        if ((item.floor === 1 ? 1 : 0) !== 0) continue;
+        const other = shopDecor(state)[item.type]; if (!other) continue;
+        if (circleIntersectsCircle(x, z, r, item.x, item.z, other.radius + 0.04)) return { ok: false, reason: 'occupied' };
+      }
+      const p = state.player;
+      if (p && circleIntersectsCircle(x, z, r, p.x, p.z, WORLD.playerRadius + 0.06)) return { ok: false, reason: 'player' };
+      return { ok: true, zone: 'indoor' };
+    }
+    // 陈设按世界坐标存储；布局/障碍表按花店原点建立，校验前换算到店铺局部坐标。
+    const zOff = getShopConfig(state).zOffset || 0;
+    z -= zOff;
 
     if (!decorZoneName(floor, x, z, r)) return { ok: false, reason: 'zone' };
 
@@ -518,16 +721,16 @@
     for (const item of state.placedDecor) {
       const itemFloor = item.floor === 1 ? 1 : 0;
       if (itemFloor !== floor) continue;
-      const other = DECOR[item.type];
+      const other = shopDecor(state)[item.type];
       if (!other) continue;
-      if (circleIntersectsCircle(x, z, r, item.x, item.z, other.radius + 0.04)) {
+      if (circleIntersectsCircle(x, z, r, item.x, item.z - zOff, other.radius + 0.04)) {
         return { ok: false, reason: 'occupied' };
       }
     }
 
     const p = state.player;
     if (p && (p.floor === 1 ? 1 : 0) === floor) {
-      if (circleIntersectsCircle(x, z, r, p.x, p.z, WORLD.playerRadius + 0.06)) {
+      if (circleIntersectsCircle(x, z, r, p.x, p.z - zOff, WORLD.playerRadius + 0.06)) {
         return { ok: false, reason: 'player' };
       }
     }
@@ -535,7 +738,7 @@
   }
 
   function tryPlaceDecor(state, typeId, x, z, floor) {
-    const def = DECOR[typeId];
+    const def = shopDecor(state)[typeId];
     if (!def) return { ok: false, reason: 'unknown' };
     floor = floor === 1 ? 1 : 0;
     const valid = isDecorPositionValid(state, typeId, x, z, floor);
@@ -552,7 +755,7 @@
     for (let i = state.placedDecor.length - 1; i >= 0; i--) {
       const item = state.placedDecor[i];
       if (item.uid !== uid) continue;
-      const def = DECOR[item.type];
+      const def = shopDecor(state)[item.type];
       const refund = Math.floor(def.price * GAME.refundRate);
       state.placedDecor.splice(i, 1);
       state.coins += refund;
@@ -571,7 +774,8 @@
    *  扩建二层阳光花房
    * ------------------------------------------------------------------ */
   function getExpandState(state) {
-    if (state.expanded) return { ok: false, reason: 'done', label: '已扩建 · 9 / 9 花圃' };
+    const station = getShopConfig(state).labels.station;
+    if (state.expanded) return { ok: false, reason: 'done', label: `已扩建 · 9 / 9 ${station}` };
     if (state.placedDecor.length < 1) {
       return { ok: false, reason: 'decor', label: '先布置 1 件装饰' };
     }
@@ -581,7 +785,8 @@
         need: GAME.expansionCost - state.coins
       };
     }
-    return { ok: true, label: `扩建二层阳光花房 · ${GAME.expansionCost} 金` };
+    const title = getShopConfig(state).kind === 'bakery' ? '扩建后厨' : '扩建二层阳光花房';
+    return { ok: true, label: `${title} · ${GAME.expansionCost} 金`, station };
   }
 
   function expandGarden(state) {
@@ -593,24 +798,25 @@
     state.coins -= GAME.expansionCost;
     state.expanded = true;
     for (const plot of state.plots) plot.unlocked = true;
-    state.events.push({ type: 'expanded' });
+    state.events.push({ type: 'expanded', shopId: state.currentShopId });
     return { ok: true, cost: GAME.expansionCost };
   }
 
   /* ------------------------------------------------------------------ *
    *  每帧更新（只在 playing 时推进）
    * ------------------------------------------------------------------ */
-  function update(state, dt) {
-    if (state.phase !== 'playing') return state;
-    if (!(dt > 0)) return state;
-    if (dt > 0.25) dt = 0.25; // 防止后台恢复/卡顿时一帧跨过太多时间
-
-    state.time += dt;
+  /** 推进一家店的独立世界。外部根 state 为当前店；后台店通过共享字段+独立快照的视图调用同一段代码。 */
+  function updateSingleShop(state, dt, isActive) {
+    const cfg = getShopConfig(state);
+    const products = cfg.products;
+    const journey = cfg.journey;
+    const shopId = state.currentShopId;
     const speed = getGrowthMultiplier(state);
 
     for (const plot of state.plots) {
       if (!plot.unlocked || !plot.crop || plot.crop.type == null) continue;
-      const def = PLANTS[plot.crop.type];
+      const def = products[plot.crop.type];
+      if (!def) continue;
       if (plot.crop.growth < def.growTime) {
         plot.crop.growth = Math.min(def.growTime, plot.crop.growth + dt * speed);
       }
@@ -618,94 +824,129 @@
 
     for (const id of ORDER_INDEX) {
       const o = state.orders[id];
-      const j = CUSTOMER_JOURNEY;
+      if (!o) continue;
       if (o.status === 'coming') {
-        // 先在入口外等一小会儿（三位客人依次进街），然后从入口走进来
         if (o.timer > 0) {
           o.timer -= dt;
           if (o.timer <= 0) {
             o.timer = 0;
-            state.events.push({ type: 'customerEntered', customer: id });
+            state.events.push({ type: 'customerEntered', customer: id, shopId });
           }
           continue;
         }
-        o.walk += j.speed * dt;
-        if (o.walk >= j.enterLength[id]) {
-          o.walk = j.enterLength[id];
-          o.status = 'active';
-          o.elapsed = 0;
-          o.timer = 0;
-          o.outcome = null;
-          state.events.push({ type: 'orderArrived', customer: id });
+        o.walk += journey.speed * dt;
+        if (o.walk >= journey.enterLength[id]) {
+          o.walk = journey.enterLength[id];
+          o.status = 'active'; o.elapsed = 0; o.timer = 0; o.outcome = null;
+          state.events.push({ type: 'orderArrived', customer: id, shopId });
         }
       } else if (o.status === 'active') {
         o.elapsed += dt;
         if (o.elapsed >= getPatienceMax(state, id)) {
-          o.elapsed = 0;
-          o.status = 'leaving';
-          o.walk = 0;
-          o.timer = 0;
-          o.outcome = 'expired';
+          o.elapsed = 0; o.status = 'leaving'; o.walk = 0; o.timer = 0; o.outcome = 'expired';
           state.stats.expired++;
-          state.events.push({ type: 'orderExpired', customer: id });
+          state.events.push({ type: 'orderExpired', customer: id, shopId });
         }
       } else if (o.status === 'happy') {
-        // 交付成功后的开心庆祝；之后会走出花店、沿街离开
         o.timer -= dt;
         if (o.timer <= 0) {
-          o.timer = 0;
-          o.status = 'leaving';
-          o.walk = 0;
-          o.outcome = 'completed';
-          state.events.push({ type: 'customerLeaving', customer: id, outcome: 'completed' });
+          o.timer = 0; o.status = 'leaving'; o.walk = 0; o.outcome = 'completed';
+          state.events.push({ type: 'customerLeaving', customer: id, outcome: 'completed', shopId });
         }
       } else if (o.status === 'leaving') {
-        // 从自己的等候位置走出花店，再走到街道出口
-        o.walk += j.speed * dt;
-        if (o.walk >= j.exitLength[id]) {
-          o.walk = j.exitLength[id];
+        o.walk += journey.speed * dt;
+        if (o.walk >= journey.exitLength[id]) {
+          o.walk = journey.exitLength[id];
           o.status = 'away';
           o.timer = o.outcome === 'completed' ? GAME.orderAfterHappyAway : GAME.orderAwayTime;
-          state.events.push({ type: 'customerExited', customer: id, outcome: o.outcome });
+          state.events.push({ type: 'customerExited', customer: id, outcome: o.outcome, shopId });
         }
-      } else if (o.status === 'away') {
-        // 已离开铃兰街，稍后会再次从入口走进来送新的委托
-        o.timer -= dt;
-        if (o.timer <= 0) {
-          const previous = o.outcome;
-          o.status = 'coming';
-          o.timer = 0;
-          o.walk = 0;
-          o.elapsed = 0;
-          o.outcome = null;
-          // 新的一次来访：身份（姓名 + 配色）与随机订单都在此刻重新生成；
-          // 之前在路上 / 等待中 / 离开中的旧订单快照保持不动直到这一刻。
-          createCustomerIdentity(state, id);
-          rollOrderForCustomer(state, id);
-          state.events.push({ type: 'orderReturned', customer: id, previous, templateId: o.templateId, title: o.title });
-        }
-      }
+      } // away 槽位等待街道统一随机放客，不再由单店自己定时刷新。
     }
 
-    // 防卡死：没有金币买种子、篮子里没有花、花圃里也没有正在长的花时，街坊送来应急零钱。
-    const unlockedPlants = PLANT_ORDER.filter(id => isPlantUnlocked(state, id));
-    const cheapest = Math.min(...unlockedPlants.map(id => PLANTS[id].cost));
-    if (state.coins < cheapest) {
-      const hasCrop = state.plots.some(p => p.crop && p.crop.type != null);
-      const hasProduce = PLANT_ORDER.some(id => state.inventory[id] > 0);
-      if (!hasCrop && !hasProduce) {
-        state.coins += GAME.emergencyCoins;
-        state.stats.emergencyGrants++;
-        state.events.push({ type: 'emergencyGrant', amount: GAME.emergencyCoins });
+    // 应急补贴只对玩家正在经营、且全店都没有资源时触发，避免后台店凭空生钱。
+    if (isActive) {
+      const owned = cfg.productOrder.filter(id => isProductUnlocked(state, id));
+      const cheapest = owned.length ? Math.min(...owned.map(id => products[id].cost)) : 0;
+      if (state.coins < cheapest) {
+        const hasWork = state.plots.some(p => p.crop && p.crop.type != null);
+        const hasStock = cfg.productOrder.some(id => state.inventory[id] > 0);
+        if (!hasWork && !hasStock) {
+          state.coins += GAME.emergencyCoins;
+          state.stats.emergencyGrants++;
+          state.events.push({ type: 'emergencyGrant', amount: GAME.emergencyCoins, shopId });
+        }
       }
     }
+  }
+
+  function makeShopView(root, shopId) {
+    const data = root.shops[shopId];
+    if (!data) return null;
+    return Object.assign({}, root, data, { currentShopId: shopId, _root: root });
+  }
+
+  function rollStreetArrivalDelay(root) {
+    const min = GAME.streetArrivalMin == null ? 5 : GAME.streetArrivalMin;
+    const max = GAME.streetArrivalMax == null ? 20 : GAME.streetArrivalMax;
+    return min + nextRandom(root) * (max - min);
+  }
+
+  /** 街道级统一来客：5~20 秒放一位客人，随机选已开业且有位的店、该店空槽及该店独有商品订单。 */
+  function updateStreetArrivals(root, dt) {
+    if (typeof root.streetArrivalIn !== 'number' || !Number.isFinite(root.streetArrivalIn)) root.streetArrivalIn = rollStreetArrivalDelay(root);
+    root.streetArrivalIn -= dt;
+    if (root.streetArrivalIn > 0) { root.streetArrivalPaused = false; return; }
+
+    const options = [];
+    for (const shopId of root.openedShops) {
+      const view = shopId === root.currentShopId ? root : makeShopView(root, shopId);
+      if (!view) continue;
+      const free = ORDER_INDEX.filter(id => view.orders[id] && view.orders[id].status === 'away');
+      if (free.length) options.push({ shopId, free });
+    }
+    if (!options.length) {
+      // 全街所有店三个槽位都满：计时停在 0，不再放新客进街；有位置后才恢复。
+      root.streetArrivalIn = 0;
+      root.streetArrivalPaused = true;
+      return;
+    }
+    root.streetArrivalPaused = false;
+    const choice = options[Math.floor(nextRandom(root) * options.length)];
+    const view = choice.shopId === root.currentShopId ? root : makeShopView(root, choice.shopId);
+    const slotId = choice.free[Math.floor(nextRandom(root) * choice.free.length)];
+    const o = view.orders[slotId];
+    o.status = 'coming'; o.timer = 0; o.walk = 0; o.elapsed = 0; o.outcome = null;
+    createCustomerIdentity(view, slotId);
+    rollOrderForCustomer(view, slotId);
+    root.events.push({ type: 'orderReturned', customer: slotId, previous: null, templateId: o.templateId, title: o.title, shopId: choice.shopId, streetArrival: true });
+    if (view !== root) root.rngState = view.rngState;
+    root.streetArrivalIn = rollStreetArrivalDelay(root);
+  }
+
+  /** 全部已开业店铺继续运行；当前店直接推进根状态，非当前店用独立视图推进并保留各自随机流。 */
+  function update(state, dt) {
+    if (state.phase !== 'playing') return state;
+    if (!(dt > 0)) return state;
+    if (dt > 0.25) dt = 0.25;
+    state.time += dt;
+    updateSingleShop(state, dt, true);
+    for (const id of state.openedShops) {
+      if (id === state.currentShopId) continue;
+      const view = makeShopView(state, id);
+      if (!view) continue;
+      updateSingleShop(view, dt, false);
+      state.rngState = view.rngState;
+    }
+    updateStreetArrivals(state, dt);
     return state;
   }
 
   const Logic = {
     createState, startGame, pauseGame, resumeGame, togglePause, drainEvents,
-    nextRandom, conditionMet, syncUnlocks, isPlantUnlocked, isDecorUnlocked, isOrderTemplateUnlocked,
-    getExpNeeded, grantExperience, getUnlockedPlotCount,
+    nextRandom, conditionMet, syncUnlocks, isProductUnlocked, isPlantUnlocked, isDecorUnlocked, isOrderTemplateUnlocked,
+    getExpNeeded, getPlayerExpNeeded, getShopSlotLimit, grantExperience, grantPlayerExperience, getUnlockedPlotCount,
+    getShopConfig, getShopOpenStatus, getShopList, getOpenedShopCount, switchShop, openShop,
     getEligibleOrderTemplates, getFallbackOrderTemplate, chooseOrderTemplate, applyOrderTemplate, rollOrderForCustomer,
     createCustomerIdentity,
     getPlotProgress, isRipe,

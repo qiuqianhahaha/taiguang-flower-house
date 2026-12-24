@@ -77,8 +77,40 @@
     return false;
   }
 
+  function bakeryGroundAllowed(state, nx, nz) {
+    // 全新面包房：独立布局，入口走廊净空；机器/柜台/客人只按烘焙店自己的碰撞表判断。
+    const cfg = Data.SHOPS.bakery;
+    const bakeryDoor = { xMin: 3.45, xMax: 5.15, zMin: -5.62, zMax: -4.56 };
+    const bakeryRoom = { xMin: 4.62, xMax: 11.25, zMin: -9.82, zMax: -4.02 };
+    if (!(isStreet(nx, nz) || inRect(bakeryDoor, nx, nz) || inRect(bakeryRoom, nx, nz))) return false;
+    for (const spot of cfg.plotSpots) {
+      if (circleIntersectsRect(nx, nz, R, { xMin: spot.x - 0.36, xMax: spot.x + 0.36, zMin: spot.z - 0.33, zMax: spot.z + 0.33 })) return false;
+    }
+    const c = cfg.counterRect;
+    if (circleIntersectsRect(nx, nz, R, { xMin: c.xMin - 0.03, xMax: c.xMax + 0.03, zMin: c.zMin - 0.03, zMax: c.zMax + 0.03 })) return false;
+    for (const s of Object.values(cfg.customerSpots)) {
+      const dx = nx - s.x, dz = nz - s.z;
+      if (dx * dx + dz * dz < (R + INTERACTION.customerRadius) * (R + INTERACTION.customerRadius) - EPS) return false;
+    }
+    return true;
+  }
+
+  function flowerGroundAllowed(state, nx, nz) {
+    if (!(isStreet(nx, nz) || isDoor(nx, nz) || isGroundRoom(nx, nz))) return false;
+    const flowerState = state.currentShopId === 'flower' ? state : { expanded: !!(state.shops && state.shops.flower && state.shops.flower.expanded) };
+    return !hitsGroundBlockers(flowerState, nx, nz);
+  }
+
   /** 从当前位置移动到 (nx,nz) 是否允许（按当前脚底高度判断所在层）。 */
   function canMove(state, p, nx, nz) {
+    if (state && state.currentShopId === 'bakery' && !(state.openedShops && state.openedShops.includes('flower'))) {
+      return (p.y || 0) < 0.45 && bakeryGroundAllowed(state, nx, nz);
+    }
+    if (state && state.openedShops && state.openedShops.includes('flower') && state.openedShops.includes('bakery')) {
+      if ((p.y || 0) < 0.45) return bakeryGroundAllowed(state, nx, nz) || flowerGroundAllowed(state, nx, nz);
+      // 面包店没有二层；只有花店可走楼梯上阳光花房，继续使用原花店楼梯/二层规则。
+      if (state.currentShopId !== 'flower') return false;
+    }
     const curY = p.y || 0;
     const curStair = isStairWalk(state, p.x, p.z);
     const nextStair = isStairWalk(state, nx, nz);
@@ -104,6 +136,7 @@
   }
 
   function targetHeight(state, x, z, curY) {
+    if (state && state.currentShopId === 'bakery') return 0;
     if (isStairWalk(state, x, z)) return stairHeight(state, z);
     if ((curY || 0) >= 0.45) return H;
     return 0;

@@ -28,8 +28,11 @@
     orderAwayTime: 4.5,
     orderHappyTime: 1.9,
     orderAfterHappyAway: 1.3,
+    streetArrivalMin: 5,
+    streetArrivalMax: 20,
     emergencyCoins: 5,
     refundRate: 0.5,
+    playerOrderExp: 2,
     maxLevel: MAX_LEVEL,
     levelThresholds: LEVEL_THRESHOLDS
   };
@@ -75,6 +78,7 @@
 
   /* --------------------------- 3 类客人职业模板 --------------------------- */
   const CUSTOMER_ORDER = ['painter', 'baker', 'tea'];
+  const CUSTOMER_SLOT_IDS = ['slot0', 'slot1', 'slot2'];
   const CUSTOMERS = {
     painter: {
       id: 'painter', role: '小兔画家', species: 'rabbit', emoji: '🐰',
@@ -167,24 +171,26 @@
     baker: 'baker_butter_daisy',
     tea: 'tea_classic_afternoon'
   };
-  function makeOrderTemplate(def) {
+  function makeOrderTemplate(def, productDefs, shopId) {
+    productDefs = productDefs || PLANTS;
     const need = Object.assign({}, def.need);
     const entries = Object.keys(need).map(type => [type, need[type]]);
     const totalNeed = entries.reduce((sum, item) => sum + item[1], 0);
-    const materialCost = entries.reduce((sum, item) => sum + PLANTS[item[0]].cost * item[1], 0);
-    const maxGrowTime = Math.max.apply(null, entries.map(item => PLANTS[item[0]].growTime));
-    const exp = entries.reduce((sum, item) => sum + item[1] * RARITY[PLANTS[item[0]].rarity].exp, 0);
+    const materialCost = entries.reduce((sum, item) => sum + productDefs[item[0]].cost * item[1], 0);
+    const maxGrowTime = Math.max.apply(null, entries.map(item => productDefs[item[0]].growTime));
     let rarity = 'common';
     for (let i = RARITY_ORDER.length - 1; i >= 0; i--) {
       const rid = RARITY_ORDER[i];
-      if (entries.some(item => PLANTS[item[0]].rarity === rid)) { rarity = rid; break; }
+      if (entries.some(item => productDefs[item[0]].rarity === rid)) { rarity = rid; break; }
     }
+    // 新规则：店铺经验只按整单稀有度给一次；不再按每朵/每个材料累加。
+    const exp = RARITY[rarity].exp;
     const reward = def.reward != null ? def.reward
       : Math.round(materialCost * ORDER_BALANCE.reward.materialCost + maxGrowTime * ORDER_BALANCE.reward.maxGrowTime + totalNeed * ORDER_BALANCE.reward.quantity);
     const patience = def.patience != null ? def.patience
       : Math.round(ORDER_BALANCE.patience.base + materialCost * ORDER_BALANCE.patience.materialCost + maxGrowTime * ORDER_BALANCE.patience.maxGrowTime + totalNeed * ORDER_BALANCE.patience.quantity);
     return {
-      id: def.id, customerId: def.customerId, title: def.title, need,
+      id: def.id, shopId: shopId || 'flower', customerId: def.customerId, title: def.title, need,
       reward, patience, unlock: unlockAt(def.unlockLevel), weight: def.weight,
       rarity, exp, totalNeed, materialCost, maxGrowTime,
       fallback: !!def.fallback, classic: !!def.classic
@@ -194,6 +200,7 @@
   for (const def of ORDER_SOURCE) ORDER_TEMPLATES[def.id] = makeOrderTemplate(def);
   const ORDER_POOLS = {};
   for (const id of CUSTOMER_ORDER) ORDER_POOLS[id] = ORDER_SOURCE.filter(def => def.customerId === id).map(def => ORDER_TEMPLATES[def.id]);
+  const FLOWER_ORDER_POOL = Object.values(ORDER_TEMPLATES);
 
   /* ------------------------ 10 件可摆放装饰 ------------------------ */
   const DECOR_ORDER = [
@@ -266,6 +273,86 @@
     DECOR[id].unlock = unlockAt(DECOR_PROGRESSION[id].unlockLevel);
   }
 
+  /* ------------------------ 麦田面包房（第二家店）内容 ------------------------
+   * 与花店共用同一套等级/解锁/订单/客人引擎；这里只提供店铺自己的数值配置。
+   */
+  const BAKERY_PRODUCT_ORDER = ['plainRoll', 'butterCookie', 'honeyToast', 'croissant', 'berryCake'];
+  const BAKERY_PRODUCTS = {
+    plainRoll: {
+      id: 'plainRoll', name: '小餐包', cost: 3, growTime: 6, emoji: '🥯',
+      color: '#f5d9a8', accent: '#d99a55', stem: '#d9b37d',
+      rarity: 'common', unlock: unlockAt(1), desc: '圆滚滚、刚出炉带着麦香的小餐包'
+    },
+    butterCookie: {
+      id: 'butterCookie', name: '黄油曲奇', cost: 4, growTime: 9, emoji: '🍪',
+      color: '#f4cf8a', accent: '#b97532', stem: '#d2a45e',
+      rarity: 'common', unlock: unlockAt(1), desc: '奶香酥松的黄油曲奇，一炉暖到心里'
+    },
+    honeyToast: {
+      id: 'honeyToast', name: '蜂蜜吐司', cost: 5, growTime: 12, emoji: '🍞',
+      color: '#ffe0a0', accent: '#e7a337', stem: '#d7a35f',
+      rarity: 'rare', unlock: unlockAt(1), desc: '刷了蜂蜜的厚切吐司，烤到边缘金黄'
+    },
+    croissant: {
+      id: 'croissant', name: '牛角可颂', cost: 8, growTime: 16, emoji: '🥐',
+      color: '#ffd18a', accent: '#c77d33', stem: '#d7a35f',
+      rarity: 'epic', unlock: unlockAt(2), desc: '层层起酥的牛角可颂，焙坊 Lv.2 解锁'
+    },
+    berryCake: {
+      id: 'berryCake', name: '莓果蛋糕', cost: 11, growTime: 24, emoji: '🎂',
+      color: '#ffb9c8', accent: '#c64f72', stem: '#f0d1cf',
+      rarity: 'treasure', unlock: unlockAt(3), desc: '缀满莓果的奶油蛋糕，焙坊 Lv.3 解锁'
+    }
+  };
+  const BAKERY_DECOR_ORDER = [
+    'breadBasket', 'chalkboard', 'wheatVase', 'butterChurn', 'honeyJar',
+    'flourShelf', 'rollingRack', 'ovenLamp', 'dessertStand', 'goldenWhisk'
+  ];
+  const BAKERY_DECOR = {
+    breadBasket: { id: 'breadBasket', name: '麦香面包篮', price: 18, radius: 0.24, emoji: '🧺', effect: null, effectText: '纯装饰 · 添一篮麦香', desc: '装着刚烤好面包的藤编小篮' },
+    chalkboard: { id: 'chalkboard', name: '手写菜单板', price: 12, radius: 0.25, emoji: '📋', effect: null, effectText: '纯装饰 · 今日推荐', desc: '写着今日出炉清单的小黑板' },
+    wheatVase: { id: 'wheatVase', name: '麦穗花瓶', price: 16, radius: 0.22, emoji: '🌾', effect: null, effectText: '纯装饰 · 一抹金黄', desc: '插着几支金黄麦穗的小陶瓶' },
+    butterChurn: { id: 'butterChurn', name: '黄油木桶', price: 26, radius: 0.27, emoji: '🪵', effect: { type: 'patience', value: 0.20 }, effectText: '客人耐心 +20%', desc: '木香和奶香混在一起的小木桶' },
+    honeyJar: { id: 'honeyJar', name: '蜂蜜罐', price: 32, radius: 0.22, emoji: '🍯', effect: { type: 'harvest', value: 1 }, effectText: '每次出炉额外 +1 金', desc: '阳光一样透亮的蜂蜜玻璃罐' },
+    flourShelf: { id: 'flourShelf', name: '面粉架', price: 40, radius: 0.25, emoji: '🥣', effect: { type: 'growth', value: 0.10 }, effectText: '烘焙速度 +10%', desc: '码着面粉袋与量勺的小木架' },
+    rollingRack: { id: 'rollingRack', name: '擀面杖挂架', price: 44, radius: 0.22, emoji: '🥖', effect: { type: 'reward', value: 0.10 }, effectText: '订单奖励 +10%', desc: '挂满擀面杖与打蛋器的墙架' },
+    ovenLamp: { id: 'ovenLamp', name: '暖光烤炉灯', price: 48, radius: 0.20, emoji: '🏮', effect: { type: 'growth', value: 0.15 }, effectText: '烘焙速度 +15%', desc: '把烤炉区照得暖融融的小灯' },
+    dessertStand: { id: 'dessertStand', name: '甜品展示架', price: 56, radius: 0.27, emoji: '🍰', effect: { type: 'patience', value: 0.25 }, effectText: '客人耐心 +25%', desc: '摆满小蛋糕和可颂的三层展示架' },
+    goldenWhisk: { id: 'goldenWhisk', name: '金色打蛋器', price: 60, radius: 0.20, emoji: '🥇', effect: { type: 'reward', value: 0.15 }, effectText: '订单奖励 +15%', desc: '像小奖杯一样闪亮的金色打蛋器' }
+  };
+  const BAKERY_DECOR_PROGRESSION = {
+    chalkboard: { rarity: 'common', unlockLevel: 1 }, breadBasket: { rarity: 'common', unlockLevel: 1 },
+    wheatVase: { rarity: 'common', unlockLevel: 2 }, butterChurn: { rarity: 'rare', unlockLevel: 3 },
+    honeyJar: { rarity: 'rare', unlockLevel: 4 }, flourShelf: { rarity: 'rare', unlockLevel: 5 },
+    rollingRack: { rarity: 'epic', unlockLevel: 6 }, ovenLamp: { rarity: 'epic', unlockLevel: 7 },
+    dessertStand: { rarity: 'epic', unlockLevel: 8 }, goldenWhisk: { rarity: 'treasure', unlockLevel: 10 }
+  };
+  for (const id of BAKERY_DECOR_ORDER) {
+    BAKERY_DECOR[id].rarity = BAKERY_DECOR_PROGRESSION[id].rarity;
+    BAKERY_DECOR[id].unlock = unlockAt(BAKERY_DECOR_PROGRESSION[id].unlockLevel);
+  }
+  const BAKERY_ORDER_SOURCE = [
+    { id: 'bakery_bun_basket', title: '晨烤小餐包', need: { plainRoll: 2 }, unlockLevel: 1, weight: 50, fallback: true },
+    { id: 'bakery_cookie_box', title: '黄油曲奇盒', need: { butterCookie: 2 }, unlockLevel: 1, weight: 42, fallback: true },
+    { id: 'bakery_honey_toast', title: '蜂蜜吐司拼盘', need: { honeyToast: 1, plainRoll: 1 }, unlockLevel: 1, weight: 34 },
+    { id: 'bakery_cookie_toast', title: '曲奇吐司下午茶', need: { honeyToast: 1, butterCookie: 1 }, unlockLevel: 1, weight: 28 },
+    { id: 'bakery_croissant_pair', title: '双色可颂篮', need: { croissant: 2 }, unlockLevel: 2, weight: 36 },
+    { id: 'bakery_croissant_cookie', title: '可颂曲奇礼盒', need: { croissant: 1, butterCookie: 1 }, unlockLevel: 2, weight: 30 },
+    { id: 'bakery_honey_croissant', title: '蜂蜜可颂早餐', need: { croissant: 1, honeyToast: 1 }, unlockLevel: 2, weight: 28 },
+    { id: 'bakery_berry_tea', title: '莓果下午茶', need: { berryCake: 1, honeyToast: 1 }, unlockLevel: 3, weight: 30 },
+    { id: 'bakery_berry_cookies', title: '莓果曲奇礼篮', need: { berryCake: 1, butterCookie: 2 }, unlockLevel: 3, weight: 24 },
+    { id: 'bakery_berry_croissant', title: '莓果可颂礼盒', need: { berryCake: 1, croissant: 1 }, unlockLevel: 4, weight: 24 },
+    { id: 'bakery_breakfast_basket', title: '铃兰早餐篮', need: { croissant: 1, honeyToast: 1, butterCookie: 1 }, unlockLevel: 4, weight: 24 },
+    { id: 'bakery_berry_cream_tea', title: '莓果奶油下午茶', need: { berryCake: 1, honeyToast: 1, plainRoll: 1 }, unlockLevel: 5, weight: 22 },
+    { id: 'bakery_sunrise_basket', title: '金色日出篮', need: { honeyToast: 2, croissant: 1 }, unlockLevel: 6, weight: 22 },
+    { id: 'bakery_festival_box', title: '麦田节庆礼盒', need: { berryCake: 1, croissant: 1, butterCookie: 1 }, unlockLevel: 7, weight: 18 },
+    { id: 'bakery_chef_special', title: '主厨招牌礼盒', need: { berryCake: 2, butterCookie: 1 }, unlockLevel: 9, weight: 14 },
+    { id: 'bakery_harvest_basket', title: '丰收烘焙篮', need: { berryCake: 1, croissant: 2, honeyToast: 1 }, unlockLevel: 10, weight: 12 }
+  ];
+  const BAKERY_ORDER_TEMPLATES = {};
+  for (const def of BAKERY_ORDER_SOURCE) BAKERY_ORDER_TEMPLATES[def.id] = makeOrderTemplate(def, BAKERY_PRODUCTS, 'bakery');
+  const BAKERY_ORDER_POOL = Object.values(BAKERY_ORDER_TEMPLATES);
+
   /* ------------------------ 3D 世界与花店布局 ------------------------ */
   const WORLD = {
     eyeHeight: 1.62,
@@ -314,9 +401,9 @@
   const PLOT_SIZE = { width: 0.74, depth: 0.74, height: 0.34 };
 
   const CUSTOMER_SPOTS = {
-    painter: { x: 5.62, z: -2.62 },
-    baker: { x: 7.28, z: -2.62 },
-    tea: { x: 8.94, z: -2.62 }
+    slot0: { x: 5.62, z: -2.62 },
+    slot1: { x: 7.28, z: -2.62 },
+    slot2: { x: 8.94, z: -2.62 }
   };
 
   /* ---------------------- 客人步行路线（从入口到花店，再离开） ----------------------
@@ -325,8 +412,8 @@
    * 路线用世界坐标的折线路径表示（单位：米），逻辑层只使用长度，渲染层按 walk 进度插值。
    */
   function buildCustomerJourney() {
-    const enterLanes = { painter: -1.05, baker: 0.0, tea: 1.05 };
-    const exitLanes = { painter: 0.75, baker: 0.0, tea: -0.75 };
+    const enterLaneList = [-1.05, 0.0, 1.05];
+    const exitLaneList = [0.75, 0.0, -0.75];
     const enter = {}, exit = {}, enterLength = {}, exitLength = {};
     function polylineLength(points) {
       let total = 0;
@@ -335,9 +422,10 @@
       }
       return total;
     }
-    for (const id of CUSTOMER_ORDER) {
+    for (let slotIndex = 0; slotIndex < CUSTOMER_SLOT_IDS.length; slotIndex++) {
+      const id = CUSTOMER_SLOT_IDS[slotIndex];
       const s = CUSTOMER_SPOTS[id];
-      const lane = enterLanes[id];
+      const lane = enterLaneList[slotIndex];
       enter[id] = [
         { x: lane, z: 17.35 },       // 入口拱门外（南端）
         { x: lane, z: 10.50 },
@@ -348,7 +436,7 @@
         { x: s.x, z: 0.08 },          // 沿中央走道走到自己的列
         { x: s.x, z: s.z }            // 站到自己的等候位置
       ];
-      const exLane = exitLanes[id];
+      const exLane = exitLaneList[slotIndex];
       exit[id] = [
         { x: s.x, z: s.z },
         { x: s.x, z: 0.08 },
@@ -365,7 +453,7 @@
     return {
       speed: 1.80,                    // 走路速度（米 / 秒）
       stepCycle: 4.7,                 // 步态节奏：每米前进多少弧度
-      startDelays: { painter: 0.0, baker: 0.9, tea: 1.8 }, // 依次从入口进来
+      startDelays: { slot0: 0.0, slot1: 0.9, slot2: 1.8 }, // 依次从入口进来
       entranceZ: 17.35, exitZ: -16.90,
       enter, exit, enterLength, exitLength
     };
@@ -399,11 +487,78 @@
     }
   };
 
+  /* ------------------------ 店铺注册表：共享框架、各自内容 ------------------------ */
+  // 麦田面包房使用铃兰街东侧原“麦田面包房”门面的真实位置；相对花店 z 轴南移 6.92 米。
+  const BAKERY_WORLD_Z = -6.92;
+  // 全新面包房内部布局：从真实临街门进入后是一条净空走廊；烘焙机集中在后厨东侧，柜台在西侧，
+  // 客人排在柜台外，不与机器、门洞或玩家出生点冲突。
+  const BAKERY_DOOR_Z = -5.091;
+  const BAKERY_STATION_X = [8.55, 9.65, 10.75];
+  const BAKERY_STATION_Z = [-8.75, -7.35, -5.95];
+  const BAKERY_PLOT_SPOTS = [];
+  for (let i = 0; i < 9; i++) {
+    const row = Math.floor(i / 3), col = i % 3;
+    BAKERY_PLOT_SPOTS.push({ index: i, floor: 0, x: BAKERY_STATION_X[col], z: BAKERY_STATION_Z[row] });
+  }
+  const BAKERY_CUSTOMER_SPOTS = {
+    slot0: { x: 6.12, z: -5.94 },
+    slot1: { x: 6.12, z: -7.12 },
+    slot2: { x: 6.12, z: -8.30 }
+  };
+  const BAKERY_COUNTER_RECT = { xMin: 6.70, xMax: 7.43, zMin: -8.95, zMax: -5.55 };
+  const BAKERY_JOURNEY = (() => {
+    const journey = JSON.parse(JSON.stringify(CUSTOMER_JOURNEY));
+    const len = pts => pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i].x, p.z - pts[i].z), 0);
+    const lanes = [-1.05, 0, 1.05];
+    for (let i = 0; i < CUSTOMER_SLOT_IDS.length; i++) {
+      const id = CUSTOMER_SLOT_IDS[i], s = BAKERY_CUSTOMER_SPOTS[id], lane = lanes[i];
+      journey.enter[id] = [
+        { x: lane, z: 17.35 }, { x: lane, z: 6.0 }, { x: lane * 0.5 + 0.65, z: 1.2 },
+        { x: 2.55, z: -1.9 }, { x: 3.55, z: BAKERY_DOOR_Z + 0.08 }, { x: 4.95, z: BAKERY_DOOR_Z },
+        { x: 5.45, z: BAKERY_DOOR_Z }, { x: 5.45, z: s.z + 0.25 }, { x: s.x, z: s.z }
+      ];
+      journey.exit[id] = [
+        { x: s.x, z: s.z }, { x: 5.45, z: s.z + 0.25 }, { x: 5.45, z: BAKERY_DOOR_Z },
+        { x: 4.95, z: BAKERY_DOOR_Z }, { x: 3.85, z: BAKERY_DOOR_Z }, { x: 2.9, z: BAKERY_DOOR_Z - 0.5 },
+        { x: 1.2, z: BAKERY_DOOR_Z - 1.6 }, { x: 0.75, z: -8.4 }, { x: 0.75, z: -16.9 }
+      ];
+      journey.enterLength[id] = len(journey.enter[id]);
+      journey.exitLength[id] = len(journey.exit[id]);
+    }
+    return journey;
+  })();
+  const SHOPS = {
+    flower: {
+      id: 'flower', kind: 'flower', name: '苔光花屋', shortName: '花屋', emoji: '🌼', signColor: '#ff9eb8',
+      profile: '在一篮花香里，把铃兰街的日常扎成花礼。',
+      opening: { playerLevel: 1, fee: 0, initiallyOpen: true },
+      productOrder: PLANT_ORDER, products: PLANTS,
+      decorOrder: DECOR_ORDER, decor: DECOR,
+      orderPool: FLOWER_ORDER_POOL, orderTemplates: ORDER_TEMPLATES,
+      zOffset: 0, plotSpots: PLOT_SPOTS, plotSize: PLOT_SIZE, customerSpots: CUSTOMER_SPOTS, journey: CUSTOMER_JOURNEY,
+      labels: { product:'花种', productPlural:'花卉', recipeShort:'种子', station:'花圃', stock:'收获篮', action:'种植', collect:'收获', worker:'照料' }
+    },
+    bakery: {
+      id: 'bakery', kind: 'bakery', name: '麦田面包房', shortName: '焙坊', emoji: '🥖', signColor: '#ffb06b',
+      profile: '小餐包、黄油曲奇和蜂蜜吐司，把麦香烤成街坊们的早安。',
+      opening: { playerLevel: 2, fee: 10, initiallyOpen: false },
+      productOrder: BAKERY_PRODUCT_ORDER, products: BAKERY_PRODUCTS,
+      decorOrder: BAKERY_DECOR_ORDER, decor: BAKERY_DECOR,
+      orderPool: BAKERY_ORDER_POOL, orderTemplates: BAKERY_ORDER_TEMPLATES,
+      zOffset: BAKERY_WORLD_Z, plotSpots: BAKERY_PLOT_SPOTS, plotSize: PLOT_SIZE, customerSpots: BAKERY_CUSTOMER_SPOTS, journey: BAKERY_JOURNEY, counterRect: BAKERY_COUNTER_RECT,
+      labels: { product:'配方', productPlural:'烘焙产品', recipeShort:'配方', station:'烤位', stock:'成品柜', action:'入炉', collect:'出炉取货', worker:'烘焙' }
+    }
+  };
+  const SHOP_ORDER = ['flower', 'bakery'];
+
   /* ---------------------------- 全局入口 ---------------------------- */
   const Data = {
     GAME, WORLD, SHOP, BOUNDS, LAYOUT, INTERACTION, PLOT_SIZE,
     CUSTOMER_JOURNEY,
+    CUSTOMER_SLOT_IDS, SHOPS, SHOP_ORDER,
     PLANT_ORDER, PLANTS,
+    BAKERY_PRODUCT_ORDER, BAKERY_PRODUCTS, BAKERY_DECOR_ORDER, BAKERY_DECOR,
+    FLOWER_ORDER_POOL, BAKERY_ORDER_POOL, BAKERY_ORDER_TEMPLATES,
     CUSTOMER_ORDER, CUSTOMERS,
     LEVEL_THRESHOLDS, MAX_LEVEL, RARITY_ORDER, RARITY, ORDER_BALANCE,
     CUSTOMER_SURNAMES, CUSTOMER_GIVEN_NAMES, CUSTOMER_PALETTES, DEFAULT_CUSTOMER_PALETTE_ID,

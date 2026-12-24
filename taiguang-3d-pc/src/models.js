@@ -321,6 +321,51 @@
     }
   };
 
+  // 面包店的五个可烘焙产品：沿用同一“工位作物”视觉接口，小型手作模型直接放在烤位上。
+  Object.assign(CROP_BUILDERS, {
+    plainRoll() {
+      const g = group('crop-plainRoll');
+      ellipsoid(g, '#e8b66c', 0.30, 0.20, 0.25, 0, 0.19, 0);
+      ellipsoid(g, '#f6d49a', 0.24, 0.12, 0.20, 0, 0.29, 0);
+      boxMesh(g, '#fff1c9', 0.025, 0.055, 0.115, 0.012, 0.006, -0.06, 0.33, 0.02, { ry: 0.2, cast: false });
+      boxMesh(g, '#fff1c9', 0.025, 0.055, 0.115, 0.012, 0.006, 0.06, 0.33, 0.02, { ry: -0.2, cast: false });
+      return g;
+    },
+    butterCookie() {
+      const g = group('crop-butterCookie');
+      cyl(g, '#d99a4e', 0.245, 0.245, 0.085, 0, 0.15, 0, { seg: 22 });
+      cyl(g, '#f1c47b', 0.22, 0.22, 0.05, 0, 0.195, 0, { seg: 22, cast: false });
+      [[-0.09, 0.225, 0.03], [0.07, 0.225, 0.06], [0.02, 0.225, -0.08], [-0.06, 0.225, -0.05]].forEach(p => ellipsoid(g, '#6d442d', 0.045, 0.025, 0.045, p[0], p[1], p[2], { cast: false, low: true }));
+      return g;
+    },
+    honeyToast() {
+      const g = group('crop-honeyToast');
+      boxMesh(g, '#cf9651', 0.38, 0.34, 0.15, 0.08, 0.045, 0, 0.22, 0, { rx: -0.12 });
+      boxMesh(g, '#ffe3a2', 0.32, 0.28, 0.035, 0.06, 0.02, 0, 0.22, 0.085, { rx: -0.12, cast: false });
+      boxMesh(g, '#e7a53d', 0.28, 0.025, 0.025, 0.01, 0.008, 0, 0.30, 0.115, { rz: 0.18, cast: false });
+      boxMesh(g, '#fff1bb', 0.06, 0.06, 0.028, 0.02, 0.012, -0.09, 0.22, 0.118, { cast: false });
+      return g;
+    },
+    croissant() {
+      const g = group('crop-croissant');
+      [[-0.16, 0.19, 0.13], [0.0, 0.23, 0.19], [0.16, 0.19, 0.13]].forEach((p, i) => {
+        const roll = ellipsoid(g, '#e6a856', p[2], p[1], 0.16, p[0], 0.22, 0, { cast: false });
+        roll.rotation.z = i === 0 ? 0.5 : i === 2 ? -0.5 : 0;
+      });
+      ellipsoid(g, '#fbd58d', 0.14, 0.105, 0.155, 0, 0.31, 0.015, { cast: false });
+      return g;
+    },
+    berryCake() {
+      const g = group('crop-berryCake');
+      cyl(g, '#f2d4a0', 0.26, 0.28, 0.16, 0, 0.17, 0, { seg: 24 });
+      cyl(g, '#fff4df', 0.27, 0.27, 0.075, 0, 0.285, 0, { seg: 24, cast: false });
+      cyl(g, '#ffc5d3', 0.21, 0.21, 0.045, 0, 0.34, 0, { seg: 22, cast: false });
+      [[-0.10, 0.38, 0.05], [0.08, 0.38, 0.06], [0.0, 0.38, -0.08], [0.12, 0.38, -0.04]].forEach(p => ellipsoid(g, '#d65273', 0.085, 0.085, 0.085, p[0], p[1], p[2], { cast: false }));
+      ellipsoid(g, '#e86683', 0.10, 0.10, 0.10, -0.02, 0.46, 0.015, { cast: false });
+      return g;
+    }
+  });
+
   function createFlowerCrop(type) {
     const builder = CROP_BUILDERS[type];
     if (!builder) return group('crop-empty');
